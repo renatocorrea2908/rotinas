@@ -12,7 +12,7 @@ from google.auth.transport.requests import Request
 PKG, PROD, OPT, OFFER = 'fineapps.beyourhero', 'beyourhero_legend', 'compra-unica', 'lancamento-2026'
 ALVO_CENTAVOS = 2990                      # preço final da oferta: R$ 29,90
 BASE_ACEITO = range(4990, 5000)           # base aceito: R$ 49,90 a R$ 49,99 (a Play mostrou R$ 49,99)
-FIM = '2027-01-03T02:59:59Z'             # 02/01/2027 23:59:59 em Brasília (UTC-3)
+FIM = '2027-01-03T03:00:00Z'             # fim de 02/01/2027 (00:00 de 03/01 em Brasília, UTC-3); a Play exige minuto exato
 
 c = service_account.Credentials.from_service_account_info(
     json.loads(os.environ['PLAY_JSON']), scopes=['https://www.googleapis.com/auth/androidpublisher'])
@@ -38,14 +38,14 @@ d = base_c - ALVO_CENTAVOS
 DESCONTO = {'currencyCode': 'BRL', 'units': str(d // 100), 'nanos': (d % 100) * 10_000_000}
 print(f'Desconto: R$ {d/100:.2f} -> preço final R$ {(base_c - d)/100:.2f}'.replace('.', ','))
 agora = dt.datetime.now(dt.timezone.utc)
-if agora >= dt.datetime(2027, 1, 3, 2, 59, 59, tzinfo=dt.timezone.utc):
+if agora >= dt.datetime(2027, 1, 3, 3, 0, 0, tzinfo=dt.timezone.utc):
     sys.exit('ABORTADO: a data de fim já passou.')
 rv = (prod.get('regionsVersion') or {}).get('version') or '2022/02'
 print('regionsVersion:', rv)
 
 oferta = {
     'packageName': PKG, 'productId': PROD, 'purchaseOptionId': OPT, 'offerId': OFFER,
-    'discountedOffer': {'startTime': agora.strftime('%Y-%m-%dT%H:%M:%SZ'), 'endTime': FIM},
+    'discountedOffer': {'startTime': (agora.replace(second=0, microsecond=0) + dt.timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%SZ'), 'endTime': FIM},
     'regionalPricingAndAvailabilityConfigs': [
         {'regionCode': 'BR', 'availability': 'AVAILABLE', 'absoluteDiscount': DESCONTO}],
 }
