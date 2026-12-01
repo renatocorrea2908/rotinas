@@ -44,12 +44,19 @@ if not texto or len(texto) > 4000:
 
 # 1) Versão: reusa a que está em preparação; senão cria.
 vs = api('GET', f'/apps/{APP_ID}/appStoreVersions',
-         params={'filter[platform]': 'IOS', 'limit': 20})['data']
+         params={'filter[platform]': 'IOS', 'limit': 200})['data']
 for v in vs:
     print(f"- {v['attributes']['versionString']}: {v['attributes']['appStoreState']}")
 if any(v['attributes']['versionString'] == VERSAO and v['attributes']['appStoreState'] not in EDITAVEIS for v in vs):
     sys.exit(f'A versão {VERSAO} já existe e não está em preparação. Nada feito.')
 v = next((x for x in vs if x['attributes']['appStoreState'] in EDITAVEIS), None)
+def chave(x):
+    return tuple(int(p) for p in x.split('.') if p.isdigit())
+if v and v['attributes']['versionString'] != VERSAO:
+    antiga = v['attributes']['versionString']
+    if chave(antiga) > chave(VERSAO):
+        sys.exit(f'Já existe a versão {antiga} em preparação, maior que {VERSAO}. Nada feito.')
+    print(f'Renomeando a versão em preparação: {antiga} -> {VERSAO}')
 if v:
     if v['attributes']['versionString'] != VERSAO or v['attributes'].get('releaseType') != 'MANUAL':
         api('PATCH', f"/appStoreVersions/{v['id']}", json={'data': {'type': 'appStoreVersions', 'id': v['id'],
@@ -66,7 +73,12 @@ b = None
 for _ in range(60):
     bs = api('GET', '/builds', params={'filter[app]': APP_ID, 'filter[version]': BUILD,
                                         'filter[preReleaseVersion.version]': VERSAO, 'limit': 5})['data']
-    if bs and bs[0]['attributes'].get('processingState') == 'VALID':
+    st = bs[0]['attributes'].get('processingState') if bs else None
+    if bs and bs[0]['attributes'].get('expired'):
+        sys.exit(f'Build {BUILD} expirado. Nada enviado.')
+    if st in ('FAILED', 'INVALID'):
+        sys.exit(f'Build {BUILD} com estado {st}. Nada enviado.')
+    if st == 'VALID':
         b = bs[0]; break
     print('  build ainda não pronto:', bs[0]['attributes'].get('processingState') if bs else 'não encontrado')
     time.sleep(30)
@@ -80,11 +92,12 @@ print('Build anexado:', BUILD)
 
 # 3) "O que há de novo" em pt-BR.
 locs = api('GET', f'/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']
-loc = next((l for l in locs if l['attributes']['locale'] == 'pt-BR'), None)
-if not loc:
+if not any(l['attributes']['locale'] == 'pt-BR' for l in locs):
     sys.exit('Sem localização pt-BR na versão. Nada enviado.')
-api('PATCH', f"/appStoreVersionLocalizations/{loc['id']}", json={'data': {'type': 'appStoreVersionLocalizations',
-    'id': loc['id'], 'attributes': {'whatsNew': texto}}})
+for loc in locs:  # a Apple exige o texto em todas as línguas da ficha
+    api('PATCH', f"/appStoreVersionLocalizations/{loc['id']}", json={'data': {'type': 'appStoreVersionLocalizations',
+        'id': loc['id'], 'attributes': {'whatsNew': texto}}})
+    print('  língua:', loc['attributes']['locale'])
 print('O que há de novo:', texto)
 
 if MODO == 'preparar':
@@ -95,12 +108,19 @@ subs = api('GET', '/reviewSubmissions', params={'filter[app]': APP_ID, 'filter[p
                                                 'filter[state]': 'READY_FOR_REVIEW'})['data']
 sub = subs[0] if subs else api('POST', '/reviewSubmissions', json={'data': {'type': 'reviewSubmissions',
     'attributes': {'platform': 'IOS'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': APP_ID}}}}})['data']
-itens = api('GET', f"/reviewSubmissions/{sub['id']}/items")['data']
-if not itens:
+itens = api('GET', f"/reviewSubmissions/{sub['id']}/items", params={'include': 'appStoreVersion'})['data']
+versoes_no_envio = {(i.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id') for i in itens} - {None}
+if versoes_no_envio - {vid}:
+    sys.exit(f'O envio aberto já tem outra versão ({versoes_no_envio - {vid}}). Nada enviado; conferir à mão.')
+if vid not in versoes_no_envio:
     api('POST', '/reviewSubmissionItems', json={'data': {'type': 'reviewSubmissionItems', 'relationships': {
         'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sub['id']}},
         'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
-api('PATCH', f"/reviewSubmissions/{sub['id']}", json={'data': {'type': 'reviewSubmissions', 'id': sub['id'],
+r = api('PATCH', f"/reviewSubmissions/{sub['id']}", json={'data': {'type': 'reviewSubmissions', 'id': sub['id'],
     'attributes': {'submitted': True}}})
+est_envio = r.get('data', {}).get('attributes', {}).get('state')
 estado = api('GET', f'/appStoreVersions/{vid}')['data']['attributes']['appStoreState']
-print(f'ENVIADO: iOS {VERSAO} (build {BUILD}) para revisão. Estado agora: {estado}')
+print(f'Estado do envio: {est_envio}; estado da versão: {estado}')
+if est_envio not in ('WAITING_FOR_REVIEW', 'IN_REVIEW') or estado not in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+    sys.exit('O envio não confirmou a entrada na fila de revisão. Conferir.')
+print(f'ENVIADO: iOS {VERSAO} (build {BUILD}) para revisão.')

@@ -9,7 +9,7 @@ on:
         options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios, idade_ios_corrigir, apple_preparar, apple_enviar]
         default: consultar
       versao_ios:
-        description: 'Versão iOS a liberar (ex.: 1.0.2). Só usada em liberar_ios.'
+        description: 'Versão iOS (ex.: 1.0.2). Usada em liberar_ios, apple_preparar e apple_enviar.'
         required: false
         default: ''
       build_ios:
