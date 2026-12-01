@@ -116,8 +116,24 @@ def idade_ios(H):
                 print(f'    {k} = {v}')
 
 
+def idade_ios_corrigir(H):
+    # Renato autorizou em 01/12/2026: app sem anúncios, sem localização compartilhada, sem encontros.
+    novos = {'advertising': False, 'sharedLocation': False, 'datingAndRelationships': False}
+    r = requests.get(f'{ASC}/apps/{APP_ID}/appInfos', headers=H, timeout=60)
+    for ai in r.json().get('data', []):
+        d = requests.get(f"{ASC}/appInfos/{ai['id']}/ageRatingDeclaration", headers=H, timeout=60).json()['data']
+        body = {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': novos}}
+        p = requests.patch(f"{ASC}/ageRatingDeclarations/{d['id']}", headers={**H, 'Content-Type': 'application/json'}, json=body, timeout=60)
+        print(f"- appInfo {ai['id']} ({ai['attributes'].get('state')}): PATCH {p.status_code}")
+        if not p.ok:
+            print('  ', p.text[:1500])
+    idade_ios(H)
+
+
 H = asc_headers()
 vs = versoes_ios(H, os.environ.get('VERSAO_IOS', '').strip() if ACAO == 'liberar_ios' else None)
+if ACAO == 'idade_ios_corrigir':
+    idade_ios_corrigir(H); sys.exit(0)
 if ACAO == 'idade_ios':
     idade_ios(H); sys.exit(0)
 if ACAO == 'consultar':
