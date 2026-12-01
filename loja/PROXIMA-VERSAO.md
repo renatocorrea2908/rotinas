@@ -32,3 +32,4 @@ Leitura pela API (ação `idade_ios` do lojas.yml), nos dois registros do app (p
 - **Resposta errada:** anúncios (`advertising`) = SIM. O app não tem anúncios: conferido no código em 01/12, sem nenhum SDK de anúncio (só Capacitor e @capgo/native-purchases).
 - Correção a fazer: anúncios = Não, localização = Não, encontros = Não; manter o resto; conferir que continua 4+.
 - Caminho manual (Renato, ~2 min): App Store Connect → Be Your Hero → Informações do app → Classificação etária → Editar.
+- **Corrigido em 01/12/2026 pela API (autorizado pelo Renato):** no registro da próxima versão (PREPARE_FOR_SUBMISSION), anúncios = Não, localização = Não, encontros = Não; classificação continua 4+. O registro publicado não é editável (a Apple só permite pela próxima versão): a correção vai ao ar quando a próxima versão iOS for enviada e aprovada. **Enviar uma versão iOS antes de 15/01/2027.**
