@@ -24,3 +24,11 @@ Preço de lançamento R$ 29,90 (cheio R$ 49,90) até **data da publicação + 30
 2. Google: oferta na compra com data de término.
 3. Mandar a data exata de fim ao Jarvis e ao Mark. Só depois disso a ficha pode dizer "preço de lançamento"/"por tempo limitado".
 Se uma loja não aceitar data de fim, não anunciar a promoção nela e avisar o Jarvis.
+
+## Classificação etária Apple — achado de 01/12/2026 (prazo Apple 15/01/2027)
+Leitura pela API (ação `idade_ios` do lojas.yml), nos dois registros do app (publicado e próxima versão):
+- Classificação atual: 4+.
+- **Perguntas novas sem resposta:** compartilhamento de localização (`sharedLocation`) e encontros/relacionamentos (`datingAndRelationships`).
+- **Resposta errada:** anúncios (`advertising`) = SIM. O app não tem anúncios: conferido no código em 01/12, sem nenhum SDK de anúncio (só Capacitor e @capgo/native-purchases).
+- Correção a fazer: anúncios = Não, localização = Não, encontros = Não; manter o resto; conferir que continua 4+.
+- Caminho manual (Renato, ~2 min): App Store Connect → Be Your Hero → Informações do app → Classificação etária → Editar.
