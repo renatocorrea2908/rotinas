@@ -119,7 +119,11 @@ if vid not in versoes_no_envio:
 r = api('PATCH', f"/reviewSubmissions/{sub['id']}", json={'data': {'type': 'reviewSubmissions', 'id': sub['id'],
     'attributes': {'submitted': True}}})
 est_envio = r.get('data', {}).get('attributes', {}).get('state')
-estado = api('GET', f'/appStoreVersions/{vid}')['data']['attributes']['appStoreState']
+for _ in range(10):  # a Apple pode demorar alguns segundos para atualizar o estado da versão
+    estado = api('GET', f'/appStoreVersions/{vid}')['data']['attributes']['appStoreState']
+    if estado in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+        break
+    time.sleep(15)
 print(f'Estado do envio: {est_envio}; estado da versão: {estado}')
 if est_envio not in ('WAITING_FOR_REVIEW', 'IN_REVIEW') or estado not in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
     sys.exit('O envio não confirmou a entrada na fila de revisão. Conferir.')
