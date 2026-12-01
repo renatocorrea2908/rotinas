@@ -6,7 +6,7 @@ on:
       acao:
         description: 'consultar (só leitura), liberar_ios ou oferta_legend_play (cria a oferta R$ 29,90 na Play)'
         type: choice
-        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor]
+        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios]
         default: consultar
       versao_ios:
         description: 'Versão iOS a liberar (ex.: 1.0.2). Só usada em liberar_ios.'

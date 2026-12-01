@@ -103,8 +103,23 @@ def play():
     play_oferta(H, base)
 
 
+def idade_ios(H):
+    r = requests.get(f'{ASC}/apps/{APP_ID}/appInfos', headers=H, timeout=60)
+    print('appInfos:', r.status_code)
+    for ai in r.json().get('data', []):
+        print('- appInfo', ai['id'], 'estado:', ai['attributes'].get('state') or ai['attributes'].get('appStoreState'),
+              'classificação:', ai['attributes'].get('appStoreAgeRating'))
+        d = requests.get(f"{ASC}/appInfos/{ai['id']}/ageRatingDeclaration", headers=H, timeout=60)
+        print('  declaração:', d.status_code)
+        if d.ok:
+            for k, v in sorted(d.json()['data']['attributes'].items()):
+                print(f'    {k} = {v}')
+
+
 H = asc_headers()
 vs = versoes_ios(H, os.environ.get('VERSAO_IOS', '').strip() if ACAO == 'liberar_ios' else None)
+if ACAO == 'idade_ios':
+    idade_ios(H); sys.exit(0)
 if ACAO == 'consultar':
     busca_publica()
     play_publica()
