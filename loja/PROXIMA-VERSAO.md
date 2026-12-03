@@ -33,3 +33,5 @@ Leitura pela API (ação `idade_ios` do lojas.yml), nos dois registros do app (p
 - Correção a fazer: anúncios = Não, localização = Não, encontros = Não; manter o resto; conferir que continua 4+.
 - Caminho manual (Renato, ~2 min): App Store Connect → Be Your Hero → Informações do app → Classificação etária → Editar.
 - **Corrigido em 01/12/2026 pela API (autorizado pelo Renato):** no registro da próxima versão (PREPARE_FOR_SUBMISSION), anúncios = Não, localização = Não, encontros = Não; classificação continua 4+. O registro publicado não é editável (a Apple só permite pela próxima versão): a correção vai ao ar quando a próxima versão iOS for enviada e aprovada. **Enviar uma versão iOS antes de 15/01/2027.**
+
+Regra (Judge, 03/12/2026): se entrar QUALQUER biblioteca de terceiros no app, ou se a privacidade/"Segurança dos dados" de uma ficha de loja mudar, avisar a Judge e o Mark ANTES de publicar a versão (os posts dizem "Sem coleta de dados", conferido em 03/12: código sem SDK de terceiros; Apple "Dados não coletados"; Play "Nenhum dado foi coletado").
