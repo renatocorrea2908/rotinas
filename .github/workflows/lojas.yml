@@ -6,7 +6,7 @@ on:
       acao:
         description: 'consultar (só leitura), liberar_ios ou oferta_legend_play (cria a oferta R$ 29,90 na Play)'
         type: choice
-        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios, idade_ios_corrigir, apple_preparar, apple_enviar]
+        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios, idade_ios_corrigir, apple_preparar, apple_enviar, privacidade_publica]
         default: consultar
       versao_ios:
         description: 'Versão iOS (ex.: 1.0.2). Usada em liberar_ios, apple_preparar e apple_enviar.'
@@ -39,4 +39,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ "$ACAO" = oferta_legend_play ]; then python .github/scripts/play_oferta.py; elif [ "$ACAO" = apple_preparar ]; then MODO=preparar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = apple_enviar ]; then MODO=enviar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = ajuda_mor ]; then python .github/scripts/ajuda_mor.py; else python .github/scripts/lojas.py; fi
+          if [ "$ACAO" = oferta_legend_play ]; then python .github/scripts/play_oferta.py; elif [ "$ACAO" = apple_preparar ]; then MODO=preparar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = apple_enviar ]; then MODO=enviar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = privacidade_publica ]; then python .github/scripts/privacidade_publica.py; elif [ "$ACAO" = ajuda_mor ]; then python .github/scripts/ajuda_mor.py; else python .github/scripts/lojas.py; fi
