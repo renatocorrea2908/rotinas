@@ -29,7 +29,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet "pyjwt[crypto]" requests google-auth
+      - name: Executar sem segredos (ações que só leem páginas públicas)
+        if: ${{ inputs.acao == 'privacidade_publica' || inputs.acao == 'ajuda_mor' }}
+        env:
+          ACAO: ${{ inputs.acao }}
+        run: |
+          if [ "$ACAO" = privacidade_publica ]; then python .github/scripts/privacidade_publica.py; else python .github/scripts/ajuda_mor.py; fi
       - name: Executar
+        if: ${{ inputs.acao != 'privacidade_publica' && inputs.acao != 'ajuda_mor' }}
         env:
           ACAO: ${{ inputs.acao }}
           VERSAO_IOS: ${{ inputs.versao_ios }}

@@ -119,15 +119,23 @@ def idade_ios(H):
 def idade_ios_corrigir(H):
     # Renato autorizou em 01/12/2026: app sem anúncios, sem localização compartilhada, sem encontros.
     novos = {'advertising': False, 'sharedLocation': False, 'datingAndRelationships': False}
+    falhou = False
     r = requests.get(f'{ASC}/apps/{APP_ID}/appInfos', headers=H, timeout=60)
     for ai in r.json().get('data', []):
+        est = ai['attributes'].get('state') or ai['attributes'].get('appStoreState')
+        if est in ('READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'):
+            print(f"- appInfo {ai['id']} ({est}): publicado, a Apple não aceita edição; pulado")
+            continue
         d = requests.get(f"{ASC}/appInfos/{ai['id']}/ageRatingDeclaration", headers=H, timeout=60).json()['data']
         body = {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': novos}}
         p = requests.patch(f"{ASC}/ageRatingDeclarations/{d['id']}", headers={**H, 'Content-Type': 'application/json'}, json=body, timeout=60)
         print(f"- appInfo {ai['id']} ({ai['attributes'].get('state')}): PATCH {p.status_code}")
         if not p.ok:
+            falhou = True
             print('  ', p.text[:1500])
     idade_ios(H)
+    if falhou:
+        sys.exit('PATCH da classificação etária falhou em pelo menos um registro (ver acima).')
 
 
 H = asc_headers()
