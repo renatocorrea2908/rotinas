@@ -49,7 +49,7 @@
   /* Textos exatos da Judge (PARECER-JUDGE-v2-FASE-0, itens 2.6 e 4). Não editar sem ela. */
   const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar ou mudar seus treinos, principalmente se você tem alguma condição de saúde, está grávida ou voltando de lesão. Pare se sentir dor, tontura ou mal-estar e procure atendimento. Se você tem menos de 18 anos, treine com autorização e acompanhamento de um responsável.';
   const COM_RESPONSAVEL = 'Use o app com autorização e acompanhamento de um responsável. Mostre este aviso a ele antes de começar.';
-  const DADOS = 'Seus dados ficam no seu aparelho e não são enviados para a FineApps.';
+  const DADOS = 'Seus dados não são enviados para a FineApps.';
   const adulto = () => db.perfil.faixa === 'adulto';
 
   /* Faixa etária fica só no aparelho. Menor de 12 não entra; menor de 18 não escolhe corpo. */
