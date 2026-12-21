@@ -6,7 +6,7 @@ Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem
 **Regra de XP:** por série feita (leve 5, médio 8, pesado 12) + 20 por treino completo; sequência conta dias de treino com 1 dia de descanso permitido, bônus de 1% por dia, teto 30%. Nível: 50×(L−1)×L. Corpo evolui em 8 estágios (níveis 1, 5, 10, 15, 20, 30, 40, 50).
 
 **Falta (ordem):**
-1. Imagens de IA realista dos 8 corpos x 8 estágios, marcadas como ilustrativas (hoje é silhueta provisória). Depende do Mark/ferramenta de imagem.
+1. Imagens dos 8 corpos x 8 estágios: o Pax gera (sem custo; piloto a2 em 23/12, resto até 30/12). Colocar em `fitness/img/corpos/a1-1.png` … `b4-8.png` (1024×1536); o app já usa, com silhueta de reserva. `python3 fitness/empacotar.py` gera `www/` com WebP.
 2. Ilustração de cada exercício (biblioteca já com 64).
 3. Textos da Judge (itens 2.6 e 4) aplicados. Fase 2: anti-abuso de XP em treino montado pelo usuário.
 4. Casca iOS/Android (Capacitor, como o BYH). Nome "BYH Body" (card 556), provisório até a consulta ao INPI (card 557); nome, appId e textos de marca em `marca.js`; nada registrado nas lojas. Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.

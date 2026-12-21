@@ -8,27 +8,37 @@
   const el = (t, a, ...k) => { const n = document.createElement(t); Object.entries(a || {}).forEach(([x, v]) => x === 'on' ? Object.entries(v).forEach(([ev, f]) => n.addEventListener(ev, f)) : x === 'class' ? n.className = v : n.setAttribute(x, v)); k.flat().forEach(c => n.append(c)); return n; };
   const root = document.getElementById('app');
 
-  /* Silhueta provisória (adulto, roupa de treino); vira imagem ilustrativa.
-     Do estágio 1 ao 8: ombros e peito abrem, cintura fecha, braços e pernas ganham volume, postura sobe e a aura aparece. */
+  /* Silhueta (reserva quando falta a imagem). Parecer da Judge: emagrecer nunca é prêmio.
+     A evolução muda só ombro, braço, perna e postura; cintura e quadril não mudam. */
   function avatar(c, tier, largura = 150) {
     const t = tier / 7, b = c.p === 'b', atl = c.f > .5 ? .25 : 0, m = Math.min(1, t + atl); // m = músculo aparente
-    const base = 34 * c.r, om = base * (b ? .92 : 1.05) + m * (b ? 11 : 20), ci = base * (b ? .82 : .98) * (1 - m * (b ? .2 : .28));
-    const qd = base * (b ? 1.12 : .86) + m * (b ? 5 : 2), br = 9 + (c.r - .8) * 8 + m * 11, pn = qd * .72 + m * 5;
-    const pele = '#c9a27e', roupa = '#7c5cff', perna = '#4f46b8', sombra = 'rgba(0,0,0,.28)';
+    const base = 34 * c.r, om = base * (b ? .92 : 1.05) + m * (b ? 11 : 20), ci = base * (b ? .82 : .98);
+    const qd = base * (b ? 1.12 : .9), br = 9 + (c.r - .8) * 8 + m * 11, pn = qd * .72 + m * 5;
+    const pele = '#c9a27e', roupa = '#7c5cff', perna = '#4f46b8';
     const lado = f => [1, -1].map(f).join('');
     const braco = lado(d => { const x = d * om; return `<path d="M${100 + x - d * 3} 82Q${100 + x + d * (br + m * 6)} 92 ${100 + x + d * br * .8} 116L${100 + x + d * br * .55} 160Q${100 + x} 168 ${100 + x - d * 2} 158L${100 + x - d * 6} 100Z" fill="${pele}"/>` + (m > .35 ? `<circle cx="${100 + x}" cy="84" r="${5 + m * 7}" fill="${pele}"/>` : ''); });
     const pernas = lado(d => `<path d="M${100 + d * 2} 178H${100 + d * qd}Q${100 + d * (qd + m * 6)} 204 ${100 + d * (qd * .3 + pn * .5)} 254H${100 + d * (qd * .3)}Q${100 + d * 3} 214 ${100 + d * 2} 178Z" fill="${perna}"/>`);
     const tronco = `<path d="M${100 - om} 78Q100 ${66 - m * 4} ${100 + om} 78Q${100 + om - m * 2} 108 ${100 + ci} 140L${100 + qd} 182H${100 - qd}L${100 - ci} 140Q${100 - om + m * 2} 108 ${100 - om} 78Z" fill="${roupa}"/>`;
-    const risco = (dd, o) => `<path d="${dd}" fill="none" stroke="${sombra}" stroke-width="2.5" stroke-linecap="round" opacity="${o}"/>`;
-    const musculo = (m > .3 && !b ? risco(`M${100 - om * .6} 104Q${100 - om * .3} 114 98 104M102 104Q${100 + om * .3} 114 ${100 + om * .6} 104`, m) : '') +
-      (m > .6 ? risco(`M100 116V166M90 128H110M90 141H110M91 154H109`, m) : '');
     const aura = tier >= 3 ? `<ellipse cx="100" cy="140" rx="${66 + tier * 4}" ry="${108 + tier * 2}" fill="#facc15" opacity="${(tier - 2) * .035}"/>` : '';
     const faixa = tier >= 5 ? `<rect x="${100 - ci - 1}" y="160" width="${(ci + 1) * 2}" height="7" rx="3" fill="#facc15"/>` : '';
     const coroa = tier === 7 ? `<path d="M82 18l-4-16 12 9 10-11 10 11 12-9-4 16z" fill="#facc15"/>` : '';
     const cabelo = b ? `<rect x="73" y="${28 - t * 4}" width="54" height="52" rx="24" fill="#4a3527"/>` : '';
-    return `<svg viewBox="0 0 200 260" width="${largura}" role="img" aria-label="Silhueta, estágio ${tier + 1}">${aura}<g transform="translate(0 ${(1 - t) * 6})">${cabelo}<rect x="${92 - m * 3}" y="62" width="${16 + m * 6}" height="18" fill="${pele}"/><circle cx="100" cy="44" r="22" fill="${pele}"/>${coroa}${braco}${pernas}${tronco}${musculo}${faixa}</g></svg>`;
+    return `<svg viewBox="0 0 200 260" width="${largura}" role="img" aria-label="Silhueta, estágio ${tier + 1}">${aura}<g transform="translate(0 ${(1 - t) * 6})">${cabelo}<rect x="92" y="62" width="16" height="18" fill="${pele}"/><circle cx="100" cy="44" r="22" fill="${pele}"/>${coroa}${braco}${pernas}${tronco}${faixa}</g></svg>`;
   }
-  const desenho = (c, tier, largura) => { const n = el('div'); n.innerHTML = avatar(c, tier, largura); return n; };
+  /* Imagem por corpo e estágio (img/corpos/a1-1 … b4-8). WebP no pacote, PNG no desenvolvimento, silhueta se faltar. */
+  const desenho = (c, tier, largura) => {
+    const n = el('div', { class: 'avatar', style: `width:${largura}px` }), fontes = ['webp', 'png'].map(x => `img/corpos/${c.id}-${tier + 1}.${x}`);
+    const img = el('img', { src: fontes.shift(), alt: `Corpo ${c.n}, estágio ${tier + 1}` });
+    img.addEventListener('error', () => { if (fontes.length) img.src = fontes.shift(); else { n.className = ''; n.innerHTML = avatar(c, tier, largura); } });
+    img.addEventListener('load', () => {
+      if (largura < 100) return;                 // miniatura: sem enfeite
+      if (tier >= 3) n.classList.add('brilho');
+      if (tier === 7) n.append(el('span', { class: 'coroa', 'aria-hidden': 'true' }, '👑'));
+      n.append(el('div', { class: 'mut' }, 'Imagem ilustrativa gerada por IA'));
+    });
+    n.append(img);
+    return n;
+  };
 
   /* Textos exatos da Judge (PARECER-JUDGE-v2-FASE-0, itens 2.6 e 4). Não editar sem ela. */
   const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar ou mudar seus treinos, principalmente se você tem alguma condição de saúde, está grávida ou voltando de lesão. Pare se sentir dor, tontura ou mal-estar e procure atendimento. Se você tem menos de 18 anos, treine com autorização e acompanhamento de um responsável.';
@@ -139,10 +149,10 @@
   }
   function evo() {
     const r = E.calc(db.sessoes), c = adulto() && CORPOS.find(x => x.id === db.perfil.corpo), pct = Math.min(100, r.cur / r.next * 100);
-    const v = el('div', { class: 'card', style: 'text-align:center' }); v.innerHTML = c ? avatar(c, r.tier) : avatar({ r: 1, f: .35 }, 0); // menor de 18: silhueta neutra, igual em todos os estágios
+    const v = el('div', { class: 'card', style: 'text-align:center' }); if (c) v.append(desenho(c, r.tier, 200)); else v.innerHTML = avatar({ r: 1, f: .35 }, 0); // menor de 18: silhueta neutra, igual em todos os estágios
     root.replaceChildren(el('h1', {}, 'Evolução'), v, el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, `Nível ${r.lvl} · ${ESTAGIOS[r.tier]}`), el('span', { class: 'mut' }, `${r.cur} / ${r.next} XP`)), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))),
       el('div', { class: 'card' }, `Sequência atual: ${r.seq} · Maior: ${r.maxSeq}`, el('br'), `Treinos: ${r.treinos} · Séries: ${r.series}`),
-      el('p', { class: 'aviso' }, 'Imagem ilustrativa. Ranking e evolução medem esforço e constância, nunca peso ou medidas.'));
+      el('p', { class: 'aviso' }, 'Ranking e evolução medem esforço e constância, nunca peso ou medidas.'));
   }
 
   function ajuda() {
