@@ -53,8 +53,11 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 - Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. Conflita com a decisão 5: esperar novo parecer. FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
 - Mark: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/FITNESS-NOME-VISUAL-FICHA-RASCUNHO.md. Contraproposta de preço (em pausa): aluno grátis + pago R$ 11,90; professor R$ 49,90 / 37,90 / 19,90 (0–4, 5–9, 10+ ativos). Checagem do nome em INPI e lojas é dele, manual.
 
+## Fase 0 (T643), antecipada
+21/12: perguntas fechadas (LGPD, menores, professor, aviso CREF, imagem IA) enviadas à Judge session_014uWdpjuLQhyc6cRBuNa5J7 (ID dado pelo Jarvis). Aguardando resposta. Ao fechar: registrar regras aqui e avisar o Jarvis.
+
 ## Contatos (21/12)
-Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge v3 session_014uWdpkPhypUaZxe58YcHAC · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
+Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
 
 ## Lembretes (presos ao chat session_014uWdpnDJDjkJtdtG1xbyrb; antigos desligados em 21/12)
 | Data (Brasília) | id | Para quê |
