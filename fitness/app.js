@@ -1,6 +1,6 @@
 /* Be Your Hero Fitness — Fase 1: aluno sozinho, tudo no aparelho (sem conta, sem coleta). */
 (function () {
-  const KEY = 'byhf.v1', E = window.FitEngine, T = () => new Date().toISOString().slice(0, 10);
+  const KEY = 'byhf.v1', E = window.FitEngine, T = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let db = { perfil: null, sessoes: [], treino: [] }, tab = 'hoje', filtro = 'todos';
   try { const r = localStorage.getItem(KEY); if (r) db = Object.assign(db, JSON.parse(r)); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } };
@@ -8,11 +8,13 @@
   const el = (t, a, ...k) => { const n = document.createElement(t); Object.entries(a || {}).forEach(([x, v]) => x === 'on' ? Object.entries(v).forEach(([ev, f]) => n.addEventListener(ev, f)) : x === 'class' ? n.className = v : n.setAttribute(x, v)); k.flat().forEach(c => n.append(c)); return n; };
   const root = document.getElementById('app');
 
-  /* Silhueta provisória; vira imagem de IA realista (ilustrativa). Estágio muda a "definição". */
-  function avatar(c, tier) {
-    const w = 46 * c.r + tier * 1.5 * (c.f > .5 ? 1 : .5), def = Math.min(1, c.f + tier * .09);
-    return `<svg viewBox="0 0 200 260" width="150" role="img" aria-label="Avatar, estágio ${tier + 1}"><circle cx="100" cy="44" r="26" fill="#c9a27e"/><rect x="${100 - w}" y="76" width="${w * 2}" height="110" rx="${30 + (1 - def) * 20}" fill="#7c5cff"/><rect x="${100 - w * .55}" y="180" width="${w * .45}" height="70" rx="12" fill="#4f46b8"/><rect x="${100 + w * .1}" y="180" width="${w * .45}" height="70" rx="12" fill="#4f46b8"/><path d="M${100 - w * .5} 100h${w}" stroke="#fff" stroke-opacity="${def * .5}" stroke-width="3"/></svg>`;
+  /* Silhueta provisória (roupa de treino); vira imagem ilustrativa. Estágio muda a "definição". */
+  function avatar(c, tier, largura = 150) {
+    const w = 40 * c.r + tier * 1.5 * (c.f > .5 ? 1 : .5), def = Math.min(1, c.f + tier * .09), b = c.p === 'b';
+    const om = w * (b ? .92 : 1.08), ci = w * (b ? .66 : .84) * (1.1 - def * .2), qd = w * (b ? 1.06 : .82), x = d => 100 + d;
+    return `<svg viewBox="0 0 200 260" width="${largura}" role="img" aria-label="Silhueta, estágio ${tier + 1}">${b ? `<rect x="70" y="30" width="60" height="50" rx="24" fill="#4a3527"/>` : ''}<circle cx="100" cy="44" r="25" fill="#c9a27e"/><path d="M${x(-om)} 76Q100 68 ${x(om)} 76L${x(ci)} 136L${x(qd)} 184H${x(-qd)}L${x(-ci)} 136Z" fill="#7c5cff"/><rect x="${x(-om - 13)}" y="78" width="13" height="80" rx="6" fill="#c9a27e"/><rect x="${x(om)}" y="78" width="13" height="80" rx="6" fill="#c9a27e"/><rect x="${x(-qd * .9)}" y="178" width="${qd * .8}" height="74" rx="12" fill="#4f46b8"/><rect x="${x(qd * .1)}" y="178" width="${qd * .8}" height="74" rx="12" fill="#4f46b8"/><path d="M${x(-om * .5)} 100h${om}" stroke="#fff" stroke-opacity="${def * .5}" stroke-width="3"/></svg>`;
   }
+  const desenho = (c, tier, largura) => { const n = el('div'); n.innerHTML = avatar(c, tier, largura); return n; };
 
   /* Textos exatos da Judge (PARECER-JUDGE-v2-FASE-0, itens 2.6 e 4). Não editar sem ela. */
   const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar ou mudar seus treinos, principalmente se você tem alguma condição de saúde, está grávida ou voltando de lesão. Pare se sentir dor, tontura ou mal-estar e procure atendimento. Se você tem menos de 18 anos, treine com autorização e acompanhamento de um responsável.';
@@ -25,8 +27,8 @@
     const op = (on, rotulo, f) => el('button', { class: on ? 'g' : 'o', style: 'margin:0 6px 6px 0', on: { click: () => { f(); paint(); } } }, rotulo);
     const paint = () => {
       const corpos = faixa === 'adulto' ? [el('p', { class: 'mut' }, 'Escolha o corpo que mais se parece com o seu hoje. Você evolui a partir dele.'),
-        el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, c.n)))] : [];
-      const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, 'O Be Your Hero Fitness é para pessoas a partir de 12 anos. Por isso, você ainda não pode usar o app.')] : [
+        el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, desenho(c, 0, 60), c.n)))] : [];
+      const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, MARCA.menorDe12.replace('{nome}', MARCA.nome))] : [
         ...corpos,
         el('h2', {}, 'Onde você treina?'), el('div', {}, op(local === 'casa', 'Em casa', () => local = 'casa'), op(local === 'academia', 'Na academia', () => local = 'academia')),
         el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
@@ -36,7 +38,7 @@
           if (!aceito) return alert('Leia o aviso e marque "Li e entendi".');
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
-      root.replaceChildren(el('h1', {}, 'Be Your Hero Fitness'), el('h2', {}, 'Qual é a sua idade?'),
+      root.replaceChildren(el('h1', {}, MARCA.nome), el('h2', {}, 'Qual é a sua idade?'),
         el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id))), el('p', { class: 'aviso' }, 'Esta resposta fica só no seu aparelho.'), ...resto);
     };
     paint();
@@ -60,9 +62,24 @@
         const t = db.treino.find(x => x[0] === i.id);
         const muda = d => { t[1] = Math.max(1, Math.min(6, t[1] + d)); save(); hoje(); };
         return el('div', { class: 'card' }, el('b', {}, ex(i.id).n), el('div', { class: 'mut' }, ex(i.id).d),
-          Array.from({ length: i.series }, (_, k) => el('button', { class: 'serie' + (k < i.feitas ? ' on' : ''), on: { click: () => { i.feitas = (k + 1 === i.feitas) ? k : k + 1; save(); const d = E.calc(db.sessoes).total - antes; hoje(); if (d > 0) toast(`+${d} XP`); } } }, String(k + 1))),
+          Array.from({ length: i.series }, (_, k) => el('button', { class: 'serie' + (k < i.feitas ? ' on' : ''), on: { click: () => { i.feitas = (k + 1 === i.feitas) ? k : k + 1; save(); const d = E.calc(db.sessoes).total - antes; hoje(); if (d > 0) { toast(`+${d} XP`); descansar(); } } } }, String(k + 1))),
           t ? el('div', {}, el('button', { class: 'o serie', 'aria-label': 'Menos uma série', on: { click: () => muda(-1) } }, '− série'), el('button', { class: 'o serie', 'aria-label': 'Mais uma série', on: { click: () => muda(1) } }, '+ série'), el('button', { class: 'o serie', on: { click: () => { db.treino = db.treino.filter(x => x !== t); sessaoHoje(); save(); hoje(); } } }, 'Remover')) : '');
       }));
+  }
+  /* Cronômetro de descanso: só na tela, sem notificação. */
+  let relogio = null;
+  function descansar(seg = 60) {
+    clearInterval(relogio); document.getElementById('descanso')?.remove();
+    const fim = Date.now() + seg * 1000, txt = el('b', {}, ''), para = () => { clearInterval(relogio); box.remove(); };
+    const box = el('div', { id: 'descanso', class: 'card row', style: 'position:fixed;bottom:64px;left:16px;right:16px;max-width:528px;margin:auto' }, txt, el('button', { class: 'o', on: { click: para } }, 'Pular'));
+    const tic = () => { const r = Math.ceil((fim - Date.now()) / 1000); if (r <= 0) return para(); txt.textContent = `Descanso: ${r}s`; };
+    document.body.append(box); relogio = setInterval(tic, 500); tic();
+  }
+  function hist() {
+    const r = E.calc(db.sessoes), dias = db.sessoes.filter(s => s.itens.some(i => i.feitas)).sort((a, b) => a.data < b.data ? 1 : -1);
+    root.replaceChildren(el('h1', {}, 'Histórico'), ...(dias.length ? [] : [el('p', { class: 'card' }, 'Nenhum treino registrado ainda.')]),
+      ...dias.map(s => el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, s.data.split('-').reverse().join('/')), el('span', { class: 'mut' }, `+${r.porDia[s.data]} XP`)),
+        ...s.itens.filter(i => i.feitas).map(i => el('div', { class: 'mut' }, `${ex(i.id).n}: ${i.feitas} de ${i.series} séries`)))));
   }
   function toast(t) { const n = el('div', { class: 'card', style: 'position:fixed;top:12px;left:50%;transform:translateX(-50%)' }, t); document.body.append(n); setTimeout(() => n.remove(), 1200); }
 
@@ -91,8 +108,9 @@
     document.getElementById('nav').style.display = db.perfil && db.perfil.faixa ? 'flex' : 'none';
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     if (!db.perfil || !db.perfil.faixa) return onboarding();
-    ({ hoje, lib, evo, ajuda })[tab]();
+    ({ hoje, lib, hist, evo, ajuda })[tab]();
   }
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; render(); }));
+  document.title = MARCA.nome;
   render();
 })();

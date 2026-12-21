@@ -7,5 +7,5 @@ button{font:inherit;color:var(--tx);background:var(--ac2);border:0;border-radius
 button.o{background:transparent;border:1px solid var(--mut)}.serie{min-width:44px;min-height:44px;margin:4px 4px 0 0}.serie.on{background:var(--ac)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.corpo{padding:8px;text-align:center;background:var(--card);border:2px solid transparent;border-radius:12px}.corpo.on{border-color:var(--ac)}
 .bar{height:10px;background:#2a3050;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12162a;border-top:1px solid #2a3050}nav button{flex:1;background:none;border-radius:0;padding:16px 0}nav button.on{color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12162a;border-top:1px solid #2a3050}nav button{flex:1;background:none;border-radius:0;padding:16px 0;font-size:13px}nav button.on{color:var(--ac)}
 .aviso{font-size:12px;color:var(--mut);margin-top:16px}svg{max-width:100%}

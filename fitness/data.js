@@ -1,4 +1,4 @@
-/* Biblioteca própria de exercícios (semente: 30 de 60–80 previstos). dif: 1 leve, 3 pesado. */
+/* Biblioteca própria de exercícios (64 exercícios). dif: 1 leve, 3 pesado. */
 const GRUPOS = { peito: 'Peito', costas: 'Costas', pernas: 'Pernas', ombros: 'Ombros', bracos: 'Braços', core: 'Abdômen', cardio: 'Cardio' };
 const EXERCICIOS = [
   { id: 'flexao', n: 'Flexão de braço', g: 'peito', dif: 2, local: 'casa', d: 'Mãos na largura dos ombros, corpo reto, desça o peito até perto do chão.' },
@@ -30,9 +30,43 @@ const EXERCICIOS = [
   { id: 'corda', n: 'Pular corda', g: 'cardio', dif: 2, local: 'casa', d: 'Cada série = 1 minuto.' },
   { id: 'bike', n: 'Bicicleta ergométrica (10 min)', g: 'cardio', dif: 1, local: 'academia', d: 'Cada série = 10 minutos.' },
   { id: 'esteira', n: 'Esteira (10 min)', g: 'cardio', dif: 1, local: 'academia', d: 'Cada série = 10 minutos.' },
-  { id: 'levantamento-terra', n: 'Levantamento terra', g: 'costas', dif: 3, local: 'academia', d: 'Costas retas, levante a barra do chão até ficar em pé.' }
+  { id: 'levantamento-terra', n: 'Levantamento terra', g: 'costas', dif: 3, local: 'academia', d: 'Costas retas, levante a barra do chão até ficar em pé.' },
+  { id: 'supino-inclinado', n: 'Supino inclinado', g: 'peito', dif: 2, local: 'academia', d: 'Banco inclinado, desça os halteres até a linha do peito e empurre.' },
+  { id: 'supino-halter', n: 'Supino com halteres', g: 'peito', dif: 2, local: 'academia', d: 'Deitado no banco, desça os halteres ao lado do peito e suba.' },
+  { id: 'peck-deck', n: 'Voador na máquina', g: 'peito', dif: 1, local: 'academia', d: 'Costas no encosto, junte os braços à frente sem bater os pesos.' },
+  { id: 'flexao-inclinada', n: 'Flexão com mãos elevadas', g: 'peito', dif: 1, local: 'casa', d: 'Mãos num banco firme, corpo reto, desça o peito até perto do apoio.' },
+  { id: 'flexao-diamante', n: 'Flexão diamante', g: 'peito', dif: 3, local: 'casa', d: 'Mãos juntas sob o peito, cotovelos perto do corpo.' },
+  { id: 'remada-baixa', n: 'Remada baixa na polia', g: 'costas', dif: 2, local: 'academia', d: 'Sentado, puxe o cabo até o abdômen sem balançar o tronco.' },
+  { id: 'remada-unilateral', n: 'Remada com um halter', g: 'costas', dif: 2, local: 'academia', d: 'Joelho e mão no banco, puxe o halter em direção ao quadril.' },
+  { id: 'barra-fixa', n: 'Barra fixa', g: 'costas', dif: 3, local: 'academia', d: 'Pendurado, puxe até o queixo passar a barra.' },
+  { id: 'super-homem', n: 'Extensão lombar no chão', g: 'costas', dif: 1, local: 'casa', d: 'De bruços, eleve braços e pernas devagar e desça.' },
+  { id: 'pulldown-reto', n: 'Puxada com braços retos', g: 'costas', dif: 1, local: 'academia', d: 'Em pé na polia, leve a barra até as coxas com os braços quase retos.' },
+  { id: 'agachamento-sumo', n: 'Agachamento sumô', g: 'pernas', dif: 2, local: 'casa', d: 'Pés afastados e pontas para fora, desça com o tronco firme.' },
+  { id: 'agachamento-isometrico', n: 'Agachamento na parede', g: 'pernas', dif: 2, local: 'casa', d: 'Costas na parede, joelhos dobrados. Cada série = 30 segundos.' },
+  { id: 'afundo-bulgaro', n: 'Agachamento búlgaro', g: 'pernas', dif: 3, local: 'casa', d: 'Pé de trás num banco firme, desça o joelho em direção ao chão.' },
+  { id: 'subida-banco', n: 'Subida no banco', g: 'pernas', dif: 2, local: 'casa', d: 'Suba num banco firme com um pé de cada vez.' },
+  { id: 'extensora', n: 'Cadeira extensora', g: 'pernas', dif: 1, local: 'academia', d: 'Sentado, estenda os joelhos e volte devagar.' },
+  { id: 'flexora', n: 'Mesa flexora', g: 'pernas', dif: 1, local: 'academia', d: 'Deitado, dobre os joelhos levando o apoio em direção ao glúteo.' },
+  { id: 'stiff', n: 'Stiff', g: 'pernas', dif: 3, local: 'academia', d: 'Joelhos levemente dobrados, incline o tronco com as costas retas e suba.' },
+  { id: 'abdutora', n: 'Cadeira abdutora', g: 'pernas', dif: 1, local: 'academia', d: 'Sentado, abra as pernas contra a resistência e volte devagar.' },
+  { id: 'ponte-unilateral', n: 'Elevação de quadril com uma perna', g: 'pernas', dif: 2, local: 'casa', d: 'Deitado, uma perna estendida, suba o quadril.' },
+  { id: 'desenv-maquina', n: 'Desenvolvimento na máquina', g: 'ombros', dif: 2, local: 'academia', d: 'Sentado, empurre os apoios acima da cabeça sem travar os cotovelos.' },
+  { id: 'elevacao-frontal', n: 'Elevação frontal', g: 'ombros', dif: 1, local: 'academia', d: 'Eleve os halteres à frente até a altura dos ombros.' },
+  { id: 'crucifixo-inverso', n: 'Crucifixo inverso', g: 'ombros', dif: 2, local: 'academia', d: 'Tronco inclinado, abra os braços até a linha dos ombros.' },
+  { id: 'flexao-pike', n: 'Flexão com quadril elevado', g: 'ombros', dif: 3, local: 'casa', d: 'Corpo em V invertido, desça a cabeça em direção ao chão.' },
+  { id: 'circulo-bracos', n: 'Círculos com os braços', g: 'ombros', dif: 1, local: 'casa', d: 'Braços abertos, faça círculos pequenos. Cada série = 30 segundos.' },
+  { id: 'rosca-martelo', n: 'Rosca martelo', g: 'bracos', dif: 1, local: 'academia', d: 'Palmas voltadas uma para a outra, suba os halteres.' },
+  { id: 'rosca-concentrada', n: 'Rosca concentrada', g: 'bracos', dif: 2, local: 'academia', d: 'Sentado, cotovelo apoiado na coxa, suba o halter.' },
+  { id: 'rosca-elastico', n: 'Rosca com elástico', g: 'bracos', dif: 1, local: 'casa', d: 'Pise no elástico e dobre os cotovelos junto ao corpo.' },
+  { id: 'triceps-testa', n: 'Tríceps testa', g: 'bracos', dif: 2, local: 'academia', d: 'Deitado, dobre os cotovelos levando a barra em direção à testa, com controle.' },
+  { id: 'prancha-lateral', n: 'Prancha lateral', g: 'core', dif: 2, local: 'casa', d: 'Apoio num antebraço, corpo reto. Cada série = 20 segundos por lado.' },
+  { id: 'inseto', n: 'Inseto morto', g: 'core', dif: 1, local: 'casa', d: 'Deitado, estenda braço e perna opostos sem tirar a lombar do chão.' },
+  { id: 'escalador', n: 'Escalador', g: 'core', dif: 2, local: 'casa', d: 'Em posição de flexão, traga os joelhos alternados. Cada série = 30 segundos.' },
+  { id: 'marcha', n: 'Marcha parada', g: 'cardio', dif: 1, local: 'casa', d: 'Marche no lugar elevando os joelhos. Cada série = 1 minuto.' },
+  { id: 'eliptico', n: 'Elíptico (10 min)', g: 'cardio', dif: 1, local: 'academia', d: 'Cada série = 10 minutos.' },
+  { id: 'escada', n: 'Subir escadas (5 min)', g: 'cardio', dif: 2, local: 'casa', d: 'Cada série = 5 minutos, usando o corrimão se precisar.' }
 ];
-/* Corpos de partida (provisório: silhuetas; trocadas por imagens de IA realista, marcadas como ilustrativas). */
+/* Corpos de partida (provisório: silhuetas vetoriais; trocadas por imagens de IA realista, marcadas como ilustrativas). */
 const CORPOS = [
   { id: 'a1', n: 'Mais leve', r: .8, f: .3 }, { id: 'a2', n: 'Médio', r: 1, f: .35 }, { id: 'a3', n: 'Robusto', r: 1.25, f: .3 }, { id: 'a4', n: 'Atlético', r: 1, f: .6 },
   { id: 'b1', n: 'Mais leve', r: .8, f: .3, p: 'b' }, { id: 'b2', n: 'Médio', r: 1, f: .35, p: 'b' }, { id: 'b3', n: 'Robusta', r: 1.25, f: .3, p: 'b' }, { id: 'b4', n: 'Atlética', r: 1, f: .6, p: 'b' }
