@@ -60,14 +60,14 @@ Texto que vale: stratum, adm/jarvis-admin:jarvis-admin/byh-fitness/PARECER-JUDGE
 3. Professor: CREF exigido e conferido na consulta pública antes de liberar; treino vale 30 dias, depois renova.
 4. Aviso aprovado com ajuste. Treino pronto não sai só com aviso: profissional com CREF revisa e assina, ou Fase 1 só com biblioteca e treino montado pelo usuário. Renato escolhe (via Jarvis). Não construir treino pronto nem "treino do dia" antes. O protótipo em claude/byh-fitness-fase1 já tem treino pronto: não publicar.
 5. Imagem IA aprovada com regras. Menor não escolhe corpo no avatar.
-Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); pedido em 21/12.
+Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); pedido NÃO entregue (sessão do Mark inativa em 21/12); pedi ao Jarvis o ID atual.
 Jarvis (21/12): seguir Fase 1; feito em claude/byh-fitness-fase1 (idade local, aviso com aceite e Ajuda, treino montado pelo usuário, sem treino pronto). Confirmar texto final do aviso e se 12–17 usa a Fase 1 sem responsável.
 Cotações (21/12, só busca, fontes secundárias; sites oficiais bloqueados na rede):
 - Verificação do responsável: Didit CPF+selfie US$ 0,20; CPF+face na base oficial US$ 0,45; Validra R$ 4,99 (face na base) a R$ 7,99 (completa), sem mensalidade; Serpro Datavalid preço por faixa, sem tabela obtida (exige e-CNPJ).
 - Profissional CREF revisar/assinar: sem preço publicado para app. Referência: R$ 80–220/h + fixo R$ 1.000–2.500/mês (blog gestaofitness.net, RT de estúdio).
 
 ## Contatos (21/12)
-Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
+Mark (ID antigo inativo; pedir ao Jarvis) · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
 
 ## Lembretes (presos ao chat session_014uWdpnDJDjkJtdtG1xbyrb; antigos desligados em 21/12)
 | Data (Brasília) | id | Para quê |
