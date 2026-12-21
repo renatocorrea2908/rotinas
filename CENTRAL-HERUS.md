@@ -53,8 +53,14 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 - Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. Conflita com a decisão 5: esperar novo parecer. FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
 - Mark: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/FITNESS-NOME-VISUAL-FICHA-RASCUNHO.md. Contraproposta de preço (em pausa): aluno grátis + pago R$ 11,90; professor R$ 49,90 / 37,90 / 19,90 (0–4, 5–9, 10+ ativos). Checagem do nome em INPI e lojas é dele, manual.
 
-## Fase 0 (T643), antecipada
-21/12: perguntas fechadas (LGPD, menores, professor, aviso CREF, imagem IA) enviadas à Judge session_014uWdpjuLQhyc6cRBuNa5J7 (ID dado pelo Jarvis). Aguardando resposta. Ao fechar: registrar regras aqui e avisar o Jarvis.
+## Fase 0 (T643): parecer da Judge v2 (21/12), resumo recebido
+Texto que vale: stratum, adm/jarvis-admin:jarvis-admin/byh-fitness/PARECER-JUDGE-v2-FASE-0.md (sem acesso daqui). Substitui o "Judge (antes da decisão 5)" acima.
+1. LGPD aprovado. Exclusão em até 15 dias (backups +30); resposta ao titular em até 15 dias.
+2. Menores: mínimo 12. De 12 a 17 com conta própria do responsável vinculada; e-mail só não basta, conferir nome, CPF e nascimento do responsável. Fase 1 precisa de tela de faixa etária, guardada só no aparelho.
+3. Professor: CREF exigido e conferido na consulta pública antes de liberar; treino vale 30 dias, depois renova.
+4. Aviso aprovado com ajuste. Treino pronto não sai só com aviso: profissional com CREF revisa e assina, ou Fase 1 só com biblioteca e treino montado pelo usuário. Renato escolhe (via Jarvis). Não construir treino pronto nem "treino do dia" antes. O protótipo em claude/byh-fitness-fase1 já tem treino pronto: não publicar.
+5. Imagem IA aprovada com regras. Menor não escolhe corpo no avatar.
+Pendente: escolha do Renato (item 4); Judge pede cotação da verificação do responsável para a Fase 2 (aguarda ok do Jarvis).
 
 ## Contatos (21/12)
 Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
