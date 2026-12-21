@@ -31,7 +31,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: Be Your Hero Fitness
-Ramo claude/byh-fitness-fase1 @500b29e (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @4584908 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
 - Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (30 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
@@ -60,7 +60,7 @@ Texto que vale: stratum, adm/jarvis-admin:jarvis-admin/byh-fitness/PARECER-JUDGE
 3. Professor: CREF exigido e conferido na consulta pública antes de liberar; treino vale 30 dias, depois renova.
 4. Aviso aprovado com ajuste. Treino pronto não sai só com aviso: profissional com CREF revisa e assina, ou Fase 1 só com biblioteca e treino montado pelo usuário. Renato escolhe (via Jarvis). Não construir treino pronto nem "treino do dia" antes. O protótipo em claude/byh-fitness-fase1 já tem treino pronto: não publicar.
 5. Imagem IA aprovada com regras. Menor não escolhe corpo no avatar.
-Pendente: escolha do Renato (item 4, card 555).
+Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); pedido em 21/12.
 Jarvis (21/12): seguir Fase 1; feito em claude/byh-fitness-fase1 (idade local, aviso com aceite e Ajuda, treino montado pelo usuário, sem treino pronto). Confirmar texto final do aviso e se 12–17 usa a Fase 1 sem responsável.
 Cotações (21/12, só busca, fontes secundárias; sites oficiais bloqueados na rede):
 - Verificação do responsável: Didit CPF+selfie US$ 0,20; CPF+face na base oficial US$ 0,45; Validra R$ 4,99 (face na base) a R$ 7,99 (completa), sem mensalidade; Serpro Datavalid preço por faixa, sem tabela obtida (exige e-CNPJ).
@@ -78,7 +78,7 @@ Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 500b29e · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 4584908 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
