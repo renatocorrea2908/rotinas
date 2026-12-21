@@ -8,11 +8,25 @@
   const el = (t, a, ...k) => { const n = document.createElement(t); Object.entries(a || {}).forEach(([x, v]) => x === 'on' ? Object.entries(v).forEach(([ev, f]) => n.addEventListener(ev, f)) : x === 'class' ? n.className = v : n.setAttribute(x, v)); k.flat().forEach(c => n.append(c)); return n; };
   const root = document.getElementById('app');
 
-  /* Silhueta provisória (roupa de treino); vira imagem ilustrativa. Estágio muda a "definição". */
+  /* Silhueta provisória (adulto, roupa de treino); vira imagem ilustrativa.
+     Do estágio 1 ao 8: ombros e peito abrem, cintura fecha, braços e pernas ganham volume, postura sobe e a aura aparece. */
   function avatar(c, tier, largura = 150) {
-    const w = 40 * c.r + tier * 1.5 * (c.f > .5 ? 1 : .5), def = Math.min(1, c.f + tier * .09), b = c.p === 'b';
-    const om = w * (b ? .92 : 1.08), ci = w * (b ? .66 : .84) * (1.1 - def * .2), qd = w * (b ? 1.06 : .82), x = d => 100 + d;
-    return `<svg viewBox="0 0 200 260" width="${largura}" role="img" aria-label="Silhueta, estágio ${tier + 1}">${b ? `<rect x="70" y="30" width="60" height="50" rx="24" fill="#4a3527"/>` : ''}<circle cx="100" cy="44" r="25" fill="#c9a27e"/><path d="M${x(-om)} 76Q100 68 ${x(om)} 76L${x(ci)} 136L${x(qd)} 184H${x(-qd)}L${x(-ci)} 136Z" fill="#7c5cff"/><rect x="${x(-om - 13)}" y="78" width="13" height="80" rx="6" fill="#c9a27e"/><rect x="${x(om)}" y="78" width="13" height="80" rx="6" fill="#c9a27e"/><rect x="${x(-qd * .9)}" y="178" width="${qd * .8}" height="74" rx="12" fill="#4f46b8"/><rect x="${x(qd * .1)}" y="178" width="${qd * .8}" height="74" rx="12" fill="#4f46b8"/><path d="M${x(-om * .5)} 100h${om}" stroke="#fff" stroke-opacity="${def * .5}" stroke-width="3"/></svg>`;
+    const t = tier / 7, b = c.p === 'b', atl = c.f > .5 ? .25 : 0, m = Math.min(1, t + atl); // m = músculo aparente
+    const base = 34 * c.r, om = base * (b ? .92 : 1.05) + m * (b ? 11 : 20), ci = base * (b ? .82 : .98) * (1 - m * (b ? .2 : .28));
+    const qd = base * (b ? 1.12 : .86) + m * (b ? 5 : 2), br = 9 + (c.r - .8) * 8 + m * 11, pn = qd * .72 + m * 5;
+    const pele = '#c9a27e', roupa = '#7c5cff', perna = '#4f46b8', sombra = 'rgba(0,0,0,.28)';
+    const lado = f => [1, -1].map(f).join('');
+    const braco = lado(d => { const x = d * om; return `<path d="M${100 + x - d * 3} 82Q${100 + x + d * (br + m * 6)} 92 ${100 + x + d * br * .8} 116L${100 + x + d * br * .55} 160Q${100 + x} 168 ${100 + x - d * 2} 158L${100 + x - d * 6} 100Z" fill="${pele}"/>` + (m > .35 ? `<circle cx="${100 + x}" cy="84" r="${5 + m * 7}" fill="${pele}"/>` : ''); });
+    const pernas = lado(d => `<path d="M${100 + d * 2} 178H${100 + d * qd}Q${100 + d * (qd + m * 6)} 204 ${100 + d * (qd * .3 + pn * .5)} 254H${100 + d * (qd * .3)}Q${100 + d * 3} 214 ${100 + d * 2} 178Z" fill="${perna}"/>`);
+    const tronco = `<path d="M${100 - om} 78Q100 ${66 - m * 4} ${100 + om} 78Q${100 + om - m * 2} 108 ${100 + ci} 140L${100 + qd} 182H${100 - qd}L${100 - ci} 140Q${100 - om + m * 2} 108 ${100 - om} 78Z" fill="${roupa}"/>`;
+    const risco = (dd, o) => `<path d="${dd}" fill="none" stroke="${sombra}" stroke-width="2.5" stroke-linecap="round" opacity="${o}"/>`;
+    const musculo = (m > .3 && !b ? risco(`M${100 - om * .6} 104Q${100 - om * .3} 114 98 104M102 104Q${100 + om * .3} 114 ${100 + om * .6} 104`, m) : '') +
+      (m > .6 ? risco(`M100 116V166M90 128H110M90 141H110M91 154H109`, m) : '');
+    const aura = tier >= 3 ? `<ellipse cx="100" cy="140" rx="${66 + tier * 4}" ry="${108 + tier * 2}" fill="#facc15" opacity="${(tier - 2) * .035}"/>` : '';
+    const faixa = tier >= 5 ? `<rect x="${100 - ci - 1}" y="160" width="${(ci + 1) * 2}" height="7" rx="3" fill="#facc15"/>` : '';
+    const coroa = tier === 7 ? `<path d="M82 18l-4-16 12 9 10-11 10 11 12-9-4 16z" fill="#facc15"/>` : '';
+    const cabelo = b ? `<rect x="73" y="${28 - t * 4}" width="54" height="52" rx="24" fill="#4a3527"/>` : '';
+    return `<svg viewBox="0 0 200 260" width="${largura}" role="img" aria-label="Silhueta, estágio ${tier + 1}">${aura}<g transform="translate(0 ${(1 - t) * 6})">${cabelo}<rect x="${92 - m * 3}" y="62" width="${16 + m * 6}" height="18" fill="${pele}"/><circle cx="100" cy="44" r="22" fill="${pele}"/>${coroa}${braco}${pernas}${tronco}${musculo}${faixa}</g></svg>`;
   }
   const desenho = (c, tier, largura) => { const n = el('div'); n.innerHTML = avatar(c, tier, largura); return n; };
 
