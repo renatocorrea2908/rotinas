@@ -75,10 +75,10 @@
   }
   function evo() {
     const r = E.calc(db.sessoes), c = adulto() && CORPOS.find(x => x.id === db.perfil.corpo), pct = Math.min(100, r.cur / r.next * 100);
-    const v = el('div', { class: 'card', style: 'text-align:center' }); if (c) v.innerHTML = avatar(c, r.tier); else v.append(el('h2', {}, ESTAGIOS[r.tier]));
+    const v = el('div', { class: 'card', style: 'text-align:center' }); v.innerHTML = c ? avatar(c, r.tier) : avatar({ r: 1, f: .35 }, 0); // menor de 18: silhueta neutra, igual em todos os estágios
     root.replaceChildren(el('h1', {}, 'Evolução'), v, el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, `Nível ${r.lvl} · ${ESTAGIOS[r.tier]}`), el('span', { class: 'mut' }, `${r.cur} / ${r.next} XP`)), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))),
       el('div', { class: 'card' }, `Sequência atual: ${r.seq} · Maior: ${r.maxSeq}`, el('br'), `Treinos: ${r.treinos} · Séries: ${r.series}`),
-      el('p', { class: 'aviso' }, (c ? 'Imagem ilustrativa. ' : '') + 'Ranking e evolução medem esforço e constância, nunca peso ou medidas.'));
+      el('p', { class: 'aviso' }, 'Imagem ilustrativa. Ranking e evolução medem esforço e constância, nunca peso ou medidas.'));
   }
 
   function ajuda() {

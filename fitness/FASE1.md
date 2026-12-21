@@ -2,7 +2,7 @@
 
 Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem biblioteca de terceiros, sem conta, sem coleta.
 
-**Pronto (21/12):** motor de XP por esforço e sequência (com teste), 30 exercícios, treino montado pelo usuário, tela de faixa etária (só no aparelho; menor de 12 não entra; menor de 18 não escolhe corpo), aviso CREF com aceite e em Ajuda, telas Treino, Exercícios, Evolução e Ajuda. Sem treino pronto até o Renato decidir (card 555). Teste local ok (`node fitness/engine.test.js`; navegação conferida no navegador).
+**Pronto (21/12):** motor de XP por esforço e sequência (com teste), 30 exercícios, treino montado pelo usuário, tela de faixa etária (só no aparelho; menor de 12 não entra; menor de 18 não escolhe corpo), aviso CREF com aceite e em Ajuda, telas Treino, Exercícios, Evolução e Ajuda. Sem treino pronto nem "treino do dia" (Renato, card 555 B). Menor de 18 vê silhueta neutra. Teste local ok (`node fitness/engine.test.js`; navegação conferida no navegador).
 **Regra de XP:** por série feita (leve 5, médio 8, pesado 12) + 20 por treino completo; sequência conta dias de treino com 1 dia de descanso permitido, bônus de 1% por dia, teto 30%. Nível: 50×(L−1)×L. Corpo evolui em 8 estágios (níveis 1, 5, 10, 15, 20, 30, 40, 50).
 
 **Falta (ordem):**
