@@ -31,7 +31,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: Be Your Hero Fitness
-Ramo claude/byh-fitness-fase1 @d2f0ebd (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @260bd58 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
 - Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (30 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
@@ -65,6 +65,7 @@ Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue
 - Bloqueio 21/12: add_repo everkinetic/data negado pelo modo automático; não contornar; Jarvis avisado.
 - Jarvis (21/12): não mudar nada no repo; BYH Body privado, se o Renato quiser, em repo próprio (não criar agora). Desenhos: informar custo de desenho próprio antes de usar Everkinetic (R$ 0, cerca de 1 h minha). Lembrete implementado e enviado à Judge e à Atena.
 - Renato não aprovou gasto com imagens: o Pax gera 64 (mesa/PONTE-PAX-JARVIS.md item 101, stratum), piloto a2 23/12 18h, resto 30/12, em fitness/img/corpos/a1-1..b4-8.png 1024x1536. App pronto para usá-las (silhueta de reserva; WebP via fitness/empacotar.py). Judge: emagrecer nunca é prêmio; evolução só ombro, braço, perna, postura.
+- Ficha BYH Body (Mark): claude/mark-byh-fitness-ficha, documentacao/marketing/byh/BYH-BODY-FICHA-FASE-1-RASCUNHO.md; falta Judge. No build: decidir allowBackup/iCloud antes de a ficha falar em backup.
 - Revisora de segurança do BYH Body: Atena session_014uWdpmgYXbEpnSEd1FXATY (mandar ramo e head).
 - 21/12: repo público avaliado para o Jarvis, nada mudado: Pages (raiz) exige público no plano grátis; Actions ~485 de 2.000 min se privado; nenhum segredo achado; e-mail @gmail em 6 registros de commit.
 Jarvis (21/12): seguir Fase 1; feito em claude/byh-fitness-fase1 (idade local, aviso com aceite e Ajuda, treino montado pelo usuário, sem treino pronto). Confirmar texto final do aviso e se 12–17 usa a Fase 1 sem responsável.
@@ -82,7 +83,7 @@ Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 d2f0ebd · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 260bd58 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
