@@ -58,7 +58,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 - Sem plano, preço ou cotação novos no rotinas (público). Nada em loja antes do parecer da Judge sobre o INPI. Mensagem só com entrega ou bloqueio.
 - Cópia de segurança do aparelho fica ligada (Judge; Jarvis retirou a ordem de desligar).
 - Desenhos: postura não conferida por profissional CREF; não publicar em loja sem decisão sobre isso.
-- 21/12: Jarvis mandou parar por hoje. Falta OK da Atena no head dos desenhos.
+- 21/12: Jarvis mandou parar por hoje. Atena: OK no código web @b57c7b0 (não revisa postura; sugere perguntar à Judge se precisa de aval CREF).
 
 ## Judge (stratum, jarvis-admin/byh-fitness, sem acesso daqui)
 Pareceres v2 (Fase 0), v3 (notificação, Everkinetic) e v4 (app e ficha). Fase 1 ajustada ao v4 em 21/12: teto 250 XP/dia, textos, bloqueio <12, apagar dados, licenças. Falta: link da Política (ela escreve; marca.js), telas antes de publicar, Judge (21/12): cópia de segurança do celular fica ligada. Política em jarvis-admin/byh-fitness/POLITICA-PRIVACIDADE-FASE-1.md (fineapps.com.br/privacidade-byh-body só depois do INPI; link vazio). Frase no app e ficha: "Seus dados não são enviados para a FineApps." No build: manter INTERNET e provar uso completo sem conexão além do link da Política. Atena: OK no código web @e11d5d0 (não autoriza publicar; OK do build é separado); confirmação "Menos de 12" (Judge) feita; no build conferir manifesto (só notificações) e mandar o head a ela. Fase 2: LGPD exclusão 15 dias (+30 backup); 12-17 com conta do responsável (nome, CPF, nascimento; e-mail não basta); CREF conferido na consulta pública, treino vale 30 dias.
