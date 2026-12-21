@@ -59,7 +59,9 @@
     const paint = () => {
       const corpos = faixa === 'adulto' ? [el('p', { class: 'mut' }, 'Escolha o avatar que mais se parece com você hoje. Ele evolui com o seu esforço.'),
         el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, desenho(c, 0, 60), c.n))), el('p', { class: 'aviso', id: 'aviso-ia', hidden: '' }, 'Imagens ilustrativas geradas por IA.')] : [];
-      const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, MARCA.menorDe12.replace('{nome}', MARCA.nome))] : [
+      /* Judge, 21/12: confirmar antes de gravar o bloqueio, sem avisar que o app será bloqueado. */
+      const resto = !faixa ? [] : faixa === 'confirma' ? [el('p', { class: 'card' }, 'Você marcou que tem menos de 12 anos. Está certo?'),
+        el('div', {}, op(false, 'Sim', () => { faixa = 'crianca'; db.bloqueado = true; save(); }), op(false, 'Corrigir', () => faixa = null))] : faixa === 'crianca' ? [el('p', { class: 'card' }, MARCA.menorDe12.replace('{nome}', MARCA.nome))] : [
         ...corpos,
         el('h2', {}, 'Onde você treina?'), el('div', {}, op(local === 'casa', 'Em casa', () => local = 'casa'), op(local === 'academia', 'Na academia', () => local = 'academia')),
         el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
@@ -70,7 +72,7 @@
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
       root.replaceChildren(el('h1', {}, MARCA.nome), el('h2', {}, 'Qual é a sua idade?'),
-        ...(faixa === 'crianca' ? [] : [el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => { faixa = id; if (id === 'crianca') { db.bloqueado = true; save(); } }))), el('p', { class: 'aviso' }, 'Esta resposta não é enviada para a FineApps.')]), ...resto);
+        ...(faixa === 'crianca' || faixa === 'confirma' ? [] : [el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id === 'crianca' ? 'confirma' : id))), el('p', { class: 'aviso' }, 'Esta resposta não é enviada para a FineApps.')]), ...resto);
     };
     paint();
   }
