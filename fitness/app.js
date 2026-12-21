@@ -71,6 +71,7 @@
     const s = sessaoHoje(), r = E.calc(db.sessoes), antes = r.total;
     if (s.itens.length && !db.perfil.avisoTreino) return root.replaceChildren(el('h1', {}, 'Antes do primeiro treino'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('button', { class: 'g', on: { click: () => { db.perfil.avisoTreino = T(); save(); hoje(); } } }, 'Li e entendi'));
     root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} dia(s) · Nível ${r.lvl} · ${r.total} XP`),
+      el('button', { class: 'o', on: { click: () => lembrete() } }, 'Lembrete de treino'),
       ...(s.itens.length ? [] : [el('p', { class: 'card' }, 'Seu treino está vazio. Abra Exercícios e adicione os seus.')]),
       ...s.itens.map(i => {
         const t = db.treino.find(x => x[0] === i.id);
@@ -88,6 +89,36 @@
     const box = el('div', { id: 'descanso', class: 'card row', style: 'position:fixed;bottom:64px;left:16px;right:16px;max-width:528px;margin:auto' }, txt, el('button', { class: 'o', on: { click: para } }, 'Pular'));
     const tic = () => { const r = Math.ceil((fim - Date.now()) / 1000); if (r <= 0) return para(); txt.textContent = `Descanso: ${r}s`; };
     document.body.append(box); relogio = setInterval(tic, 500); tic();
+  }
+  /* Lembrete (condições da Judge, PARECER-JUDGE-v3): desligado até o usuário ligar; permissão só nessa hora;
+     menor de 18 só entre 8h e 21h; texto fixo, uma por dia marcado; desligar cancela tudo. Sem alarme exato. */
+  const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], TEXTO_LEMBRETE = 'Está na hora do treino que você planejou.';
+  const plugin = () => window.Capacitor?.Plugins?.LocalNotifications;
+  const horaOk = h => !!h && (adulto() || (h >= '08:00' && h <= '21:00'));
+  async function agendar() {
+    const l = db.lembrete, p = plugin();
+    await p.cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) });
+    if (!l.ligado) return;
+    const [hour, minute] = l.hora.split(':').map(Number);
+    await p.schedule({ notifications: l.dias.map(d => ({ id: d + 1, title: MARCA.nome, body: TEXTO_LEMBRETE, schedule: { on: { weekday: d + 1, hour, minute } } })) });
+  }
+  function lembrete() {
+    const l = db.lembrete || (db.lembrete = { ligado: false, dias: [], hora: '18:00' });
+    const aplica = async () => { save(); if (plugin()) await agendar(); lembrete(); };
+    const hora = el('input', { type: 'time', value: l.hora, 'aria-label': 'Horário do lembrete', ...(adulto() ? {} : { min: '08:00', max: '21:00' }) });
+    hora.addEventListener('change', () => { if (!horaOk(hora.value)) { alert('Escolha um horário entre 8h e 21h.'); hora.value = l.hora; return; } l.hora = hora.value; aplica(); });
+    const ligar = async () => {
+      if (!l.dias.length) return alert('Marque pelo menos um dia.');
+      if (!plugin()) return alert('O lembrete funciona no app instalado no celular.');
+      if ((await plugin().requestPermissions()).display !== 'granted') return alert('Sem a permissão de notificações, o lembrete fica desligado.');
+      l.ligado = true; aplica();
+    };
+    root.replaceChildren(el('h1', {}, 'Lembrete de treino'), el('p', { class: 'mut' }, l.ligado ? 'Ligado.' : 'Desligado.'),
+      ...(adulto() ? [] : [el('p', { class: 'card' }, 'Combine os horários com seu responsável.')]),
+      el('div', {}, DIAS.map((n, i) => el('button', { class: 'serie' + (l.dias.includes(i) ? ' on' : ' o'), on: { click: () => { l.dias = l.dias.includes(i) ? l.dias.filter(d => d !== i) : [...l.dias, i].sort(); if (!l.dias.length) l.ligado = false; aplica(); } } }, n))),
+      el('p', {}, hora),
+      el('button', { class: l.ligado ? 'o' : 'g', on: { click: () => { if (l.ligado) { l.ligado = false; aplica(); } else ligar(); } } }, l.ligado ? 'Desligar lembrete' : 'Ligar lembrete'),
+      el('p', {}, el('button', { class: 'o', on: { click: () => hoje() } }, 'Voltar ao treino')));
   }
   function hist() {
     const r = E.calc(db.sessoes), dias = db.sessoes.filter(s => s.itens.some(i => i.feitas)).sort((a, b) => a.data < b.data ? 1 : -1);

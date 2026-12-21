@@ -9,3 +9,4 @@ button.o{background:transparent;border:1px solid var(--mut)}.serie{min-width:44p
 .bar{height:10px;background:#2a3050;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12162a;border-top:1px solid #2a3050}nav button{flex:1;background:none;border-radius:0;padding:16px 0;font-size:13px}nav button.on{color:var(--ac)}
 .aviso{font-size:12px;color:var(--mut);margin-top:16px}svg{max-width:100%}
+input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--mut);border-radius:10px;padding:8px 12px;color-scheme:dark}
