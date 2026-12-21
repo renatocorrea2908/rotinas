@@ -6,7 +6,7 @@ AQUI = pathlib.Path(__file__).parent
 WWW = AQUI / 'www'
 shutil.rmtree(WWW, ignore_errors=True)
 WWW.mkdir()
-for nome in ['index.html', 'style.css', 'marca.js', 'data.js', 'engine.js', 'app.js']:
+for nome in ['index.html', 'style.css', 'marca.js', 'data.js', 'desenhos.js', 'engine.js', 'app.js']:
     shutil.copy(AQUI / nome, WWW / nome)
 corpos = sorted((AQUI / 'img' / 'corpos').glob('*.png'))
 (WWW / 'img' / 'corpos').mkdir(parents=True)

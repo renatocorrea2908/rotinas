@@ -7,6 +7,7 @@
   const ex = id => EXERCICIOS.find(e => e.id === id);
   /* Dado salvo em formato inesperado, ou exercício que saiu da biblioteca, não pode travar o app. */
   const lista = x => Array.isArray(x) ? x : [];
+  const figura = id => { const d = el('div'); d.innerHTML = desenhoExercicio(id); return d; };
   if (db.perfil && typeof db.perfil !== 'object') db.perfil = null;
   db.treino = lista(db.treino).filter(t => Array.isArray(t) && ex(t[0]));
   db.sessoes = lista(db.sessoes).filter(s => s && typeof s.data === 'string').map(s => ({ ...s, itens: lista(s.itens).filter(i => i && ex(i.id)) }));
@@ -97,7 +98,7 @@
       ...s.itens.map(i => {
         const t = db.treino.find(x => x[0] === i.id);
         const muda = d => { t[1] = Math.max(1, Math.min(6, t[1] + d)); save(); hoje(); };
-        return el('div', { class: 'card' }, el('b', {}, ex(i.id).n), el('div', { class: 'mut' }, ex(i.id).d),
+        return el('div', { class: 'card' }, el('b', {}, ex(i.id).n), el('div', { class: 'mut' }, ex(i.id).d), figura(i.id),
           Array.from({ length: i.series }, (_, k) => el('button', { class: 'serie' + (k < i.feitas ? ' on' : ''), on: { click: () => { i.feitas = (k + 1 === i.feitas) ? k : k + 1; save(); const d = E.calc(db.sessoes).total - antes; hoje(); if (d > 0) { toast(`+${d} XP`); descansar(); } } } }, String(k + 1))),
           t ? el('div', {}, el('button', { class: 'o serie', 'aria-label': 'Menos uma série', on: { click: () => muda(-1) } }, '− série'), el('button', { class: 'o serie', 'aria-label': 'Mais uma série', on: { click: () => muda(1) } }, '+ série'), el('button', { class: 'o serie', on: { click: () => { db.treino = db.treino.filter(x => x !== t); sessaoHoje(); save(); hoje(); } } }, 'Remover')) : '');
       }));
@@ -154,7 +155,7 @@
     root.replaceChildren(el('h1', {}, 'Exercícios'), el('div', {}, ['todos', ...Object.keys(GRUPOS)].map(g => el('button', { class: filtro === g ? 'g' : 'o', style: 'margin:0 6px 6px 0', on: { click: () => { filtro = g; lib(); } } }, g === 'todos' ? 'Todos' : GRUPOS[g]))),
       ...lista.map(e => {
         const tem = db.treino.some(t => t[0] === e.id);
-        return el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, e.n), el('span', { class: 'mut' }, `${GRUPOS[e.g]} · ${e.local}`)), el('div', { class: 'mut' }, e.d),
+        return el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, e.n), el('span', { class: 'mut' }, `${GRUPOS[e.g]} · ${e.local}`)), el('div', { class: 'mut' }, e.d), figura(e.id),
           el('button', { class: tem ? 'o' : 'g', on: { click: () => { db.treino = tem ? db.treino.filter(t => t[0] !== e.id) : db.treino.concat([[e.id, 1]]); save(); lib(); } } }, tem ? 'Tirar do treino' : 'Adicionar ao treino'));
       }));
   }
