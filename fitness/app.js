@@ -14,9 +14,9 @@
     return `<svg viewBox="0 0 200 260" width="150" role="img" aria-label="Avatar, estágio ${tier + 1}"><circle cx="100" cy="44" r="26" fill="#c9a27e"/><rect x="${100 - w}" y="76" width="${w * 2}" height="110" rx="${30 + (1 - def) * 20}" fill="#7c5cff"/><rect x="${100 - w * .55}" y="180" width="${w * .45}" height="70" rx="12" fill="#4f46b8"/><rect x="${100 + w * .1}" y="180" width="${w * .45}" height="70" rx="12" fill="#4f46b8"/><path d="M${100 - w * .5} 100h${w}" stroke="#fff" stroke-opacity="${def * .5}" stroke-width="3"/></svg>`;
   }
 
-  /* Texto proposto à Judge (21/12); trocar pelo texto final do parecer antes de publicar. */
-  const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar. Pare se sentir dor ou mal-estar.';
-  const COM_RESPONSAVEL = 'Use o app junto com um responsável.';
+  /* Textos exatos da Judge (PARECER-JUDGE-v2-FASE-0, itens 2.6 e 4). Não editar sem ela. */
+  const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar ou mudar seus treinos, principalmente se você tem alguma condição de saúde, está grávida ou voltando de lesão. Pare se sentir dor, tontura ou mal-estar e procure atendimento. Se você tem menos de 18 anos, treine com autorização e acompanhamento de um responsável.';
+  const COM_RESPONSAVEL = 'Use o app com autorização e acompanhamento de um responsável. Mostre este aviso a ele antes de começar.';
   const adulto = () => db.perfil.faixa === 'adulto';
 
   /* Faixa etária fica só no aparelho. Menor de 12 não entra; menor de 18 não escolhe corpo. */
@@ -26,7 +26,7 @@
     const paint = () => {
       const corpos = faixa === 'adulto' ? [el('p', { class: 'mut' }, 'Escolha o corpo que mais se parece com o seu hoje. Você evolui a partir dele.'),
         el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, c.n)))] : [];
-      const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, 'O app é para quem tem 12 anos ou mais.')] : [
+      const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, 'O Be Your Hero Fitness é para pessoas a partir de 12 anos. Por isso, você ainda não pode usar o app.')] : [
         ...corpos,
         el('h2', {}, 'Onde você treina?'), el('div', {}, op(local === 'casa', 'Em casa', () => local = 'casa'), op(local === 'academia', 'Na academia', () => local = 'academia')),
         el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
@@ -37,7 +37,7 @@
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
       root.replaceChildren(el('h1', {}, 'Be Your Hero Fitness'), el('h2', {}, 'Qual é a sua idade?'),
-        el('div', {}, [['crianca', 'Menos de 12'], ['adolescente', '12 a 17'], ['adulto', '18 ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id))), ...resto);
+        el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id))), el('p', { class: 'aviso' }, 'Esta resposta fica só no seu aparelho.'), ...resto);
     };
     paint();
   }

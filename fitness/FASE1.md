@@ -8,7 +8,7 @@ Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem
 **Falta (ordem):**
 1. Imagens de IA realista dos 8 corpos x 8 estágios, marcadas como ilustrativas (hoje é silhueta provisória). Depende do Mark/ferramenta de imagem.
 2. Biblioteca de 30 para 60–80 exercícios; ilustração de cada um.
-3. Texto final do aviso CREF (parecer v2 da Judge); o do app é o proposto. Fase 2: anti-abuso de XP em treino montado pelo usuário.
+3. Textos da Judge (itens 2.6 e 4) aplicados. Fase 2: anti-abuso de XP em treino montado pelo usuário.
 4. Casca iOS/Android (Capacitor, como o BYH). Nome decidido pelo Renato (21/12): "Be Your Hero Fitness". Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.
 5. Notificação de treino, descanso entre séries, histórico.
 Meta Fase 1: até 29/01.
