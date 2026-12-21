@@ -31,7 +31,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: Be Your Hero Fitness
-Ramo claude/byh-fitness-fase1 @e11d5d0 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @b57c7b0 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
 - Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (64 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
@@ -53,6 +53,11 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 - Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. Conflita com a decisão 5: esperar novo parecer. FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
 - Mark: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/FITNESS-NOME-VISUAL-FICHA-RASCUNHO.md. Contraproposta de preço (em pausa): aluno grátis + pago R$ 11,90; professor R$ 49,90 / 37,90 / 19,90 (0–4, 5–9, 10+ ativos). Checagem do nome em INPI e lojas é dele, manual.
 
+## Ordens do Jarvis (21/12, noite)
+- Desenhos próprios feitos (b57c7b0, fitness/desenhos.js); Everkinetic não usar.
+- Sem plano, preço ou cotação novos no rotinas (público). Nada em loja antes do parecer da Judge sobre o INPI. Mensagem só com entrega ou bloqueio.
+- Em aberto: Jarvis mandou desligar a cópia de segurança (Android e iOS); Judge mandou manter e encurtou a frase. Levado ao Jarvis; nada mudado.
+
 ## Judge (stratum, jarvis-admin/byh-fitness, sem acesso daqui)
 Pareceres v2 (Fase 0), v3 (notificação, Everkinetic) e v4 (app e ficha). Fase 1 ajustada ao v4 em 21/12: teto 250 XP/dia, textos, bloqueio <12, apagar dados, licenças. Falta: link da Política (ela escreve; marca.js), telas antes de publicar, Judge (21/12): cópia de segurança do celular fica ligada. Política em jarvis-admin/byh-fitness/POLITICA-PRIVACIDADE-FASE-1.md (fineapps.com.br/privacidade-byh-body só depois do INPI; link vazio). Frase no app e ficha: "Seus dados não são enviados para a FineApps." No build: manter INTERNET e provar uso completo sem conexão além do link da Política. Atena: OK no código web @e11d5d0 (não autoriza publicar; OK do build é separado); confirmação "Menos de 12" (Judge) feita; no build conferir manifesto (só notificações) e mandar o head a ela. Fase 2: LGPD exclusão 15 dias (+30 backup); 12-17 com conta do responsável (nome, CPF, nascimento; e-mail não basta); CREF conferido na consulta pública, treino vale 30 dias.
 
@@ -68,7 +73,7 @@ Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 e11d5d0 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 b57c7b0 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
