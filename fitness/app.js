@@ -59,7 +59,7 @@
         el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
         el('p', { class: 'aviso' }, DADOS),
         el('p', {}, el('button', { class: 'g', on: { click: () => {
-          if (faixa === 'adulto' && !corpo) return alert('Escolha um corpo.');
+          if (faixa === 'adulto' && !corpo) return alert('Escolha um avatar.');
           if (!aceito) return alert('Leia o aviso e marque "Li e entendi".');
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
@@ -171,8 +171,9 @@
   }
   async function apagar() {
     if (!confirm('Apagar todos os seus dados deste aparelho? Treinos, XP e lembretes serão apagados. Não dá para desfazer.')) return;
-    if (plugin()) await plugin().cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) });
     try { localStorage.removeItem(KEY); } catch (e) { }
+    try { if (plugin()) await plugin().cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) }); }
+    catch (e) { alert('Seus dados foram apagados, mas não foi possível cancelar os lembretes. Desative as notificações do app nos ajustes do celular.'); }
     location.reload();
   }
 
