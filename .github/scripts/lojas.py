@@ -122,6 +122,10 @@ def idade_ios_corrigir(H):
     falhou = False
     r = requests.get(f'{ASC}/apps/{APP_ID}/appInfos', headers=H, timeout=60)
     for ai in r.json().get('data', []):
+        est = ai['attributes'].get('state') or ai['attributes'].get('appStoreState')
+        if est in ('READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'):
+            print(f"- appInfo {ai['id']} ({est}): publicado, a Apple não aceita edição; pulado")
+            continue
         d = requests.get(f"{ASC}/appInfos/{ai['id']}/ageRatingDeclaration", headers=H, timeout=60).json()['data']
         body = {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': novos}}
         p = requests.patch(f"{ASC}/ageRatingDeclarations/{d['id']}", headers={**H, 'Content-Type': 'application/json'}, json=body, timeout=60)
