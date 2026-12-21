@@ -31,7 +31,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: Be Your Hero Fitness
-Ramo claude/byh-fitness-fase1 @40226d5 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @7d4e37f (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
 - Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (30 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
@@ -60,7 +60,7 @@ Texto que vale: stratum, adm/jarvis-admin:jarvis-admin/byh-fitness/PARECER-JUDGE
 3. Professor: CREF exigido e conferido na consulta pública antes de liberar; treino vale 30 dias, depois renova.
 4. Aviso aprovado com ajuste. Treino pronto não sai só com aviso: profissional com CREF revisa e assina, ou Fase 1 só com biblioteca e treino montado pelo usuário. Renato escolhe (via Jarvis). Não construir treino pronto nem "treino do dia" antes. O protótipo em claude/byh-fitness-fase1 já tem treino pronto: não publicar.
 5. Imagem IA aprovada com regras. Menor não escolhe corpo no avatar.
-Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); Mark (21/12): CONFLITO nas duas lojas: app "Be your Hero" (REVOO, com.revoo.beyourhero; id6502164620), saúde e fitness, professor-aluno. INPI não verificado (Renato consulta). Decisão do nome: card 556 (Renato). T644 não espera: nome, appId (provisório) e textos de marca só em fitness/marca.js; nada nas lojas; sem custo novo de IA/serviço pago sem pedir ao Jarvis. 21/12: 64 exercícios, silhuetas, descanso, histórico prontos. Falta imagens, ilustrações, build Capacitor, notificação. Previsão T644: 15/01, aceita (nome até 04/01, imagens até 06/01). 21/12: orçamento de imagens enviado ao Jarvis (teto R$ 500, IA paga só com ok do Renato; exercícios sem custo, Everkinetic CC BY-SA 4.0); notificação: parecer pedido à Judge e ao Mark.
+Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); Mark (21/12): CONFLITO nas duas lojas: app "Be your Hero" (REVOO, com.revoo.beyourhero; id6502164620), saúde e fitness, professor-aluno. INPI não verificado (Renato consulta). Decisão do nome: card 556 (Renato). T644 não espera: nome, appId (provisório) e textos de marca só em fitness/marca.js; nada nas lojas; sem custo novo de IA/serviço pago sem pedir ao Jarvis. 21/12: 64 exercícios, silhuetas, descanso, histórico prontos. Falta imagens, ilustrações, build Capacitor, notificação. Previsão T644: 15/01, aceita (nome até 04/01, imagens até 06/01). 21/12: orçamento de imagens enviado ao Jarvis (teto R$ 500, IA paga só com ok do Renato; exercícios sem custo, Everkinetic CC BY-SA 4.0); notificação: parecer pedido à Judge e ao Mark. 23:12: preço oficial OpenAI bloqueado aqui (Jarvis tenta); enxuta 16 imagens, teto R$ 100; amostra em loja/byh-fitness/amostra-silhuetas.png; cobertura Everkinetic não confirmada; CC BY-SA com a Judge. Silhuetas até a decisão.
 Jarvis (21/12): seguir Fase 1; feito em claude/byh-fitness-fase1 (idade local, aviso com aceite e Ajuda, treino montado pelo usuário, sem treino pronto). Confirmar texto final do aviso e se 12–17 usa a Fase 1 sem responsável.
 Cotações (não confirmadas): loja/byh-fitness/COTACOES-v1.md no ramo claude/byh-fitness-fase1 (T647).
 
@@ -76,7 +76,7 @@ Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 40226d5 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 7d4e37f · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
