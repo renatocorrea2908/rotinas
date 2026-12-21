@@ -5,6 +5,12 @@
   try { const r = localStorage.getItem(KEY); if (r) db = Object.assign(db, JSON.parse(r)); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } };
   const ex = id => EXERCICIOS.find(e => e.id === id);
+  /* Dado salvo em formato inesperado, ou exercício que saiu da biblioteca, não pode travar o app. */
+  const lista = x => Array.isArray(x) ? x : [];
+  if (db.perfil && typeof db.perfil !== 'object') db.perfil = null;
+  db.treino = lista(db.treino).filter(t => Array.isArray(t) && ex(t[0]));
+  db.sessoes = lista(db.sessoes).filter(s => s && typeof s.data === 'string').map(s => ({ ...s, itens: lista(s.itens).filter(i => i && ex(i.id)) }));
+  if (db.lembrete && !Array.isArray(db.lembrete.dias)) delete db.lembrete;
   const el = (t, a, ...k) => { const n = document.createElement(t); Object.entries(a || {}).forEach(([x, v]) => x === 'on' ? Object.entries(v).forEach(([ev, f]) => n.addEventListener(ev, f)) : x === 'class' ? n.className = v : n.setAttribute(x, v)); k.flat().forEach(c => n.append(c)); return n; };
   const root = document.getElementById('app');
 
