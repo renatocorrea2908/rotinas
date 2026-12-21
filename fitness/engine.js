@@ -3,7 +3,7 @@
   const XP_SERIE = { 1: 5, 2: 8, 3: 12 };      // XP por série, pela dificuldade do exercício (1 leve, 3 pesado)
   const BONUS_TREINO = 20;                       // treino concluído (todas as séries marcadas)
   const SEQ_MAX = 0.30;                          // bônus máximo de sequência (+30%)
-  const SEQ_FOLGA = 2;                           // dias entre treinos que mantêm a sequência (1 dia de descanso)
+  const SEQ_FOLGA = 4;                           // dias entre treinos que mantêm a sequência (até 3 dias de descanso)
   const TIERS = [1, 5, 10, 15, 20, 30, 40, 50]; // nível mínimo de cada estágio do corpo
 
   const need = L => 50 * (L - 1) * L;            // XP acumulado para o nível L
@@ -13,7 +13,7 @@
   const dayN = d => Math.round(Date.parse(d + 'T00:00:00Z') / 86400000);
 
   /* sessoes: [{ data:'AAAA-MM-DD', itens:[{ dif:1|2|3, series:n, feitas:n }] }] */
-  function calc(sessoes) {
+  function calc(sessoes, hoje) {
     const ord = (sessoes || []).filter(s => s && s.data).slice().sort((a, b) => a.data < b.data ? -1 : 1);
     let total = 0, seq = 0, maxSeq = 0, last = null, treinos = 0, series = 0;
     const porDia = {};
@@ -36,6 +36,7 @@
       total += xp; treinos++; series += feitas;
       porDia[s.data] = (porDia[s.data] || 0) + xp;
     });
+    if (hoje && last !== null && dayN(hoje) - last > SEQ_FOLGA) seq = 0; // sequência já quebrada
     const lvl = lvlOf(total);
     return { total, lvl, tier: tierOf(lvl), seq, maxSeq, treinos, series, porDia,
              cur: total - need(lvl), next: need(lvl + 1) - need(lvl) };

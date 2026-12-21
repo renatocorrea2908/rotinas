@@ -4,10 +4,17 @@ const s = (data, ...it) => ({ data, itens: it.map(([dif, series, feitas]) => ({ 
 assert.strictEqual(E.calc([s('2026-01-05', [2, 3, 3])]).total, 44);
 // treino incompleto não ganha bônus: 2 de 3 séries dif 3 = 24, +1% => 24
 assert.strictEqual(E.calc([s('2026-01-05', [3, 3, 2])]).total, 24);
-// sequência: dias 5, 7 (folga 1 dia) e 8 => 3; dia 12 quebra => volta a 1
+// sequência: até 3 dias de descanso mantêm; 4 quebram
 const r = E.calc([s('2026-01-05', [1, 1, 1]), s('2026-01-07', [1, 1, 1]), s('2026-01-08', [1, 1, 1])]);
 assert.strictEqual(r.seq, 3); assert.strictEqual(r.maxSeq, 3);
 assert.strictEqual(E.calc([s('2026-01-05', [1, 1, 1]), s('2026-01-12', [1, 1, 1])]).seq, 1);
+assert.strictEqual(E.calc([s('2026-01-05', [1, 1, 1]), s('2026-01-09', [1, 1, 1])]).seq, 2);
+assert.strictEqual(E.calc([s('2026-01-05', [1, 1, 1]), s('2026-01-10', [1, 1, 1])]).seq, 1);
+// seg, qua, sex por duas semanas não quebra
+assert.strictEqual(E.calc(['05', '07', '09', '12', '14', '16'].map(d => s('2026-01-' + d, [1, 1, 1]))).seq, 6);
+// parado há tempo demais: sequência atual zera, a maior fica
+const p = E.calc([s('2026-01-05', [1, 1, 1])], '2026-01-10'); assert.strictEqual(p.seq, 0); assert.strictEqual(p.maxSeq, 1);
+assert.strictEqual(E.calc([s('2026-01-05', [1, 1, 1])], '2026-01-09').seq, 1);
 // sessão vazia não conta
 assert.strictEqual(E.calc([s('2026-01-05', [1, 3, 0])]).total, 0);
 // níveis e estágios

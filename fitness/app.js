@@ -78,9 +78,9 @@
     return s;
   }
   function hoje() {
-    const s = sessaoHoje(), r = E.calc(db.sessoes), antes = r.total;
+    const s = sessaoHoje(), r = E.calc(db.sessoes, T()), antes = r.total;
     if (s.itens.length && !db.perfil.avisoTreino) return root.replaceChildren(el('h1', {}, 'Antes do primeiro treino'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('button', { class: 'g', on: { click: () => { db.perfil.avisoTreino = T(); save(); hoje(); } } }, 'Li e entendi'));
-    root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} dia(s) · Nível ${r.lvl} · ${r.total} XP`),
+    root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} treino(s) · Nível ${r.lvl} · ${r.total} XP`),
       el('button', { class: 'o', on: { click: () => lembrete() } }, 'Lembrete de treino'),
       ...(s.itens.length ? [] : [el('p', { class: 'card' }, 'Seu treino está vazio. Abra Exercícios e adicione os seus.')]),
       ...s.itens.map(i => {
@@ -148,7 +148,7 @@
       }));
   }
   function evo() {
-    const r = E.calc(db.sessoes), c = adulto() && CORPOS.find(x => x.id === db.perfil.corpo), pct = Math.min(100, r.cur / r.next * 100);
+    const r = E.calc(db.sessoes, T()), c = adulto() && CORPOS.find(x => x.id === db.perfil.corpo), pct = Math.min(100, r.cur / r.next * 100);
     const v = el('div', { class: 'card', style: 'text-align:center' }); if (c) v.append(desenho(c, r.tier, 200)); else v.innerHTML = avatar({ r: 1, f: .35 }, 0); // menor de 18: silhueta neutra, igual em todos os estágios
     root.replaceChildren(el('h1', {}, 'Evolução'), v, el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, `Nível ${r.lvl} · ${ESTAGIOS[r.tier]}`), el('span', { class: 'mut' }, `${r.cur} / ${r.next} XP`)), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))),
       el('div', { class: 'card' }, `Sequência atual: ${r.seq} · Maior: ${r.maxSeq}`, el('br'), `Treinos: ${r.treinos} · Séries: ${r.series}`),

@@ -3,7 +3,7 @@
 Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem biblioteca de terceiros, sem conta, sem coleta.
 
 **Pronto (21/12):** motor de XP por esforço e sequência (com teste), 64 exercícios, treino montado pelo usuário, tela de faixa etária (só no aparelho; menor de 12 não entra; menor de 18 não escolhe corpo), aviso CREF com aceite e em Ajuda, telas Treino, Exercícios, Evolução e Ajuda. Sem treino pronto nem "treino do dia" (Renato, card 555 B). Menor de 18 vê silhueta neutra. Teste local ok (`node fitness/engine.test.js`; navegação conferida no navegador).
-**Regra de XP:** por série feita (leve 5, médio 8, pesado 12) + 20 por treino completo; sequência conta dias de treino com 1 dia de descanso permitido, bônus de 1% por dia, teto 30%. Nível: 50×(L−1)×L. Corpo evolui em 8 estágios (níveis 1, 5, 10, 15, 20, 30, 40, 50).
+**Regra de XP:** por série feita (leve 5, médio 8, pesado 12) + 20 por treino completo; sequência conta dias de treino; até 3 dias seguidos de descanso não quebram (Judge 2.9), bônus de 1% por dia, teto 30%. Nível: 50×(L−1)×L. Corpo evolui em 8 estágios (níveis 1, 5, 10, 15, 20, 30, 40, 50).
 
 **Falta (ordem):**
 1. Imagens dos 8 corpos x 8 estágios: o Pax gera (sem custo; piloto a2 em 23/12, resto até 30/12). Colocar em `fitness/img/corpos/a1-1.png` … `b4-8.png` (1024×1536); o app já usa, com silhueta de reserva. `python3 fitness/empacotar.py` gera `www/` com WebP.
