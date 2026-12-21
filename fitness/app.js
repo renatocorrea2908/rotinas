@@ -16,6 +16,7 @@
 
   /* Texto proposto à Judge (21/12); trocar pelo texto final do parecer antes de publicar. */
   const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar. Pare se sentir dor ou mal-estar.';
+  const COM_RESPONSAVEL = 'Use o app junto com um responsável.';
   const adulto = () => db.perfil.faixa === 'adulto';
 
   /* Faixa etária fica só no aparelho. Menor de 12 não entra; menor de 18 não escolhe corpo. */
@@ -28,11 +29,11 @@
       const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, 'O app é para quem tem 12 anos ou mais.')] : [
         ...corpos,
         el('h2', {}, 'Onde você treina?'), el('div', {}, op(local === 'casa', 'Em casa', () => local = 'casa'), op(local === 'academia', 'Na academia', () => local = 'academia')),
-        el('p', { class: 'card' }, AVISO), el('div', {}, op(aceito, aceito ? '✓ Li e aceito' : 'Li e aceito', () => aceito = !aceito)),
+        el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
         el('p', { class: 'aviso' }, 'Imagens ilustrativas. Seus dados ficam só neste aparelho.'),
         el('p', {}, el('button', { class: 'g', on: { click: () => {
           if (faixa === 'adulto' && !corpo) return alert('Escolha um corpo.');
-          if (!aceito) return alert('Leia e aceite o aviso.');
+          if (!aceito) return alert('Leia o aviso e marque "Li e entendi".');
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
       root.replaceChildren(el('h1', {}, 'Be Your Hero Fitness'), el('h2', {}, 'Qual é a sua idade?'),
@@ -52,6 +53,7 @@
   }
   function hoje() {
     const s = sessaoHoje(), r = E.calc(db.sessoes), antes = r.total;
+    if (s.itens.length && !db.perfil.avisoTreino) return root.replaceChildren(el('h1', {}, 'Antes do primeiro treino'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('button', { class: 'g', on: { click: () => { db.perfil.avisoTreino = T(); save(); hoje(); } } }, 'Li e entendi'));
     root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} dia(s) · Nível ${r.lvl} · ${r.total} XP`),
       ...(s.itens.length ? [] : [el('p', { class: 'card' }, 'Seu treino está vazio. Abra Exercícios e adicione os seus.')]),
       ...s.itens.map(i => {
@@ -82,7 +84,7 @@
   }
 
   function ajuda() {
-    root.replaceChildren(el('h1', {}, 'Ajuda'), el('p', { class: 'card' }, AVISO), el('p', { class: 'aviso' }, 'Seus dados ficam só neste aparelho.'));
+    root.replaceChildren(el('h1', {}, 'Ajuda'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('p', { class: 'aviso' }, 'Seus dados ficam só neste aparelho.'));
   }
 
   function render() {
