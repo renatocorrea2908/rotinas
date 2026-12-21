@@ -1,4 +1,4 @@
-# Be Your Hero Fitness — Fase 1 (T644): status
+# BYH Body — Fase 1 (T644): status
 
 Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem biblioteca de terceiros, sem conta, sem coleta.
 
@@ -9,6 +9,6 @@ Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem
 1. Imagens de IA realista dos 8 corpos x 8 estágios, marcadas como ilustrativas (hoje é silhueta provisória). Depende do Mark/ferramenta de imagem.
 2. Ilustração de cada exercício (biblioteca já com 64).
 3. Textos da Judge (itens 2.6 e 4) aplicados. Fase 2: anti-abuso de XP em treino montado pelo usuário.
-4. Casca iOS/Android (Capacitor, como o BYH). Nome em revisão (conflito achado em 21/12, card 556); nome, appId e textos de marca em `marca.js`; nada registrado nas lojas. Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.
+4. Casca iOS/Android (Capacitor, como o BYH). Nome "BYH Body" (card 556), provisório até a consulta ao INPI (card 557); nome, appId e textos de marca em `marca.js`; nada registrado nas lojas. Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.
 5. Notificação de treino (biblioteca de terceiros: Judge e Mark antes). Descanso entre séries e histórico prontos.
 Meta Fase 1: até 29/01.

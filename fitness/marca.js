@@ -1,6 +1,6 @@
-/* Nome, identificador e textos com a marca: trocar SÓ aqui (nome em decisão, card 556). Nada registrado nas lojas. */
+/* Nome, identificador e textos com a marca: trocar SÓ aqui (Renato: BYH Body, card 556; provisório, card 557). Nada registrado nas lojas. */
 const MARCA = {
-  nome: 'Be Your Hero Fitness', // provisório
+  nome: 'BYH Body', // provisório até a consulta ao INPI (card 557)
   appId: 'br.com.fineapps.fitness.dev', // provisório, sem a marca; definir antes de registrar nas lojas
   menorDe12: 'O {nome} é para pessoas a partir de 12 anos. Por isso, você ainda não pode usar o app.' // texto da Judge
 };

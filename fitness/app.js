@@ -1,4 +1,4 @@
-/* Be Your Hero Fitness — Fase 1: aluno sozinho, tudo no aparelho (sem conta, sem coleta). */
+/* BYH Body — Fase 1: aluno sozinho, tudo no aparelho (sem conta, sem coleta). */
 (function () {
   const KEY = 'byhf.v1', E = window.FitEngine, T = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let db = { perfil: null, sessoes: [], treino: [] }, tab = 'hoje', filtro = 'todos';
