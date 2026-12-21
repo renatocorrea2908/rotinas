@@ -60,12 +60,12 @@ Texto que vale: stratum, adm/jarvis-admin:jarvis-admin/byh-fitness/PARECER-JUDGE
 3. Professor: CREF exigido e conferido na consulta pública antes de liberar; treino vale 30 dias, depois renova.
 4. Aviso aprovado com ajuste. Treino pronto não sai só com aviso: profissional com CREF revisa e assina, ou Fase 1 só com biblioteca e treino montado pelo usuário. Renato escolhe (via Jarvis). Não construir treino pronto nem "treino do dia" antes. O protótipo em claude/byh-fitness-fase1 já tem treino pronto: não publicar.
 5. Imagem IA aprovada com regras. Menor não escolhe corpo no avatar.
-Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); pedido NÃO entregue (sessão do Mark inativa em 21/12); pedi ao Jarvis o ID atual.
+Renato: card 555 = B (sem treino pronto nem treino do dia). Cotação CREF segue só como pesquisa. T643 falta só nome/logo com Mark (INPI e lojas); Jarvis repassou o pedido ao Mark atual; aguardar resposta e dar a data ao Jarvis.
 Jarvis (21/12): seguir Fase 1; feito em claude/byh-fitness-fase1 (idade local, aviso com aceite e Ajuda, treino montado pelo usuário, sem treino pronto). Confirmar texto final do aviso e se 12–17 usa a Fase 1 sem responsável.
 Cotações (não confirmadas): loja/byh-fitness/COTACOES-v1.md no ramo claude/byh-fitness-fase1 (T647).
 
 ## Contatos (21/12)
-Mark (ID antigo inativo; pedir ao Jarvis) · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
+Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
 
 ## Lembretes (presos ao chat session_014uWdpnDJDjkJtdtG1xbyrb; antigos desligados em 21/12)
 | Data (Brasília) | id | Para quê |
