@@ -38,9 +38,5 @@ const CORPOS = [
   { id: 'b1', n: 'Mais leve', r: .8, f: .3, p: 'b' }, { id: 'b2', n: 'Médio', r: 1, f: .35, p: 'b' }, { id: 'b3', n: 'Robusta', r: 1.25, f: .3, p: 'b' }, { id: 'b4', n: 'Atlética', r: 1, f: .6, p: 'b' }
 ];
 const ESTAGIOS = ['Iniciante', 'Ativo', 'Constante', 'Forte', 'Definido', 'Atleta', 'Elite', 'Lenda'];
-/* Treinos prontos por local (o professor, na Fase 2, passa a montar os seus). */
-const TREINOS = {
-  casa: [['flexao-joelho', 3], ['agachamento', 3], ['avanco', 3], ['ponte', 3], ['prancha', 3], ['polichinelo', 2]],
-  academia: [['supino', 3], ['puxada', 3], ['leg-press', 3], ['desenv', 3], ['rosca', 2], ['triceps-corda', 2], ['abdominal', 3]]
-};
-if (typeof module !== 'undefined') module.exports = { GRUPOS, EXERCICIOS, CORPOS, ESTAGIOS, TREINOS };
+/* Sem treino pronto: parecer da Judge (21/12), só com profissional com CREF assinando. O usuário monta o seu. */
+if (typeof module !== 'undefined') module.exports = { GRUPOS, EXERCICIOS, CORPOS, ESTAGIOS };
