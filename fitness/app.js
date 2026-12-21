@@ -31,7 +31,7 @@
     const img = el('img', { src: fontes.shift(), alt: `Corpo ${c.n}, estágio ${tier + 1}` });
     img.addEventListener('error', () => { if (fontes.length) img.src = fontes.shift(); else { n.className = ''; n.innerHTML = avatar(c, tier, largura); } });
     img.addEventListener('load', () => {
-      if (largura < 100) return;                 // miniatura: sem enfeite
+      if (largura < 100) return document.getElementById('aviso-ia')?.removeAttribute('hidden'); // miniatura: sem enfeite
       if (tier >= 3) n.classList.add('brilho');
       if (tier === 7) n.append(el('span', { class: 'coroa', 'aria-hidden': 'true' }, '👑'));
       n.append(el('div', { class: 'mut' }, 'Imagem ilustrativa gerada por IA'));
@@ -43,27 +43,28 @@
   /* Textos exatos da Judge (PARECER-JUDGE-v2-FASE-0, itens 2.6 e 4). Não editar sem ela. */
   const AVISO = 'Este app não substitui o acompanhamento de um profissional de Educação Física registrado no CREF nem avaliação médica. Consulte um profissional antes de começar ou mudar seus treinos, principalmente se você tem alguma condição de saúde, está grávida ou voltando de lesão. Pare se sentir dor, tontura ou mal-estar e procure atendimento. Se você tem menos de 18 anos, treine com autorização e acompanhamento de um responsável.';
   const COM_RESPONSAVEL = 'Use o app com autorização e acompanhamento de um responsável. Mostre este aviso a ele antes de começar.';
+  const DADOS = 'Seus dados ficam no seu aparelho e não são enviados para a FineApps.';
   const adulto = () => db.perfil.faixa === 'adulto';
 
   /* Faixa etária fica só no aparelho. Menor de 12 não entra; menor de 18 não escolhe corpo. */
   function onboarding() {
-    let faixa = null, corpo = null, local = 'casa', aceito = false;
+    let faixa = db.bloqueado ? 'crianca' : null, corpo = null, local = 'casa', aceito = false;
     const op = (on, rotulo, f) => el('button', { class: on ? 'g' : 'o', style: 'margin:0 6px 6px 0', on: { click: () => { f(); paint(); } } }, rotulo);
     const paint = () => {
-      const corpos = faixa === 'adulto' ? [el('p', { class: 'mut' }, 'Escolha o corpo que mais se parece com o seu hoje. Você evolui a partir dele.'),
-        el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, desenho(c, 0, 60), c.n)))] : [];
+      const corpos = faixa === 'adulto' ? [el('p', { class: 'mut' }, 'Escolha o avatar que mais se parece com você hoje. Ele evolui com o seu esforço.'),
+        el('div', { class: 'grid' }, CORPOS.map(c => el('button', { class: 'corpo' + (corpo === c.id ? ' on' : ''), on: { click: () => { corpo = c.id; paint(); } } }, desenho(c, 0, 60), c.n))), el('p', { class: 'aviso', id: 'aviso-ia', hidden: '' }, 'Imagens ilustrativas geradas por IA.')] : [];
       const resto = !faixa ? [] : faixa === 'crianca' ? [el('p', { class: 'card' }, MARCA.menorDe12.replace('{nome}', MARCA.nome))] : [
         ...corpos,
         el('h2', {}, 'Onde você treina?'), el('div', {}, op(local === 'casa', 'Em casa', () => local = 'casa'), op(local === 'academia', 'Na academia', () => local = 'academia')),
         el('p', { class: 'card' }, AVISO), ...(faixa === 'adolescente' ? [el('p', { class: 'card' }, COM_RESPONSAVEL)] : []), el('div', {}, op(aceito, aceito ? '✓ Li e entendi' : 'Li e entendi', () => aceito = !aceito)),
-        el('p', { class: 'aviso' }, 'Imagens ilustrativas. Seus dados ficam só neste aparelho.'),
+        el('p', { class: 'aviso' }, DADOS),
         el('p', {}, el('button', { class: 'g', on: { click: () => {
           if (faixa === 'adulto' && !corpo) return alert('Escolha um corpo.');
           if (!aceito) return alert('Leia o aviso e marque "Li e entendi".');
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
       root.replaceChildren(el('h1', {}, MARCA.nome), el('h2', {}, 'Qual é a sua idade?'),
-        el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id))), el('p', { class: 'aviso' }, 'Esta resposta fica só no seu aparelho.'), ...resto);
+        ...(faixa === 'crianca' ? [] : [el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => { faixa = id; if (id === 'crianca') { db.bloqueado = true; save(); } }))), el('p', { class: 'aviso' }, 'Esta resposta não é enviada para a FineApps.')]), ...resto);
     };
     paint();
   }
@@ -73,7 +74,8 @@
     let s = db.sessoes.find(x => x.data === T());
     if (!s) { s = { data: T(), itens: [] }; db.sessoes.push(s); }
     const antigos = new Map(s.itens.map(i => [i.id, i]));
-    s.itens = db.treino.map(([id, n]) => ({ id, dif: ex(id).dif, series: n, feitas: Math.min(n, (antigos.get(id) || {}).feitas || 0) }))
+    s.itens = db.treino.map(([id, n]) => ({ id, dif: adulto() ? ex(id).dif : 2, series: n, // menor: mesmo XP em qualquer exercício
+       feitas: Math.min(n, (antigos.get(id) || {}).feitas || 0) }))
       .concat(s.itens.filter(i => i.feitas && !db.treino.some(t => t[0] === i.id)));
     return s;
   }
@@ -82,6 +84,7 @@
     if (s.itens.length && !db.perfil.avisoTreino) return root.replaceChildren(el('h1', {}, 'Antes do primeiro treino'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('button', { class: 'g', on: { click: () => { db.perfil.avisoTreino = T(); save(); hoje(); } } }, 'Li e entendi'));
     root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} treino(s) · Nível ${r.lvl} · ${r.total} XP`),
       el('button', { class: 'o', on: { click: () => lembrete() } }, 'Lembrete de treino'),
+      ...((r.porDia[T()] || 0) >= E.XP_TETO_DIA ? [el('p', { class: 'card' }, 'Você já ganhou todo o XP de hoje. Descansar também faz parte.')] : []),
       ...(s.itens.length ? [] : [el('p', { class: 'card' }, 'Seu treino está vazio. Abra Exercícios e adicione os seus.')]),
       ...s.itens.map(i => {
         const t = db.treino.find(x => x[0] === i.id);
@@ -126,7 +129,7 @@
     root.replaceChildren(el('h1', {}, 'Lembrete de treino'), el('p', { class: 'mut' }, l.ligado ? 'Ligado.' : 'Desligado.'),
       ...(adulto() ? [] : [el('p', { class: 'card' }, 'Combine os horários com seu responsável.')]),
       el('div', {}, DIAS.map((n, i) => el('button', { class: 'serie' + (l.dias.includes(i) ? ' on' : ' o'), on: { click: () => { l.dias = l.dias.includes(i) ? l.dias.filter(d => d !== i) : [...l.dias, i].sort(); if (!l.dias.length) l.ligado = false; aplica(); } } }, n))),
-      el('p', {}, hora),
+      el('p', {}, hora), el('p', { class: 'mut' }, 'O aviso chega por volta deste horário.'),
       el('button', { class: l.ligado ? 'o' : 'g', on: { click: () => { if (l.ligado) { l.ligado = false; aplica(); } else ligar(); } } }, l.ligado ? 'Desligar lembrete' : 'Ligar lembrete'),
       el('p', {}, el('button', { class: 'o', on: { click: () => hoje() } }, 'Voltar ao treino')));
   }
@@ -144,7 +147,7 @@
       ...lista.map(e => {
         const tem = db.treino.some(t => t[0] === e.id);
         return el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, e.n), el('span', { class: 'mut' }, `${GRUPOS[e.g]} · ${e.local}`)), el('div', { class: 'mut' }, e.d),
-          el('button', { class: tem ? 'o' : 'g', on: { click: () => { db.treino = tem ? db.treino.filter(t => t[0] !== e.id) : db.treino.concat([[e.id, 3]]); save(); lib(); } } }, tem ? 'Tirar do treino' : 'Adicionar ao treino'));
+          el('button', { class: tem ? 'o' : 'g', on: { click: () => { db.treino = tem ? db.treino.filter(t => t[0] !== e.id) : db.treino.concat([[e.id, 1]]); save(); lib(); } } }, tem ? 'Tirar do treino' : 'Adicionar ao treino'));
       }));
   }
   function evo() {
@@ -152,11 +155,25 @@
     const v = el('div', { class: 'card', style: 'text-align:center' }); if (c) v.append(desenho(c, r.tier, 200)); else v.innerHTML = avatar({ r: 1, f: .35 }, 0); // menor de 18: silhueta neutra, igual em todos os estágios
     root.replaceChildren(el('h1', {}, 'Evolução'), v, el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, `Nível ${r.lvl} · ${ESTAGIOS[r.tier]}`), el('span', { class: 'mut' }, `${r.cur} / ${r.next} XP`)), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))),
       el('div', { class: 'card' }, `Sequência atual: ${r.seq} · Maior: ${r.maxSeq}`, el('br'), `Treinos: ${r.treinos} · Séries: ${r.series}`),
-      el('p', { class: 'aviso' }, 'Ranking e evolução medem esforço e constância, nunca peso ou medidas.'));
+      ...(adulto() ? [el('p', { class: 'aviso' }, 'A evolução do avatar é um símbolo do seu esforço. Não é previsão do seu corpo.')] : []),
+      el('p', { class: 'aviso' }, 'Nível e evolução medem esforço e constância, nunca peso ou medidas.'));
   }
 
   function ajuda() {
-    root.replaceChildren(el('h1', {}, 'Ajuda'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('p', { class: 'aviso' }, 'Seus dados ficam só neste aparelho.'));
+    root.replaceChildren(el('h1', {}, 'Ajuda'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('p', { class: 'aviso' }, DADOS),
+      MARCA.politica ? el('p', {}, el('a', { href: MARCA.politica, target: '_blank', rel: 'noopener' }, 'Política de privacidade')) : el('p', { class: 'mut' }, 'Política de privacidade: em preparação.'),
+      el('p', {}, el('button', { class: 'o', on: { click: licencas } }, 'Licenças')),
+      el('p', {}, el('button', { class: 'o', on: { click: apagar } }, 'Apagar meus dados')));
+  }
+  function licencas() {
+    root.replaceChildren(el('h1', {}, 'Licenças'), el('div', { class: 'card' }, el('b', {}, 'Capacitor e Local Notifications'), el('div', { class: 'mut' }, 'Copyright Ionic. Licença MIT. Usados no app instalado.')),
+      el('button', { class: 'o', on: { click: () => ajuda() } }, 'Voltar'));
+  }
+  async function apagar() {
+    if (!confirm('Apagar todos os seus dados deste aparelho? Treinos, XP e lembretes serão apagados. Não dá para desfazer.')) return;
+    if (plugin()) await plugin().cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) });
+    try { localStorage.removeItem(KEY); } catch (e) { }
+    location.reload();
   }
 
   function render() {

@@ -11,3 +11,4 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12162a;borde
 .aviso{font-size:12px;color:var(--mut);margin-top:16px}svg{max-width:100%}
 input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--mut);border-radius:10px;padding:8px 12px;color-scheme:dark}
 .avatar{position:relative;margin:0 auto;max-width:100%}.avatar img{width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:12px}.brilho img{box-shadow:0 0 28px rgba(250,204,21,.45)}.coroa{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:30px}
+a{color:#a78bfa}

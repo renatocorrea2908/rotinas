@@ -71,6 +71,6 @@ const CORPOS = [
   { id: 'a1', n: 'Mais leve', r: .8, f: .3 }, { id: 'a2', n: 'Médio', r: 1, f: .35 }, { id: 'a3', n: 'Robusto', r: 1.25, f: .3 }, { id: 'a4', n: 'Atlético', r: 1, f: .6 },
   { id: 'b1', n: 'Mais leve', r: .8, f: .3, p: 'b' }, { id: 'b2', n: 'Médio', r: 1, f: .35, p: 'b' }, { id: 'b3', n: 'Robusta', r: 1.25, f: .3, p: 'b' }, { id: 'b4', n: 'Atlética', r: 1, f: .6, p: 'b' }
 ];
-const ESTAGIOS = ['Iniciante', 'Ativo', 'Constante', 'Forte', 'Definido', 'Atleta', 'Elite', 'Lenda'];
+const ESTAGIOS = ['Iniciante', 'Ativo', 'Constante', 'Forte', 'Dedicado', 'Atleta', 'Elite', 'Lenda'];
 /* Sem treino pronto: parecer da Judge (21/12), só com profissional com CREF assinando. O usuário monta o seu. */
 if (typeof module !== 'undefined') module.exports = { GRUPOS, EXERCICIOS, CORPOS, ESTAGIOS };

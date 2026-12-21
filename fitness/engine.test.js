@@ -23,4 +23,6 @@ assert.strictEqual(E.tierOf(1), 0); assert.strictEqual(E.tierOf(9), 1); assert.s
 // teto do bônus de sequência (+30%)
 const longa = Array.from({ length: 40 }, (_, i) => s(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), [1, 1, 1]));
 assert.strictEqual(E.calc(longa).seq, 40);
+// teto diário
+assert.strictEqual(E.calc([s('2026-01-05', [3, 50, 50])]).total, E.XP_TETO_DIA);
 console.log('engine ok');

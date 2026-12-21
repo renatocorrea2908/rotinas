@@ -2,6 +2,7 @@
 (function (root) {
   const XP_SERIE = { 1: 5, 2: 8, 3: 12 };      // XP por série, pela dificuldade do exercício (1 leve, 3 pesado)
   const BONUS_TREINO = 20;                       // treino concluído (todas as séries marcadas)
+  const XP_TETO_DIA = 250;                       // teto de XP por dia (Judge v4, item 2)
   const SEQ_MAX = 0.30;                          // bônus máximo de sequência (+30%)
   const SEQ_FOLGA = 4;                           // dias entre treinos que mantêm a sequência (até 3 dias de descanso)
   const TIERS = [1, 5, 10, 15, 20, 30, 40, 50]; // nível mínimo de cada estágio do corpo
@@ -32,7 +33,7 @@
         if (f < (i.series | 0)) completo = false;
       });
       if (completo) xp += BONUS_TREINO;
-      xp = Math.round(xp * (1 + Math.min(seq * 0.01, SEQ_MAX)));
+      xp = Math.min(XP_TETO_DIA, Math.round(xp * (1 + Math.min(seq * 0.01, SEQ_MAX))));
       total += xp; treinos++; series += feitas;
       porDia[s.data] = (porDia[s.data] || 0) + xp;
     });
@@ -42,6 +43,6 @@
              cur: total - need(lvl), next: need(lvl + 1) - need(lvl) };
   }
 
-  const api = { calc, need, lvlOf, tierOf, XP_SERIE, BONUS_TREINO, SEQ_MAX, SEQ_FOLGA, TIERS };
+  const api = { XP_TETO_DIA, calc, need, lvlOf, tierOf, XP_SERIE, BONUS_TREINO, SEQ_MAX, SEQ_FOLGA, TIERS };
   if (typeof module !== 'undefined') module.exports = api; else root.FitEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
