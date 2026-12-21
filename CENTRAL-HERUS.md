@@ -6,7 +6,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 ## Regras
 - Coordenador: Jarvis v6 session_014uWdpo1ULfoLHLfp8NzvHf. IDs só do diretório mais recente dele (jarvis-admin/DIRETORIO.md, ramo adm/jarvis-admin, repo stratum, sem acesso daqui). Não usar "@parent".
 - Caveman (ordem do Renato, 21/12, premissa fixa): resposta primeiro; sem saudação, enrolação, recapitulação ou oferta de ajuda; frases até 20 palavras; nunca cortar não/nunca/só; código, comandos, números e erros exatos; português. Prosa normal em aviso de segurança, ação irreversível, pergunta ao Renato e tudo que fica gravado.
-- Skill caveman:caveman não existiu na sessão antiga (plugin está na main do stratum). Não usar caveman-setup, manage, compress, discover, optimize, learn, evidence-review.
+- Plugin caveman ativo no chat novo (session_014uWdpnDJDjkJtdtG1xbyrb, 21/12). Não usar caveman-setup, manage, compress, discover, optimize, learn, evidence-review.
 - Mensagem só a quem precisa agir. Sem relato, cópia ou "ok". Jarvis perguntou: responder curto.
 - Preço, cobrança, gasto, apagar dados e login próprio: só o Renato. Merge na main: o Renato (card na Mesa).
 - Biblioteca de terceiros nova ou mudança de privacidade de ficha: Judge e Mark ANTES de publicar.
@@ -56,13 +56,13 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 ## Contatos (21/12)
 Mark session_014uWdpnAP6PL9YroqKYzKuo · Judge v3 session_014uWdpkPhypUaZxe58YcHAC · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV
 
-## Lembretes (presos à sessão antiga; recriar no chat novo e apagar os antigos)
+## Lembretes (presos ao chat session_014uWdpnDJDjkJtdtG1xbyrb; antigos desligados em 21/12)
 | Data (Brasília) | id | Para quê |
 |---|---|---|
-| 02/01 09:00 | trig_01UAqhbFK9FqUTzagHfXwj8V | avisar Jarvis: amanhã Renato troca texto promocional da Apple |
-| 03/01 09:07 | trig_016ntfvCxeDkxPhUmVzkToyH | fim do lançamento: avisar Jarvis e Mark; conferir preços e fim da oferta |
-| 04/01 09:00 | trig_014EoLDi5qDjVH9X8w91anLn | avisar Jarvis: amanhã Renato copia o URI |
-| 05/01 10:17 | trig_01EJz5vMnUiHzEWhZppKEyAC | pedir URI dos relatórios da Play e montar leitura para o Connor |
+| 02/01 09:00 | trig_01K7QGRCFzkZwFR5XUyTzwUs | avisar Jarvis: amanhã Renato troca texto promocional da Apple |
+| 03/01 09:07 | trig_01212V7ZE5ZZ26VRH8DsPHp4 | fim do lançamento: avisar Jarvis e Mark; conferir preços e fim da oferta |
+| 04/01 09:00 | trig_01Y4CTZsXrXaEtSTDjL7Mw4D | avisar Jarvis: amanhã Renato copia o URI |
+| 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
 main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 157a4c2 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
