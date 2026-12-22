@@ -40,6 +40,21 @@ def versoes_ios(H, versao=None):
     return vs
 
 
+def preco_legend(H):
+    """Só leitura (GET): preços no Brasil da compra beyourhero_legend na Apple."""
+    r = requests.get(f'{ASC}/apps/{APP_ID}/inAppPurchasesV2', params={'filter[productId]': 'beyourhero_legend'}, headers=H, timeout=60)
+    print('Apple Legend: compra', r.status_code)
+    for c in r.json().get('data', []):
+        print('- estado:', c['attributes'].get('state'))
+        p = requests.get(f"{ASC}/inAppPurchasePriceSchedules/{c['id']}/manualPrices",
+                         params={'filter[territory]': 'BRA', 'include': 'inAppPurchasePricePoint', 'limit': 50}, headers=H, timeout=60)
+        print('  preços BR:', p.status_code)
+        pontos = {i['id']: i['attributes'].get('customerPrice') for i in p.json().get('included', []) if i['type'] == 'inAppPurchasePricePoints'}
+        for m in p.json().get('data', []):
+            a, pid = m['attributes'], m['relationships']['inAppPurchasePricePoint']['data']['id']
+            print(f"  - R$ {pontos.get(pid)} de {a.get('startDate') or 'sempre'} até {a.get('endDate') or 'sem fim'}")
+
+
 def busca_publica():
     print('Loja pública (Brasil):')
     r = requests.get('https://itunes.apple.com/lookup', params={'id': APP_ID, 'country': 'br'}, timeout=60)
@@ -145,6 +160,7 @@ if ACAO == 'idade_ios_corrigir':
 if ACAO == 'idade_ios':
     idade_ios(H); sys.exit(0)
 if ACAO == 'consultar':
+    preco_legend(H)
     busca_publica()
     play_publica()
     play()
