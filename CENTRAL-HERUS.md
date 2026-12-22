@@ -26,12 +26,12 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Fitness (22/12): 1º visual reprovado; visual novo (demo artifact ff22ec35, aba Herói, c64c testada) espera sim do Renato (cards 595/597). Plano: loja/byh-fitness/PLANO-INTEGRACAO.md (ramo fitness). Fotos IA no repo público só com sim explícito + termos do Gamma. Fontes fracas 4,22,35,48,51,52,54,56,61: Pax lê até 30/12; sem fonte lida, sai. Fotos a refazer: 22,38,53,56,58,66. Atena OK pedido a cada head novo. Última montagem verde: 51159405180 (e19dec7). Roteiro aparelho: ROTEIRO-TESTE-APARELHO.md.
 - T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - T645 (Fitness fase 2): especificação enviada ao Jarvis 22/12 (arquivo no stratum, nunca no repo público). Aviso de limite semanal até 26/12 11h: economizar.
-- Mark 22/12: diz nome "Be Your Hero Fitness" e 18+; Cita card 601 e parecer v7 (18+, corpo muda com nível); esperar Jarvis. FICHA-FASE-1.md não vale; ficha v3 aprovada pela Judge veio por mensagem (18+, capturas sem 2 corpos, sem linha de estágios, sem tela de peso). Conferir cada linha no app final e avisar Mark.
-- 22/12: Mark respondido (11 fatos e posts B7-B14 do app de hábitos OK). Próxima versão (Judge): tirar justificativas sem fonte das sugestões s1, s2, s3, p1, m2 (jornada/data.js).
+- 22/12 Jarvis: Fitness agora só 18+ (acaba 12-17). Nome "Be Your Hero Fitness" (card 601, via Mark): esperar Jarvis. Ficha v3 do Mark (por mensagem): conferir no app final e avisar Mark.
+- Android jan: ramo claude/byh-android-jan d960752 pronto (s1,s2,s3,p1,m2 + robô). Falta merge (Renato), android.yml play_internal, produção, ficha.
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
 - 05/01: Renato copia o URI pubsite_prod_rev_ (Play Console > Gerenciar conta > Relatórios de apps do Google Play > Finanças > "Copiar o URI do Cloud Storage"). Montar leitura de vendas para o Connor (T256).
-- Janeiro: atualização Android. AAB novo (android.yml, workflow_dispatch, input play_internal) > teste interno > produção. Junto: ficha Play com descrição curta aprovada pela Judge ("Cada hábito vira XP. Evolua seu herói rumo à Lenda. Sem conta e sem anúncios.") e textos F1/classe. Renato clica "Publicar alterações".
+- Atualização Android, junto: ficha Play com descrição curta aprovada pela Judge ("Cada hábito vira XP. Evolua seu herói rumo à Lenda. Sem conta e sem anúncios.") e textos F1/classe. Renato clica "Publicar alterações".
 - Renato ainda deve: Vendor Number da Apple e inscrição no Small Business Program.
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
