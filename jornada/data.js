@@ -41,9 +41,9 @@ const TODOS = [0, 1, 2, 3, 4, 5, 6], UTEIS = [1, 2, 3, 4, 5];
 /* t: h=hábito, m=missão, e=épico (meta com marcos) */
 const SUG = [
   // SAÚDE
-  { id: 's1', a: 'saude', t: 'h', n: 'Treino de força 45 min', d: 2, dias: [1, 3, 5], why: 'Massa muscular é o melhor seguro de longevidade depois dos 40.' },
-  { id: 's2', a: 'saude', t: 'h', n: 'Caminhada ou cardio 30 min', d: 1, dias: [2, 4, 6], why: 'Base aeróbica reduz estresse e melhora a clareza mental.' },
-  { id: 's3', a: 'saude', t: 'h', n: 'Dormir 7h ou mais', d: 2, dias: TODOS, why: 'Sono é o multiplicador de todas as outras áreas.' },
+  { id: 's1', a: 'saude', t: 'h', n: 'Treino de força 45 min', d: 2, dias: [1, 3, 5] },
+  { id: 's2', a: 'saude', t: 'h', n: 'Caminhada ou cardio 30 min', d: 1, dias: [2, 4, 6] },
+  { id: 's3', a: 'saude', t: 'h', n: 'Dormir 7h ou mais', d: 2, dias: TODOS },
   { id: 's4', a: 'saude', t: 'h', n: 'Beber 2,5 L de água', d: 1, dias: TODOS },
   { id: 's5', a: 'saude', t: 'h', n: 'Zero álcool de segunda a quinta', d: 2, dias: [1, 2, 3, 4] },
   { id: 's6', a: 'saude', t: 'h', n: 'Mobilidade / alongamento 10 min', d: 1, dias: TODOS },
@@ -52,7 +52,7 @@ const SUG = [
   { id: 's9', a: 'saude', t: 'h', n: 'Almoço sem ultraprocessados', d: 1, dias: UTEIS },
   // MENTE
   { id: 'm1', a: 'mente', t: 'h', n: 'Ler 20 páginas', d: 1, dias: TODOS, why: '20 páginas/dia ≈ 25 livros/ano.' },
-  { id: 'm2', a: 'mente', t: 'h', n: 'Estudar uma habilidade nova 30 min', d: 2, dias: [2, 4], why: 'Aprendizado contínuo é o maior diferencial de carreira.' },
+  { id: 'm2', a: 'mente', t: 'h', n: 'Estudar uma habilidade nova 30 min', d: 2, dias: [2, 4] },
   { id: 'm3', a: 'mente', t: 'h', n: 'Diário: 3 aprendizados do dia', d: 1, dias: UTEIS },
   { id: 'm4', a: 'mente', t: 'h', n: '1h de foco profundo sem celular', d: 2, dias: UTEIS },
   { id: 'm5', a: 'mente', t: 'e', n: 'Ler 12 livros no ano', d: 3, marcos: ['3 livros', '6 livros', '9 livros', '12 livros'] },
@@ -86,7 +86,7 @@ const SUG = [
   { id: 'r6', a: 'relacoes', t: 'e', n: 'Viagem especial em família', d: 2, marcos: ['Destino escolhido', 'Datas bloqueadas', 'Reservas feitas', 'Viagem realizada'] },
   { id: 'r7', a: 'relacoes', t: 'm', n: 'Reencontrar um amigo antigo', d: 2 },
   // PROPÓSITO
-  { id: 'p1', a: 'proposito', t: 'h', n: 'Meditação 10 min', d: 1, dias: TODOS, why: '10 minutos de pausa protegem as outras 16 horas.' },
+  { id: 'p1', a: 'proposito', t: 'h', n: 'Meditação 10 min', d: 1, dias: TODOS },
   { id: 'p2', a: 'proposito', t: 'h', n: 'Escrever 3 gratidões', d: 1, dias: TODOS },
   { id: 'p3', a: 'proposito', t: 'h', n: 'Mentorar alguém', d: 2, dias: [2] },
   { id: 'p4', a: 'proposito', t: 'm', n: 'Escrever minha visão de 10 anos', d: 3 },

@@ -7,6 +7,10 @@ on:
         description: 'Enviar o AAB para a faixa de TESTE INTERNO da Google Play'
         type: boolean
         default: false
+      ios_testflight:
+        description: 'Enviar o app do iPhone ao TestFlight'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['jornada/**', 'mobile/**', '.github/workflows/android.yml']
@@ -86,7 +90,7 @@ jobs:
 
   ios-release:
     # Roda só quando a chave da App Store Connect estiver cadastrada nos Secrets
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ios_testflight }}
     runs-on: macos-26
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
