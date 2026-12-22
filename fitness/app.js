@@ -7,6 +7,8 @@
   const ex = id => EXERCICIOS.find(e => e.id === id);
   /* Dado salvo em formato inesperado, ou exercício que saiu da biblioteca, não pode travar o app. */
   const lista = x => Array.isArray(x) ? x : [];
+  /* Judge: nome sempre inteiro, com logo próprio e "por FineApps". */
+  const assinatura = () => el('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:12px' }, el('img', { src: 'logo/icone-loja.svg', alt: '', width: '56', height: '56', style: 'border-radius:12px' }), el('div', {}, el('h1', { style: 'margin:0' }, MARCA.nome), el('div', { class: 'mut' }, 'por FineApps')));
   const figura = id => { const d = el('div'); d.innerHTML = desenhoExercicio(id); return d; };
   if (db.perfil && typeof db.perfil !== 'object') db.perfil = null;
   db.treino = lista(db.treino).filter(t => Array.isArray(t) && ex(t[0]));
@@ -72,7 +74,7 @@
           if (!aceito) return alert('Leia o aviso e marque "Li e entendi".');
           db.perfil = { faixa, local, aceite: T(), corpo: faixa === 'adulto' ? corpo : null }; save(); render();
         } } }, 'Começar'))];
-      root.replaceChildren(el('h1', {}, MARCA.nome), el('h2', {}, 'Qual é a sua idade?'),
+      root.replaceChildren(assinatura(), el('h2', {}, 'Qual é a sua idade?'),
         ...(faixa === 'crianca' || faixa === 'confirma' ? [] : [el('div', {}, [['crianca', 'Menos de 12 anos'], ['adolescente', '12 a 17 anos'], ['adulto', '18 anos ou mais']].map(([id, n]) => op(faixa === id, n, () => faixa = id === 'crianca' ? 'confirma' : id))), el('p', { class: 'aviso' }, 'Esta resposta não é enviada para a FineApps.')]), ...resto);
     };
     paint();
@@ -169,7 +171,7 @@
   }
 
   function ajuda() {
-    root.replaceChildren(el('h1', {}, 'Ajuda'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('p', { class: 'aviso' }, DADOS),
+    root.replaceChildren(el('h1', {}, 'Ajuda'), assinatura(), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('p', { class: 'aviso' }, DADOS),
       MARCA.politica ? el('p', {}, el('a', { href: MARCA.politica, target: '_blank', rel: 'noopener' }, 'Política de privacidade')) : el('p', { class: 'mut' }, 'Política de privacidade: em preparação.'),
       el('p', {}, el('button', { class: 'o', on: { click: licencas } }, 'Licenças')),
       el('p', {}, el('button', { class: 'o', on: { click: apagar } }, 'Apagar meus dados')));

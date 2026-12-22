@@ -12,4 +12,6 @@ corpos = sorted((AQUI / 'img' / 'corpos').glob('*.png'))
 (WWW / 'img' / 'corpos').mkdir(parents=True)
 for png in corpos:
     Image.open(png).save(WWW / 'img' / 'corpos' / (png.stem + '.webp'), 'WEBP', quality=82)
+(WWW / 'logo').mkdir()
+shutil.copy(AQUI / 'logo' / 'icone-loja.svg', WWW / 'logo' / 'icone-loja.svg')
 print(f'www pronto; {len(corpos)} de 64 imagens')
