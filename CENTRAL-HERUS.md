@@ -26,6 +26,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Fitness (22/12): 1º visual reprovado; visual novo (demo artifact ff22ec35, aba Herói, c64c testada) espera sim do Renato (cards 595/597). Plano: loja/byh-fitness/PLANO-INTEGRACAO.md (ramo fitness). Fotos IA no repo público só com sim explícito + termos do Gamma. Fontes fracas 4,22,35,48,51,52,54,56,61: Pax lê até 30/12; sem fonte lida, sai. Fotos a refazer: 22,38,53,56,58,66. Atena OK pedido a cada head novo. Última montagem verde: 51159405180 (e19dec7). Roteiro aparelho: ROTEIRO-TESTE-APARELHO.md.
 - T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - Fase 2 Fitness: telas, fluxos e D1-D7 enviados ao Jarvis 22/12. Roteiro 05/01 e CAPTURAS-LOJA.md atualizados no ramo fitness.
+- 22/12: telas novas integradas no ramo fitness (bb630e7), imagem neutra, plugin Pesos; testado só em navegador; falta montar (OK Atena antes).
 - 22/12 Jarvis: Fitness agora só 18+ e nome "Be Your Hero Fitness" (confirmado pelo Jarvis; substitui card 565). Declaração "Tenho 18 anos ou mais". No plano; visual só com sim do Renato. Ficha v3 do Mark (por mensagem; XP "a cada série feita", "limite por dia"): conferir no app final, inclusive teto diário 250, e avisar Mark.
 - Android jan: ramo claude/byh-android-jan PR 3 (7728726), merge é do Renato (card 608); NÃO mexer no ramo. Após merge: acompanhar android.yml, web v32 sem 5 frases. Sem disparar android.yml antes. Card 607: após acerto, reler preço (lojas consultar).
 - 02/01 e 04/01: avisar Jarvis na véspera.
@@ -56,7 +57,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 
 ## Pareceres e documentos
 - Plano e preços: loja/byh-fitness/PLANO-v1.md e PRECOS-v1.md (main). Decisões atualizadas e PARECER-JUDGE-v1.md: jarvis-admin/byh-fitness (stratum).
-- Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. (18+ vale desde 22/12.) FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
+- Judge (dados): FineApps controladora; professor vê treino, frequência, XP; peso só com liberação separada; excluir conta no app; IA marcada como ilustrativa.
 - Mark: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/FITNESS-NOME-VISUAL-FICHA-RASCUNHO.md. Contraproposta de preço (em pausa): aluno grátis + pago R$ 11,90; professor R$ 49,90 / 37,90 / 19,90 (0–4, 5–9, 10+ ativos). Checagem do nome em INPI e lojas é dele, manual.
 
 ## Ordens do Jarvis (21/12, noite)
