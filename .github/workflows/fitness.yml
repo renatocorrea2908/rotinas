@@ -1,10 +1,8 @@
 name: BYH Fitness (Android e iOS, teste)
 
+# Só roda à mão, com ok do Jarvis (limite de Actions; previsto para janeiro). Não criar gatilho em push ou PR.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/byh-fitness-**']
-    paths: ['fitness/**', '.github/workflows/fitness.yml']
 
 permissions:
   contents: read
