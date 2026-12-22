@@ -36,7 +36,7 @@ jobs:
           mkdir -p saida
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt2
           $AAPT dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee saida/permissoes.txt
-          ! grep -q SCHEDULE_EXACT_ALARM saida/permissoes.txt
+          if grep -q SCHEDULE_EXACT_ALARM saida/permissoes.txt; then echo "alarme exato no APK"; exit 1; fi
           cp android/app/build/outputs/apk/debug/app-debug.apk saida/
       - name: Uso completo num emulador
         run: |
@@ -50,7 +50,7 @@ jobs:
           adb wait-for-device
           timeout 600 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           adb install -r saida/app-debug.apk
-          npm install --no-save --no-audit --no-fund playwright@1
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
           node teste-emulador.js saida
       - uses: actions/upload-artifact@v4
         if: always()
@@ -73,6 +73,7 @@ jobs:
       - name: Montar o app
         run: npm ci && python3 -m venv /tmp/v && /tmp/v/bin/pip install --quiet pillow && /tmp/v/bin/python empacotar.py && npx cap sync ios
       - name: Compilar para o simulador (sem assinatura)
+        shell: bash
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -30
       - name: Abrir no simulador e fotografar
         run: |

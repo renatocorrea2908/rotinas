@@ -13,7 +13,8 @@ const adb = c => execSync(`adb ${c}`).toString();
   const page = await (await device.webView({ pkg: PKG }, { timeout: 120000 })).page();
   const erros = [], pedidos = [];
   page.on('pageerror', e => erros.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
+  // As imagens dos corpos ainda não chegaram: só o 404 delas é ignorado.
+  page.on('console', m => { if (m.type() === 'error' && !(/404/.test(m.text()) && /\/img\/corpos\//.test(m.location().url))) erros.push(`${m.text()} ${m.location().url}`); });
   page.on('request', r => pedidos.push(r.url()));
   page.on('dialog', d => d.accept());
   const c = n => page.getByRole('button', { name: n, exact: true }).first().click();
