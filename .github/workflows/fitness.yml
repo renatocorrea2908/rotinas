@@ -1,6 +1,6 @@
 name: BYH Fitness (Android e iOS, teste)
 
-# Só roda à mão, com ok do Jarvis (limite de Actions; previsto para janeiro). Não criar gatilho em push ou PR.
+# Só roda à mão (Jarvis, 22/12). Só máquinas padrão, artefato pequeno com 1 dia, nenhum segredo no ramo nem no log.
 on:
   workflow_dispatch:
 
@@ -57,9 +57,10 @@ jobs:
         with:
           name: fitness-android
           path: fitness/saida
+          retention-days: 1
 
   ios:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -87,3 +88,4 @@ jobs:
         with:
           name: fitness-ios
           path: fitness/saida
+          retention-days: 1
