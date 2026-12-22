@@ -32,12 +32,12 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   await foto('idade');
   await botao('Tenho 18 anos ou mais'); await page.locator('.pers button').first().click(); await botao('Continuar');
   await page.locator('.metas button').nth(1).click();
-  await page.locator('.pesos input').nth(0).fill('87,3'); await page.locator('.pesos input').nth(1).fill('79,1');
+  await page.locator('.pesos input').nth(0).fill('87,37'); await page.locator('.pesos input').nth(1).fill('79,13');
   await botao('Continuar'); await botao('Li e entendi. Começar');
   await page.getByRole('button', { name: 'Escolher exercícios' }).waitFor();
-  assert.deepEqual(JSON.parse((await pesos()).texto), { peso: 87.3, alvo: 79.1 });
+  assert.deepEqual(JSON.parse((await pesos()).texto), { peso: 87.37, alvo: 79.13 });
   assert(arquivo().includes('pesos.json'), 'pesos fora da cópia de segurança');
-  assert(!/87\.3|79\.1/.test(await guardado()), 'peso no localStorage');
+  assert(!/87\.37|79\.13/.test(await guardado()), 'peso no localStorage');
   await botao('Escolher exercícios'); await page.locator('.grade .mais').first().click(); await foto('biblioteca');
   await nav(0); await botao('Começar treino'); await botao('Li e entendi'); await foto('treino');
   await botao(/^Série 1$/);
@@ -62,7 +62,9 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   await botao('Voltar aos ajustes'); await foto('ajustes');
   await botao('Apagar'); await botao('Apagar tudo'); await page.getByText('Antes de entrar').waitFor();
   assert(!arquivo().includes('pesos.json'), 'apagar remove o arquivo dos pesos');
-  assert(!/87[.,]3|79[.,]1/.test(adb('logcat -d')), 'peso no registro do aparelho');
+  // valores de teste, inventados: mostrar a linha não expõe dado de ninguém
+  const vazou = adb('logcat -d').split('\n').filter(l => /(?<![\d.])(87[.,]37|79[.,]13)(?![\d])/.test(l));
+  assert.deepEqual(vazou.slice(0, 5).map(l => l.slice(0, 300)), [], 'peso no registro do aparelho');
 
   const fora = pedidos.filter(u => !/^(https?:\/\/localhost|data:)/.test(u));
   const csp = adb('logcat -d').split('\n').filter(l => /Content Security Policy/i.test(l));
