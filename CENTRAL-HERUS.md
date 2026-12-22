@@ -33,7 +33,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 ## Em andamento: BYH Fitness
 Ramo claude/byh-fitness-fase1 @d503192 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
-- Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (74 exercícios, 10 leves para 60-80), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
+- Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (74 exercícios, 10 leves com cadeira, parede ou apoio), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Android e iOS (Capacitor) criados em fitness/, teste em fitness/teste-emulador.js; nunca compilado. Falta: imagens (Pax, piloto 23/12 18h); montagem/prova nativa.
 - Cronograma (Jarvis, 21/12): T643 Fase 0 (Judge e Mark) 22–30/12; T644 Fase 1 22/12–29/01; T645 Fase 2 (conta, professor, turma, Supabase separado) 01/02–19/03, só após parecer da Judge; T646 Fase 3 feed geral; T648 Fase 4 lojas; T647 custos e preço (do Jarvis).
 - PR pelo Argus quando pronto; o autor chama o Argus. Argus precisa anexar rotinas (read).
