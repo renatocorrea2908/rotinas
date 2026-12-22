@@ -1,4 +1,4 @@
-# BYH Body — Fase 1 (T644): status
+# BYH Fitness — Fase 1 (T644): status
 
 Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem biblioteca de terceiros, sem conta, sem coleta.
 
@@ -9,6 +9,6 @@ Código: pasta `fitness/`, ramo `claude/byh-fitness-fase1` (partiu da main). Sem
 1. Imagens dos 8 corpos x 8 estágios: o Pax gera (sem custo; piloto a2 em 23/12, resto até 30/12). Colocar em `fitness/img/corpos/a1-1.png` … `b4-8.png` (1024×1536); o app já usa, com silhueta de reserva. `python3 fitness/empacotar.py` gera `www/` com WebP.
 2. Ilustração de cada exercício (biblioteca já com 64).
 3. Textos da Judge (itens 2.6 e 4) aplicados. Fase 2: anti-abuso de XP em treino montado pelo usuário.
-4. Casca iOS/Android (Capacitor, como o BYH). Nome "BYH Body" (card 556), provisório até a consulta ao INPI (card 557); nome, appId e textos de marca em `marca.js`; nada registrado nas lojas. Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.
+4. Casca iOS/Android (Capacitor, como o BYH). Nome "BYH Fitness" (card 565); nome, appId e textos de marca em `marca.js`; nada registrado nas lojas. Logo: opção A (escudo com halter). Ícone de loja sem texto pronto em `fitness/logo/icone-loja-1024.png` (Apple, sem transparência) e `icone-loja-512.png` (Play); fonte `icone-loja.svg`.
 5. Lembrete de treino: tela pronta, desligada por padrão (Judge v3). No build: instalar @capacitor/local-notifications 8.3.1 e, no AndroidManifest do app, `<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />`; conferir no manifesto final. Cópia de segurança do celular fica ligada (Judge, 21/12). No build: testar a CSP no aparelho; manter a permissão INTERNET e provar, num uso completo do app gerado, que não há conexão além do link da Política (Judge, 21/12). Teto de 250 XP por dia. Falta o link da Política (`marca.js`). Descanso entre séries e histórico prontos.
 Meta Fase 1: até 29/01.
