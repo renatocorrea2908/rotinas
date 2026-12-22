@@ -18,7 +18,7 @@ Personagem à vista: "Imagens ilustrativas geradas por IA." legível. Números i
 ## Tamanhos (em pé)
 | Loja | Tamanho | Quantidade |
 |---|---|---|
-| Apple iPhone | 1320 x 2868 (tela grande); conferir se o App Store Connect pede também a média | 1 a 10 |
+| Apple iPhone | 1320 x 2868 (grande); a página indica a média como obrigatória: conferir ao subir | 1 a 10 |
 | Apple iPad 13" | 2064 x 2752 — obrigatório enquanto o app aceitar iPad | 1 a 10 |
 | Google telefone | 1080 x 1920 (NÃO conferido na página oficial: bloqueada aqui) | as 7 |
 | Google destaque | 1024 x 500, sem transparência | 1 |
