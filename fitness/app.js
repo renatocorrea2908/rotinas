@@ -126,7 +126,7 @@
     await p.cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) });
     if (!l.ligado) return;
     const [hour, minute] = l.hora.split(':').map(Number);
-    await p.schedule({ notifications: l.dias.map(d => ({ id: d + 1, title: MARCA.nome, body: TEXTO_LEMBRETE, schedule: { on: { weekday: d + 1, hour, minute } } })) });
+    await p.schedule({ notifications: l.dias.map(d => ({ id: d + 1, title: MARCA.nome, body: TEXTO_LEMBRETE, isExactNotification: false, schedule: { on: { weekday: d + 1, hour, minute } } })) });
   }
   function lembrete() {
     const l = db.lembrete || (db.lembrete = { ligado: false, dias: [], hora: '18:00' });

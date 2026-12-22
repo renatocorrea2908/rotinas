@@ -16,7 +16,7 @@ const adb = c => execSync(`adb ${c}`).toString();
   // As imagens dos corpos ainda não chegaram: só o 404 delas é ignorado.
   page.on('console', m => { if (m.type() === 'error' && !(/404/.test(m.text()) && /\/img\/corpos\//.test(m.location().url))) erros.push(`${m.text()} ${m.location().url}`); });
   page.on('request', r => pedidos.push(r.url()));
-  page.on('dialog', d => d.accept());
+  page.on('dialog', d => { console.log('aviso do app:', d.message()); d.accept(); });
   const c = n => page.getByRole('button', { name: n, exact: true }).first().click();
   const tx = () => page.locator('#app').innerText();
   let i = 0;
@@ -32,7 +32,11 @@ const adb = c => execSync(`adb ${c}`).toString();
   await c('Pular'); await c('Histórico'); assert((await tx()).includes('1 de 1'));
   await c('Evolução'); await foto('evolucao');
   await c('Treino'); await c('Lembrete de treino'); await c('Seg'); await c('Ligar lembrete');
-  await page.getByRole('button', { name: 'Desligar lembrete' }).waitFor({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Desligar lembrete' }).waitFor({ timeout: 15000 }).catch(e => {
+    console.log('tela da frente:', adb('shell dumpsys activity activities').split('\n').filter(l => /ResumedActivity/.test(l)).join(' '), 'erros:', erros);
+    throw e;
+  });
+  assert(adb('shell dumpsys activity activities').split('\n').some(l => /ResumedActivity/.test(l) && l.includes(PKG)), 'o lembrete não pode abrir outra tela');
   await foto('lembrete');
   const pendentes = await page.evaluate(() => window.Capacitor.Plugins.LocalNotifications.getPending());
   assert.equal(pendentes.notifications.length, 1, 'lembrete agendado no aparelho');
