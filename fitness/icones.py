@@ -31,11 +31,12 @@ def assinatura(d, cx, y, u):
     d.text((cx, y + u * 1.35), 'por FineApps', font=ImageFont.truetype(FONTE % 'Regular', int(u * .62)), fill=(170, 176, 205), anchor='ma')
 
 def abertura(w, h):
-    lado = min(w, h) // 4
+    # logo vertical do Mark (logo/byh-fitness-vertical.svg, sem o retângulo de fundo)
+    logo = Image.open(AQUI / 'logo/abertura.png')
+    larg = min(w, h) * 45 // 100
+    logo = logo.resize((larg, round(logo.height * larg / logo.width)), Image.LANCZOS)
     tela = Image.new('RGB', (w, h), FUNDO)
-    escudo = Image.open(AQUI / 'logo/escudo.png').resize((lado, lado), Image.LANCZOS)  # sem o fundo do ícone (Mark)
-    tela.paste(escudo, ((w - lado) // 2, (h - lado) // 2), escudo)
-    assinatura(ImageDraw.Draw(tela), w / 2, h / 2 + lado / 2, lado * .2)
+    tela.paste(logo, ((w - logo.width) // 2, (h - logo.height) // 2), logo)
     return tela
 
 # Android 12+ mostra só o ícone na abertura do sistema; o nome vai na imagem de marca (200 x 80 dp).
