@@ -1,0 +1,18 @@
+{
+  "name": "fineapps-treino",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BYH Fitness — casca Android e iOS (Capacitor) do app local",
+  "scripts": {
+    "sync": "python3 empacotar.py && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

@@ -1,0 +1,91 @@
+name: BYH Fitness (Android e iOS, teste)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/byh-fitness-**']
+    paths: ['fitness/**', '.github/workflows/fitness.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fitness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: fitness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Testar o motor e montar o app
+        run: node engine.test.js && npm ci && pip install --quiet pillow && python3 empacotar.py && npx cap sync android
+      - name: Gerar APK de teste
+        run: cd android && ./gradlew assembleDebug --no-daemon
+      - name: Permissões do APK
+        run: |
+          mkdir -p saida
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt2
+          $AAPT dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee saida/permissoes.txt
+          ! grep -q SCHEDULE_EXACT_ALARM saida/permissoes.txt
+          cp android/app/build/outputs/apk/debug/app-debug.apk saida/
+      - name: Uso completo num emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          IMG='system-images;android-34;google_apis;x86_64'
+          yes | sdkmanager --install emulator "$IMG" >/dev/null
+          echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6
+          emulator -avd teste -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
+          adb wait-for-device
+          timeout 600 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb install -r saida/app-debug.apk
+          npm install --no-save --no-audit --no-fund playwright@1
+          node teste-emulador.js saida
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fitness-android
+          path: fitness/saida
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: fitness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar o app
+        run: npm ci && python3 -m venv /tmp/v && /tmp/v/bin/pip install --quiet pillow && /tmp/v/bin/python empacotar.py && npx cap sync ios
+      - name: Compilar para o simulador (sem assinatura)
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -30
+      - name: Abrir no simulador e fotografar
+        run: |
+          mkdir -p saida
+          D=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $D && xcrun simctl bootstatus $D
+          xcrun simctl install $D /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch $D br.com.fineapps.fitness.dev
+          sleep 20
+          xcrun simctl io $D screenshot saida/ios-abertura.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fitness-ios
+          path: fitness/saida
