@@ -18,6 +18,7 @@ Base: demonstração (artifact ff22ec35, versão 1797974870-dc16). **Só começa
 3. Fotos por caminho de arquivo (sem `window.FOTOS`).
 4. Exercício sem fonte lida (lista final 30/12) não entra; fotos a refazer só entram refeitas.
 5. index.html sem as linhas só da demonstração (título e descrição).
+6. Aba Caminho: incluir o aviso "Imagens ilustrativas geradas por IA." (Judge v6, item 9.2, informado pelo Mark).
 
 ## Política de segurança
 `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'`
