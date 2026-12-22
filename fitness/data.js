@@ -1,4 +1,4 @@
-/* Biblioteca própria de exercícios (64 exercícios). dif: 1 leve, 3 pesado. */
+/* Biblioteca própria de exercícios (74 exercícios). dif: 1 leve, 3 pesado. */
 const GRUPOS = { peito: 'Peito', costas: 'Costas', pernas: 'Pernas', ombros: 'Ombros', bracos: 'Braços', core: 'Abdômen', cardio: 'Cardio' };
 const EXERCICIOS = [
   { id: 'flexao', n: 'Flexão de braço', g: 'peito', dif: 2, local: 'casa', d: 'Mãos na largura dos ombros, corpo reto, desça o peito até perto do chão.' },
@@ -64,7 +64,17 @@ const EXERCICIOS = [
   { id: 'escalador', n: 'Escalador', g: 'core', dif: 2, local: 'casa', d: 'Em posição de flexão, traga os joelhos alternados. Cada série = 30 segundos.' },
   { id: 'marcha', n: 'Marcha parada', g: 'cardio', dif: 1, local: 'casa', d: 'Marche no lugar elevando os joelhos. Cada série = 1 minuto.' },
   { id: 'eliptico', n: 'Elíptico (10 min)', g: 'cardio', dif: 1, local: 'academia', d: 'Cada série = 10 minutos.' },
-  { id: 'escada', n: 'Subir escadas (5 min)', g: 'cardio', dif: 2, local: 'casa', d: 'Cada série = 5 minutos, usando o corrimão se precisar.' }
+  { id: 'escada', n: 'Subir escadas (5 min)', g: 'cardio', dif: 2, local: 'casa', d: 'Cada série = 5 minutos, usando o corrimão se precisar.' },
+  { id: 'sentar-levantar', n: 'Sentar e levantar da cadeira', g: 'pernas', dif: 1, local: 'casa', d: 'Numa cadeira firme e sem rodinhas, levante até ficar em pé e sente devagar.' },
+  { id: 'flexao-parede', n: 'Flexão na parede', g: 'peito', dif: 1, local: 'casa', d: 'Mãos na parede, corpo reto, aproxime o peito e empurre de volta.' },
+  { id: 'panturrilha-apoio', n: 'Panturrilha com apoio', g: 'pernas', dif: 1, local: 'casa', d: 'Segure numa cadeira firme, suba na ponta dos pés e desça devagar.' },
+  { id: 'equilibrio-apoio', n: 'Equilíbrio em um pé com apoio', g: 'core', dif: 1, local: 'casa', d: 'Segure numa cadeira firme e tire um pé do chão. Cada série = 10 segundos por lado.' },
+  { id: 'joelho-sentado', n: 'Extensão de joelho sentado', g: 'pernas', dif: 1, local: 'casa', d: 'Sentado, estique uma perna, segure um instante e desça. Alterne.' },
+  { id: 'marcha-sentada', n: 'Marcha sentada', g: 'cardio', dif: 1, local: 'casa', d: 'Sentado, eleve um joelho de cada vez. Cada série = 30 segundos.' },
+  { id: 'bracos-sentado', n: 'Elevação de braços sentado', g: 'ombros', dif: 1, local: 'casa', d: 'Sentado, suba os braços à frente até onde for confortável e desça.' },
+  { id: 'perna-lateral-apoio', n: 'Perna ao lado com apoio', g: 'pernas', dif: 1, local: 'casa', d: 'Segure numa cadeira firme e leve a perna para o lado sem inclinar o tronco.' },
+  { id: 'passo-lateral', n: 'Passo para o lado', g: 'cardio', dif: 1, local: 'casa', d: 'Um passo para o lado e junte os pés, indo e voltando. Cada série = 30 segundos.' },
+  { id: 'escapulas', n: 'Juntar as escápulas', g: 'costas', dif: 1, local: 'casa', d: 'Sentado, leve os cotovelos para trás aproximando as escápulas e solte.' }
 ];
 /* Corpos de partida (provisório: silhuetas vetoriais; trocadas por imagens de IA realista, marcadas como ilustrativas). */
 const CORPOS = [
