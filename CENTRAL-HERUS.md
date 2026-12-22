@@ -31,10 +31,10 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: BYH Fitness
-Ramo claude/byh-fitness-fase1 @24fc3ee (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @9cafa46 (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
-- Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (64 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
-- Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
+- Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (74 exercícios, 10 leves para 60-80), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
+- Android e iOS (Capacitor) criados em fitness/, teste em fitness/teste-emulador.js; nunca compilado. Falta: imagens (Pax, piloto 23/12 18h); montagem/prova nativa.
 - Cronograma (Jarvis, 21/12): T643 Fase 0 (Judge e Mark) 22–30/12; T644 Fase 1 22/12–29/01; T645 Fase 2 (conta, professor, turma, Supabase separado) 01/02–19/03, só após parecer da Judge; T646 Fase 3 feed geral; T648 Fase 4 lojas; T647 custos e preço (do Jarvis).
 - PR pelo Argus quando pronto; o autor chama o Argus. Argus precisa anexar rotinas (read).
 
@@ -58,6 +58,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 - Judge (nome): inteiro, com logo e "por FineApps"; nunca explicar a sigla; sem "saúde", "health", "bem-estar" no app e ficha; identificador sem "byh"; Política em fineapps.com.br/privacidade-app-treino (está no marca.js; página não conferida). Aviso CREF fica como está (a regra vale para nome, subtítulo, palavras-chave e anúncios). Judge: OK ao nome @0ce48da. Publicar só no Brasil. Nunca enviar logo/opcao-a-escudo.svg (tem "BYH" sozinho); só icone-loja. Ficha do Mark aprovada pela Judge: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/BYH-FITNESS-FICHA-FASE-1.md (stratum); cópia em loja/byh-fitness/FICHA-FASE-1.md no ramo fitness (24fc3ee, só texto). Categoria "Saúde e fitness" pode. Atena: OK @0ce48da. No build conferir também se o link da Política abre no navegador do celular, fora do app.
 - Desenhos próprios feitos (b57c7b0, fitness/desenhos.js); Everkinetic não usar.
 - Sem plano, preço ou cotação novos no rotinas (público). Nada em loja antes do parecer da Judge sobre o INPI. Mensagem só com entrega ou bloqueio.
+- 22/12: NÃO rodar Actions sem ok do Jarvis (fitness.yml só à mão; prova em janeiro). Android não monta aqui: dl.google.com bloqueado.
 - Cópia de segurança do aparelho fica ligada (Judge; Jarvis retirou a ordem de desligar).
 - Desenhos: postura não conferida por profissional CREF; não publicar em loja sem decisão sobre isso.
 - 21/12: Jarvis mandou parar por hoje. Atena: OK no código web @b57c7b0 (não revisa postura; sugere perguntar à Judge se precisa de aval CREF).
@@ -77,7 +78,7 @@ Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 24fc3ee · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 9cafa46 · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
