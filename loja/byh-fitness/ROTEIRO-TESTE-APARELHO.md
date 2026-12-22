@@ -1,33 +1,23 @@
 # Be Your Hero Fitness: teste no celular (05/01)
 
-Vale para a versão final, só 18+, com o visual aprovado. Se algo aqui não existir na versão recebida, marque NÃO.
+Uns 20 minutos, num Android, com o arquivo que o Jarvis mandar. Se já houver versão antiga, apague antes.
+Marque OK ou NÃO. **Se falhar:** tire um print, anote o número, siga para o próximo. Se o app fechar sozinho ou travar, abra de novo; se repetir, pare e mande o print ao Jarvis.
 
-Tempo: cerca de 20 minutos, mais a espera do aviso. Aparelho: Android, com a versão que o Jarvis mandar no dia.
-iPhone: só dá para testar depois que houver conta da Apple e TestFlight, o que depende do seu sim.
-
-Em cada item marque OK ou NÃO. Se for NÃO, mande um print e o número do item.
-Antes de começar, desinstale a versão anterior do app, se houver.
-
-| Nº | Faça | O certo é |
+| Nº | Toque | Tem de aparecer |
 |---|---|---|
-| 1 | Abra o app | Abre sem travar, com o nome Be Your Hero Fitness e "por FineApps" |
-| 2 | Ligue o modo avião e feche e abra o app | Continua funcionando. Deixe o modo avião até o item 13 |
-| 3 | Marque "Tenho 18 anos ou mais", escolha o personagem, "Em casa", "Li e entendi" e "Começar" | Entra na tela do treino |
-| 4 | Em Exercícios, adicione 3 exercícios | Cada um tem nome, texto e imagem que combinam |
-| 5 | Vá em Treino, leia o aviso e toque "Li e entendi" | Aparece o seu treino com os 3 |
-| 6 | Toque nos números das séries | Ganha XP e começa o descanso; "Pular" encerra |
-| 7 | Toque "+ série", "− série" e "Remover" | O treino muda na hora |
-| 8 | Abra Histórico e Evolução | Aparecem o treino de hoje, o XP e o nível |
-| 9 | Feche o app de vez e abra de novo | Treino, XP e histórico continuam lá |
-| 10 | Treino > Lembrete de treino: marque o dia de hoje, horário daqui a 5 minutos, "Ligar lembrete" e permita | Mostra "Ligado" |
-| 11 | Feche o app e espere | O aviso chega com o app fechado. Pode atrasar alguns minutos; anote a hora em que chegou |
-| 12 | Volte ao lembrete e toque "Desligar lembrete" | Mostra "Desligado" |
-| 13 | Desligue o modo avião; em Ajuda, toque "Política de privacidade" | A página abre |
-| 14 | Em Ajuda, toque "Apagar meus dados" e confirme | Volta para a abertura, sem treino nem XP |
-| 15 | Feche e abra o app sem marcar a declaração de idade | Não deixa passar da abertura |
-| 16 | Refaça o cadastro, anote uma carga numa série e abra Evolução | A carga aparece e entra no gráfico |
-| 17 | Mude o tempo de descanso e conclua uma série | O descanso usa o tempo escolhido |
-| 18 | Abra as missões e as medalhas | Mostram o que você fez hoje |
-| 19 | Informe o peso de hoje e o peso desejado, faça a cópia de segurança do celular e restaure (só com orientação do Jarvis) | Os dois pesos não voltam; o app abre normal |
+| 1 | Abra o app | "Be Your Hero Fitness", "por FineApps" e "Antes de entrar" |
+| 2 | "Tenho menos de 18 anos" | Aviso de que o app é para 18 anos ou mais. Depois "Corrigir a idade" > "Sim" |
+| 3 | Personagem, "Em casa" ou "Na academia", "Continuar" | "Aonde você quer chegar?" |
+| 4 | Escolha a meta, escreva um peso de hoje e um desejado, "Continuar", "Li e entendi. Começar" | Tela do treino |
+| 5 | "Escolher exercícios", toque no + de 3 exercícios, aba "Treino", "Começar treino", "Li e entendi" | O primeiro exercício |
+| 6 | Toque nos números das séries | XP, medalha na primeira vez e contagem de descanso ("Pular" encerra) |
+| 7 | Abas "Histórico", "Herói" (Herói, Conquistas, Caminho) e "Prêmios" | Treino de hoje, nível, níveis futuros apagados e gráficos |
+| 8 | **Modo avião:** ligue, feche o app e abra | Tudo continua funcionando. Desligue o modo avião |
+| 9 | **Fonte grande:** Ajustes do celular > Tela > tamanho da fonte no máximo. Abra o app e passe pelas abas | Texto legível, nada cortado nem sobreposto, sem rolar para o lado. Volte a fonte ao normal |
+| 10 | **Tela pequena:** se houver um celular menor (ou em "tamanho de exibição" no máximo), repita o item 7 | O mesmo do item 9 |
+| 11 | Engrenagem > "Lembrete de treino": marque hoje, daqui a 5 minutos, "Ligar lembrete", permita, feche o app | O aviso chega (pode atrasar). Depois "Desligar lembrete" |
+| 12 | Engrenagem > "Política de privacidade" (com internet) | A página abre |
+| 13 | **Cópia de segurança:** Ajustes > Google > Backup > "Fazer backup agora". Apague o app, instale de novo e abra | Se o treino voltar: os dois pesos NÃO podem aparecer (engrenagem, aba Herói > Caminho). Se nada voltar, marque "não se aplica": instalação por arquivo pode não restaurar |
+| 14 | Engrenagem > "Apagar meus dados" > "Apagar tudo" | Volta para "Antes de entrar", sem treino nem XP |
 
-Se sentir dor ou desconforto, pare: o teste não exige fazer os exercícios.
+Não precisa fazer os exercícios. iPhone: só depois da conta Apple e do TestFlight, o que depende do seu sim.
