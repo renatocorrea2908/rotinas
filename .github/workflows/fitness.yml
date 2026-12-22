@@ -41,15 +41,19 @@ jobs:
           if grep -q SCHEDULE_EXACT_ALARM saida/permissoes.txt; then echo "alarme exato no APK"; exit 1; fi
           cp android/app/build/outputs/apk/debug/app-debug.apk saida/
       - name: Uso completo num emulador
+        timeout-minutes: 20
+        shell: bash
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME  # sem isto o emulador não acha o aparelho criado
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
           IMG='system-images;android-34;google_apis;x86_64'
           yes | sdkmanager --install emulator "$IMG" >/dev/null
           echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6
+          emulator -list-avds | grep -qx teste
           emulator -avd teste -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
-          adb wait-for-device
+          timeout 300 adb wait-for-device
           timeout 600 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           adb install -r saida/app-debug.apk
           npm install --no-save --no-audit --no-fund playwright@1.66.1
