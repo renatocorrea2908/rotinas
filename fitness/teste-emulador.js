@@ -40,8 +40,11 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   assert(!/87\.3|79\.1/.test(await guardado()), 'peso no localStorage');
   await botao('Escolher exercícios'); await page.locator('.grade .mais').first().click(); await foto('biblioteca');
   await nav(0); await botao('Começar treino'); await botao('Li e entendi'); await foto('treino');
-  await botao(/^Série 1$/); await page.getByRole('button', { name: 'Pular', exact: true }).click(); await botao('Fechar');
-  await page.waitForTimeout(1500); while (await page.locator('.veu').count()) await page.locator('.veu button').last().click(); // comemoração de medalha
+  await botao(/^Série 1$/);
+  await page.locator('.veu').waitFor(); // medalha do primeiro treino: aparece por cima, com atraso
+  while (await page.locator('.veu').count()) await page.locator('.veu button').last().click();
+  if (await page.locator('#descanso').count()) await page.getByRole('button', { name: 'Pular', exact: true }).click();
+  await botao('Fechar');
   assert(/XP/.test(await tx())); await foto('xp');
   await nav(2); await foto('historico');
   await nav(3); await foto('heroi'); await botao('Caminho'); await foto('caminho');
