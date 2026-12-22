@@ -32,7 +32,9 @@ def assinatura(d, cx, y, u):
 
 def abertura(w, h):
     lado = min(w, h) // 4
-    tela = centrado(w, h, lado)
+    tela = Image.new('RGB', (w, h), FUNDO)
+    escudo = Image.open(AQUI / 'logo/escudo.png').resize((lado, lado), Image.LANCZOS)  # sem o fundo do ícone (Mark)
+    tela.paste(escudo, ((w - lado) // 2, (h - lado) // 2), escudo)
     assinatura(ImageDraw.Draw(tela), w / 2, h / 2 + lado / 2, lado * .2)
     return tela
 
