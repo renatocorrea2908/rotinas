@@ -23,6 +23,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Main do rotinas em 567fde4: PR #1 (robôs, iOS 1.0.2, docs) e PR #2 (nits do Argus) mesclados.
 
 ## Próximos (BYH)
+- Até 28/12: responder ao Mark se os 9 fatos do app de hábitos (XP, sequência, classes, tesouro, chefões, sugestões, atributos, análise, conquistas; lista na mensagem dele de 22/12, base main 567fde4) valem nas versões publicadas iPhone e Android, e o que muda antes de 05/02.
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
 - 05/01: Renato copia o URI pubsite_prod_rev_ (Play Console > Gerenciar conta > Relatórios de apps do Google Play > Finanças > "Copiar o URI do Cloud Storage"). Montar leitura de vendas para o Connor (T256).
