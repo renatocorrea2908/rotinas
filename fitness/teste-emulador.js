@@ -13,8 +13,7 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   const page = await (await device.webView({ pkg: PKG }, { timeout: 120000 })).page();
   const erros = [], pedidos = [];
   page.on('pageerror', e => erros.push(e.message));
-  // As imagens dos corpos ainda não chegaram: só o 404 delas é ignorado.
-  page.on('console', m => { if (m.type() === 'error' && !(/404/.test(m.text()) && /\/img\/corpos\//.test(m.location().url))) erros.push(`${m.text()} ${m.location().url}`); });
+  page.on('console', m => { if (m.type() === 'error') erros.push(`${m.text()} ${m.location().url}`); });
   page.on('request', r => pedidos.push(r.url()));
   page.on('dialog', d => { console.log('aviso do app:', d.message()); d.accept(); });
   const c = n => page.getByRole('button', { name: n, exact: true }).first().click();
@@ -22,16 +21,31 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   let i = 0;
   const foto = async n => { await page.waitForTimeout(800); await device.screenshot({ path: `${saida}/android-${++i}-${n}.png` }); };
 
+  const botao = n => page.getByRole('button', { name: n }).first().click();
+  const nav = n => page.locator('#nav button').nth(n).click(); // 0 treino, 1 exercícios, 2 histórico, 3 herói
+  const pesos = () => page.evaluate(() => window.Capacitor.Plugins.Pesos.ler());
+  const guardado = () => page.evaluate(() => JSON.stringify(localStorage));
+  const arquivo = () => adb(`shell run-as ${PKG} ls no_backup`);
+
   await page.reload();
-  await page.getByText('Qual é a sua idade?').waitFor();
+  await page.getByText('Antes de entrar').waitFor();
   await foto('idade');
-  await c('18 anos ou mais'); await page.locator('.corpo').first().click(); await c('Li e entendi'); await c('Começar');
-  await c('Exercícios'); await foto('biblioteca');
-  await c('Adicionar ao treino'); await c('Treino'); await c('Li e entendi'); await foto('treino');
-  await c('1'); assert(/[1-9]\d* XP/.test(await tx())); await foto('xp');
-  await c('Pular'); await c('Histórico'); assert((await tx()).includes('1 de 1'));
-  await c('Evolução'); await foto('evolucao');
-  await c('Treino'); await c('Lembrete de treino'); await c('Seg'); await c('Ligar lembrete');
+  await botao('Tenho 18 anos ou mais'); await page.locator('.pers button').first().click(); await botao('Continuar');
+  await page.locator('.metas button').nth(1).click();
+  await page.locator('.pesos input').nth(0).fill('87,3'); await page.locator('.pesos input').nth(1).fill('79,1');
+  await botao('Continuar'); await botao('Li e entendi. Começar');
+  await page.getByRole('button', { name: 'Escolher exercícios' }).waitFor();
+  assert.deepEqual(JSON.parse((await pesos()).texto), { peso: 87.3, alvo: 79.1 });
+  assert(arquivo().includes('pesos.json'), 'pesos fora da cópia de segurança');
+  assert(!/87\.3|79\.1/.test(await guardado()), 'peso no localStorage');
+  await botao('Escolher exercícios'); await page.locator('.grade .mais').first().click(); await foto('biblioteca');
+  await nav(0); await botao('Começar treino'); await botao('Li e entendi'); await foto('treino');
+  await botao(/^Série 1$/); await page.getByRole('button', { name: 'Pular', exact: true }).click(); await botao('Fechar');
+  await page.waitForTimeout(1500); while (await page.locator('.veu').count()) await page.locator('.veu button').last().click(); // comemoração de medalha
+  assert(/XP/.test(await tx())); await foto('xp');
+  await nav(2); await foto('historico');
+  await nav(3); await foto('heroi'); await botao('Caminho'); await foto('caminho');
+  await nav(0); await botao('Ajustes e ajuda'); await botao('Lembrete de treino'); await botao('Seg'); await botao('Ligar lembrete');
   await page.getByRole('button', { name: 'Desligar lembrete' }).waitFor({ timeout: 15000 }).catch(e => {
     console.log('tela da frente:', adb('shell dumpsys activity activities').split('\n').filter(l => /ResumedActivity/.test(l)).join(' '), 'erros:', erros);
     throw e;
@@ -40,10 +54,12 @@ const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString
   await foto('lembrete');
   const pendentes = await page.evaluate(() => window.Capacitor.Plugins.LocalNotifications.getPending());
   assert.equal(pendentes.notifications.length, 1, 'lembrete agendado no aparelho');
-  await c('Desligar lembrete');
+  await botao('Desligar lembrete');
   await page.getByRole('button', { name: 'Ligar lembrete' }).waitFor();
-  await c('Ajuda'); await foto('ajuda');
-  await c('Apagar meus dados'); await page.getByText('Qual é a sua idade?').waitFor();
+  await botao('Voltar aos ajustes'); await foto('ajustes');
+  await botao('Apagar'); await botao('Apagar tudo'); await page.getByText('Antes de entrar').waitFor();
+  assert(!arquivo().includes('pesos.json'), 'apagar remove o arquivo dos pesos');
+  assert(!/87[.,]3|79[.,]1/.test(adb('logcat -d')), 'peso no registro do aparelho');
 
   const fora = pedidos.filter(u => !/^(https?:\/\/localhost|data:)/.test(u));
   const csp = adb('logcat -d').split('\n').filter(l => /Content Security Policy/i.test(l));

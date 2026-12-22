@@ -42,3 +42,54 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
+
+class MainViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(PesosPlugin())
+    }
+}
+
+// Peso de hoje e peso desejado: arquivo em Application Support marcado para ficar fora da cópia de segurança.
+@objc(PesosPlugin)
+class PesosPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "PesosPlugin"
+    let jsName = "Pesos"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "ler", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gravar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "apagar", returnType: CAPPluginReturnPromise)
+    ]
+
+    private func arquivo() throws -> URL {
+        let pasta = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        return pasta.appendingPathComponent("pesos.json")
+    }
+
+    @objc func ler(_ call: CAPPluginCall) {
+        do {
+            let url = try arquivo()
+            let existe = FileManager.default.fileExists(atPath: url.path)
+            let texto = existe ? try String(contentsOf: url, encoding: .utf8) : ""
+            call.resolve(["texto": texto])
+        } catch { call.reject("leitura") }
+    }
+
+    @objc func gravar(_ call: CAPPluginCall) {
+        do {
+            var url = try arquivo()
+            try Data((call.getString("texto") ?? "").utf8).write(to: url, options: .atomic)
+            var v = URLResourceValues()
+            v.isExcludedFromBackup = true // a gravação atômica cria outro arquivo: marcar toda vez
+            try url.setResourceValues(v)
+            call.resolve()
+        } catch { call.reject("gravacao") }
+    }
+
+    @objc func apagar(_ call: CAPPluginCall) {
+        do {
+            let url = try arquivo()
+            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+            call.resolve()
+        } catch { call.reject("apagar") }
+    }
+}

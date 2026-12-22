@@ -1,4 +1,4 @@
-/* BYH Fitness — motor de XP (puro, sem tela). Tudo é derivado do histórico de treinos. */
+/* Be Your Hero Fitness — motor de XP (puro, sem tela). Tudo é derivado do histórico de treinos. */
 (function (root) {
   const XP_SERIE = { 1: 5, 2: 8, 3: 12 };      // XP por série, pela dificuldade do exercício (1 leve, 3 pesado)
   const BONUS_TREINO = 20;                       // treino concluído (todas as séries marcadas)
