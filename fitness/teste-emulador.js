@@ -2,7 +2,7 @@
    Uso: node teste-emulador.js <pasta-de-saída>  (app já instalado, um aparelho no adb, pacote "playwright") */
 const { _android } = require('playwright'), assert = require('assert'), { execSync } = require('child_process');
 const PKG = require('./marca.js').appId, saida = process.argv[2] || '.';
-const adb = c => execSync(`adb ${c}`).toString();
+const adb = c => execSync(`adb ${c}`, { maxBuffer: 256 * 1024 * 1024 }).toString();
 
 (async () => {
   const [device] = await _android.devices();
