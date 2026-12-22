@@ -9,6 +9,8 @@
   const lista = x => Array.isArray(x) ? x : [];
   /* Judge: nome sempre inteiro, com logo próprio e "por FineApps". */
   const assinatura = () => el('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:12px' }, el('img', { src: 'logo/icone-loja.svg', alt: '', width: '56', height: '56', style: 'border-radius:12px' }), el('div', {}, el('h1', { style: 'margin:0' }, MARCA.nome), el('div', { class: 'mut' }, 'por FineApps')));
+  const AVISO_DESENHO = 'Desenho ilustrativo. Em caso de dúvida sobre a postura, procure um profissional de Educação Física.'; // texto da Judge (v5)
+  const notaDesenho = () => el('p', { class: 'aviso' }, AVISO_DESENHO);
   const figura = id => { const d = el('div'); d.innerHTML = desenhoExercicio(id); return d; };
   if (db.perfil && typeof db.perfil !== 'object') db.perfil = null;
   db.treino = lista(db.treino).filter(t => Array.isArray(t) && ex(t[0]));
@@ -93,7 +95,7 @@
   function hoje() {
     const s = sessaoHoje(), r = E.calc(db.sessoes, T()), antes = r.total;
     if (s.itens.length && !db.perfil.avisoTreino) return root.replaceChildren(el('h1', {}, 'Antes do primeiro treino'), el('p', { class: 'card' }, AVISO), ...(adulto() ? [] : [el('p', { class: 'card' }, COM_RESPONSAVEL)]), el('button', { class: 'g', on: { click: () => { db.perfil.avisoTreino = T(); save(); hoje(); } } }, 'Li e entendi'));
-    root.replaceChildren(el('h1', {}, 'Meu treino'), el('p', { class: 'mut' }, `Sequência: ${r.seq} treino(s) · Nível ${r.lvl} · ${r.total} XP`),
+    root.replaceChildren(el('h1', {}, 'Meu treino'), ...(db.treino.length ? [notaDesenho()] : []), el('p', { class: 'mut' }, `Sequência: ${r.seq} treino(s) · Nível ${r.lvl} · ${r.total} XP`),
       el('button', { class: 'o', on: { click: () => lembrete() } }, 'Lembrete de treino'),
       ...((r.porDia[T()] || 0) >= E.XP_TETO_DIA ? [el('p', { class: 'card' }, 'Você já ganhou todo o XP de hoje. Descansar também faz parte.')] : []),
       ...(s.itens.length ? [] : [el('p', { class: 'card' }, 'Seu treino está vazio. Abra Exercícios e adicione os seus.')]),
@@ -154,7 +156,7 @@
 
   function lib() {
     const lista = EXERCICIOS.filter(e => (filtro === 'todos' || e.g === filtro) && (db.perfil.local === 'academia' || e.local === 'casa'));
-    root.replaceChildren(el('h1', {}, 'Exercícios'), el('div', {}, ['todos', ...Object.keys(GRUPOS)].map(g => el('button', { class: filtro === g ? 'g' : 'o', style: 'margin:0 6px 6px 0', on: { click: () => { filtro = g; lib(); } } }, g === 'todos' ? 'Todos' : GRUPOS[g]))),
+    root.replaceChildren(el('h1', {}, 'Exercícios'), notaDesenho(), el('div', {}, ['todos', ...Object.keys(GRUPOS)].map(g => el('button', { class: filtro === g ? 'g' : 'o', style: 'margin:0 6px 6px 0', on: { click: () => { filtro = g; lib(); } } }, g === 'todos' ? 'Todos' : GRUPOS[g]))),
       ...lista.map(e => {
         const tem = db.treino.some(t => t[0] === e.id);
         return el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, e.n), el('span', { class: 'mut' }, `${GRUPOS[e.g]} · ${e.local}`)), el('div', { class: 'mut' }, e.d), figura(e.id),

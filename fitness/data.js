@@ -2,7 +2,7 @@
 const GRUPOS = { peito: 'Peito', costas: 'Costas', pernas: 'Pernas', ombros: 'Ombros', bracos: 'Braços', core: 'Abdômen', cardio: 'Cardio' };
 const EXERCICIOS = [
   { id: 'flexao', n: 'Flexão de braço', g: 'peito', dif: 2, local: 'casa', d: 'Mãos na largura dos ombros, corpo reto, desça o peito até perto do chão.' },
-  { id: 'flexao-joelho', n: 'Flexão com joelhos no chão', g: 'peito', dif: 1, local: 'casa', d: 'Igual à flexão, apoiando os joelhos. Bom para começar.' },
+  { id: 'flexao-joelho', n: 'Flexão com joelhos no chão', g: 'peito', dif: 1, local: 'casa', d: 'Igual à flexão, apoiando os joelhos. Versão com menos carga.' },
   { id: 'supino', n: 'Supino reto', g: 'peito', dif: 3, local: 'academia', d: 'Deitado no banco, desça a barra até o peito e empurre.' },
   { id: 'crucifixo', n: 'Crucifixo com halteres', g: 'peito', dif: 2, local: 'academia', d: 'Braços abertos com leve flexão, junte os halteres acima do peito.' },
   { id: 'remada-curvada', n: 'Remada curvada', g: 'costas', dif: 3, local: 'academia', d: 'Tronco inclinado, puxe a barra em direção ao umbigo.' },
