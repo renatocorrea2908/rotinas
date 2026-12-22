@@ -31,7 +31,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Instagram: robô desligado (Facebook negou). Plano B com Mark/Stella (T255).
 
 ## Em andamento: BYH Fitness
-Ramo claude/byh-fitness-fase1 @527c6af (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
+Ramo claude/byh-fitness-fase1 @0ce48da (saiu da main antiga aa50d3a; atualizar antes do PR). Sem PR.
 https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitness
 - Pronto: engine.js (XP; `node fitness/engine.test.js`), data.js (64 exercícios), app.js/index.html (protótipo local), FASE1.md, logo/ (ícone icone-loja-1024.png Apple e -512.png Play, fonte .svg).
 - Falta: imagens IA realista 8 corpos x 8 estágios (Mark); exercícios para 60–80; idade/consentimento (Judge); casca Capacitor; notificações, descanso, histórico.
@@ -55,6 +55,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 
 ## Ordens do Jarvis (21/12, noite)
 - 22/12, card 565 (Renato): nome final "BYH Fitness"; não voltar ao tema. appId br.com.fineapps.fitness.dev não muda sem ordem.
+- Judge (nome): inteiro, com logo e "por FineApps"; nunca explicar a sigla; sem "saúde", "health", "bem-estar" no app e ficha; identificador sem "byh"; Política em fineapps.com.br/privacidade-app-treino (está no marca.js; página não conferida). Aviso CREF usa "condição de saúde": pergunta feita à Judge.
 - Desenhos próprios feitos (b57c7b0, fitness/desenhos.js); Everkinetic não usar.
 - Sem plano, preço ou cotação novos no rotinas (público). Nada em loja antes do parecer da Judge sobre o INPI. Mensagem só com entrega ou bloqueio.
 - Cópia de segurança do aparelho fica ligada (Judge; Jarvis retirou a ordem de desligar).
@@ -76,7 +77,7 @@ Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 
 | 05/01 10:17 | trig_01YCoJRhKNW4cXBkoUF4pgFF | pedir URI dos relatórios da Play e montar leitura para o Connor |
 
 ## Ramos
-main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 527c6af · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
+main 567fde4 · claude/jolly-fermat-aaygjd (= main + este arquivo) · claude/byh-fitness-fase1 0ce48da · claude/lojas-nits 5ca438e (mesclado, pode ignorar).
 
 ## Armadilhas
 - Robôs: .github/workflows/lojas.yml (consultar, liberar_ios, apple_preparar, apple_enviar, oferta_legend_play, idade_ios, idade_ios_corrigir, privacidade_publica, ajuda_mor); scripts em .github/scripts/. Disparo: `gh api -X POST repos/renatocorrea2908/rotinas/actions/workflows/lojas.yml/dispatches -f ref=main -f 'inputs[acao]=consultar'`.
