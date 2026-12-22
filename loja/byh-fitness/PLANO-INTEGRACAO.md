@@ -50,3 +50,7 @@ Na demonstração 1797977991-7463 são `perfil.meta` e `perfil.alvo` (peso desej
 
 ## Ordem no dia do sim
 1. Trazer a demonstração aprovada. 2. Nome e 18+. 3. Fotos (só com sim explícito e termos do Gamma). 4. Plugin de peso e meta. 5. Testes locais. 6. OK da Atena no commit. 7. Um run (Android e iPhone).
+
+### Judge (22/12): plano aprovado, texto já na política
+- Ficam fora da cópia só os dois pesos (hoje e desejado, `perfil.alvo`). A forma final (`perfil.meta`) pode ficar.
+- Para liberar o texto, mandar à Judge: 1) teste de cópia e restauração no Android e no iPhone (e passagem direta entre Androids): os pesos não voltam; 2) pesos não aparecem em histórico, rascunho nem registro de erro; 3) restaurado sem pesos, o app abre normal; 4) trocar "Fica só neste aparelho" (se existir) por "Não é enviado para a FineApps."
