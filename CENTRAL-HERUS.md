@@ -23,6 +23,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Main do rotinas em 567fde4: PR #1 (robôs, iOS 1.0.2, docs) e PR #2 (nits do Argus) mesclados.
 
 ## Próximos (BYH)
+- 22/12: montagem 51136255392 (2d55b0b): iOS OK; APK OK (sem alarme exato); teste no emulador falhou (AVD), corrigido no 49e59ce; aguarda OK da Atena para rodar. Falta Judge v5 itens 1 (conferir 74 desenhos com fonte e guardar lista) e 5.
 - 22/12: Mark respondido (11 fatos e posts B7-B14 do app de hábitos OK). Próxima versão (Judge): tirar justificativas sem fonte das sugestões s1, s2, s3, p1, m2 (jornada/data.js).
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
