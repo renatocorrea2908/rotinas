@@ -23,7 +23,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - Main do rotinas em 567fde4: PR #1 (robôs, iOS 1.0.2, docs) e PR #2 (nits do Argus) mesclados.
 
 ## Próximos (BYH)
-- 22/12 (noite): Renato REPROVOU o visual inteiro; Jarvis mandou PARAR conferência dos 74 e versão nova, e NÃO redesenhar até a direção visual (dele, com ok do Renato; tema claro e escuro). Enviado: ramo, telas, prints (loja/byh-fitness/telas-atuais/, head bc13c7b), regras de imagem. Última montagem verde: 51159405180 (e19dec7). Judge: 6 correções feitas (7e310b6); 52 falta baixar a mão; avisar Atena antes de montar.
+- 22/12 (noite): Renato REPROVOU o visual inteiro; Jarvis mandou PARAR conferência dos 74 e versão nova, e NÃO redesenhar até a direção visual (dele, com ok do Renato; tema claro e escuro). Enviado: ramo, telas, prints (loja/byh-fitness/telas-atuais/, head bc13c7b), regras de imagem. Última montagem verde: 51159405180 (e19dec7). Judge: 6 correções feitas (7e310b6); 52 falta baixar a mão; Atena deu OK no 7e310b6 (não usado, montagem parada); head novo pede novo OK.
 - 22/12: Mark respondido (11 fatos e posts B7-B14 do app de hábitos OK). Próxima versão (Judge): tirar justificativas sem fonte das sugestões s1, s2, s3, p1, m2 (jornada/data.js).
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
