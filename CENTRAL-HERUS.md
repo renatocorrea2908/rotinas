@@ -27,7 +27,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - T645 (Fitness fase 2): especificação enviada ao Jarvis 22/12 (arquivo no stratum, nunca no repo público). Aviso de limite semanal até 26/12 11h: economizar.
 - 22/12 Jarvis: Fitness agora só 18+ e nome "Be Your Hero Fitness" (confirmado pelo Jarvis; substitui card 565). Declaração "Tenho 18 anos ou mais". No plano; visual só com sim do Renato. Ficha v3 do Mark (por mensagem; XP "a cada série feita", "limite por dia"): conferir no app final, inclusive teto diário 250, e avisar Mark.
-- Android jan: ramo claude/byh-android-jan d960752 pronto (s1,s2,s3,p1,m2 + robô). Falta merge (Renato), android.yml play_internal, produção, ficha.
+- Android jan: ramo claude/byh-android-jan d960752 pronto. Card 606: PR só com ok do Renato. CUIDADO: disparo manual de android.yml envia iOS ao TestFlight. Card 607: após acerto, reler preço (lojas consultar). Judge avisada.
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - ALERTA: API Apple (22/12) mostra 49,90 a partir de 2027-01-02, texto diz "até 02/01"; Jarvis avisado (Renato mudar para 03/01).
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
@@ -56,7 +56,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 
 ## Pareceres e documentos
 - Plano e preços: loja/byh-fitness/PLANO-v1.md e PRECOS-v1.md (main). Decisões atualizadas e PARECER-JUDGE-v1.md: jarvis-admin/byh-fitness (stratum).
-- Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. Conflita com a decisão 5: esperar novo parecer. FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
+- Judge (antes da decisão 5): 18+ no MVP; menor só com parecer novo. (18+ vale desde 22/12.) FineApps controladora; professor autônomo controlador do que usa; vê treino, frequência, XP; peso, medidas e fotos só com liberação separada; consentimento específico; excluir conta no app; IA marcada como ilustrativa, sem nu e sem aparência de menor.
 - Mark: ramo claude/mark-byh-fitness-ficha, documentacao/marketing/byh/FITNESS-NOME-VISUAL-FICHA-RASCUNHO.md. Contraproposta de preço (em pausa): aluno grátis + pago R$ 11,90; professor R$ 49,90 / 37,90 / 19,90 (0–4, 5–9, 10+ ativos). Checagem do nome em INPI e lojas é dele, manual.
 
 ## Ordens do Jarvis (21/12, noite)
