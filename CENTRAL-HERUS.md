@@ -29,6 +29,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - 22/12 Jarvis: Fitness agora só 18+ e nome "Be Your Hero Fitness" (confirmado pelo Jarvis; substitui card 565). Declaração "Tenho 18 anos ou mais". No plano; visual só com sim do Renato. Ficha v3 do Mark (por mensagem; XP "a cada série feita", "limite por dia"): conferir no app final, inclusive teto diário 250, e avisar Mark.
 - Android jan: ramo claude/byh-android-jan d960752 pronto (s1,s2,s3,p1,m2 + robô). Falta merge (Renato), android.yml play_internal, produção, ficha.
 - 02/01 e 04/01: avisar Jarvis na véspera.
+- ALERTA: API Apple (22/12) mostra 49,90 a partir de 2027-01-02, texto diz "até 02/01"; Jarvis avisado (Renato mudar para 03/01).
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
 - 05/01: Renato copia o URI pubsite_prod_rev_ (Play Console > Gerenciar conta > Relatórios de apps do Google Play > Finanças > "Copiar o URI do Cloud Storage"). Montar leitura de vendas para o Connor (T256).
 - Atualização Android, junto: ficha Play com descrição curta aprovada pela Judge ("Cada hábito vira XP. Evolua seu herói rumo à Lenda. Sem conta e sem anúncios.") e textos F1/classe. Renato clica "Publicar alterações".
