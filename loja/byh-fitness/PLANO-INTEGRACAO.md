@@ -32,3 +32,8 @@ Base: demonstração (artifact ff22ec35, versão 1797974870-dc16). **Só começa
 
 ## Depende de
 Sim do Renato (card 597); fotos de IA só entram no repositório público com esse sim; Judge (textos e fontes).
+
+## Mudanças de 22/12 (Renato, confirmado pelo Jarvis)
+- Nome: **Be Your Hero Fitness** (marca.js, título, lembrete, política, ficha e logo com nome). Identificador não muda.
+- Idade: **só 18 anos ou mais**. Abertura com a declaração "Tenho 18 anos ou mais"; sai a escolha de faixa e tudo de menor (figura neutra, horário do lembrete, textos de responsável, bloqueio de menor de 12, `menorDe12` no marca.js). Dado antigo de 12 a 17 volta para a abertura (testar).
+- Antes da loja: conferir cada linha da ficha v3 do Mark no app final (inclusive teto diário de 250 XP) e avisar o Mark.
