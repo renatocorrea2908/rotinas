@@ -24,7 +24,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 
 ## Próximos (BYH)
 - Fitness (22/12): 1º visual reprovado; visual novo (demo artifact ff22ec35, aba Herói, c64c testada) espera sim do Renato (cards 595/597). Plano: loja/byh-fitness/PLANO-INTEGRACAO.md (ramo fitness). Fotos IA no repo público só com sim explícito + termos do Gamma. Fontes fracas 4,22,35,48,51,52,54,56,61: Pax lê até 30/12; sem fonte lida, sai. Fotos a refazer: 22,38,53,56,58,66. Atena OK pedido a cada head novo. Última montagem verde: 51159405180 (e19dec7). Roteiro aparelho: ROTEIRO-TESTE-APARELHO.md.
-- T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica copia no log público (não rodar sem filtrar; apaguei o meu).
+- T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - T645 (Fitness fase 2): especificação enviada ao Jarvis 22/12 (arquivo no stratum, nunca no repo público). Aviso de limite semanal até 26/12 11h: economizar.
 - 22/12: Mark respondido (11 fatos e posts B7-B14 do app de hábitos OK). Próxima versão (Judge): tirar justificativas sem fonte das sugestões s1, s2, s3, p1, m2 (jornada/data.js).
 - 02/01 e 04/01: avisar Jarvis na véspera.
