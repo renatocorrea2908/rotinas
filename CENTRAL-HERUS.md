@@ -55,7 +55,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 
 ## Ordens do Jarvis (21/12, noite)
 - 22/12, card 565 (Renato): nome final "BYH Fitness"; não voltar ao tema. appId br.com.fineapps.fitness.dev não muda sem ordem.
-- Judge (nome): inteiro, com logo e "por FineApps"; nunca explicar a sigla; sem "saúde", "health", "bem-estar" no app e ficha; identificador sem "byh"; Política em fineapps.com.br/privacidade-app-treino (está no marca.js; página não conferida). Aviso CREF fica como está (a regra vale para nome, subtítulo, palavras-chave e anúncios). Judge: OK ao nome @0ce48da. Publicar só no Brasil. Nunca enviar logo/opcao-a-escudo.svg (tem "BYH" sozinho); só icone-loja. Ficha é do Mark. Atena: OK @527c6af; falta @0ce48da.
+- Judge (nome): inteiro, com logo e "por FineApps"; nunca explicar a sigla; sem "saúde", "health", "bem-estar" no app e ficha; identificador sem "byh"; Política em fineapps.com.br/privacidade-app-treino (está no marca.js; página não conferida). Aviso CREF fica como está (a regra vale para nome, subtítulo, palavras-chave e anúncios). Judge: OK ao nome @0ce48da. Publicar só no Brasil. Nunca enviar logo/opcao-a-escudo.svg (tem "BYH" sozinho); só icone-loja. Ficha é do Mark. Atena: OK @0ce48da. No build conferir também se o link da Política abre no navegador do celular, fora do app.
 - Desenhos próprios feitos (b57c7b0, fitness/desenhos.js); Everkinetic não usar.
 - Sem plano, preço ou cotação novos no rotinas (público). Nada em loja antes do parecer da Judge sobre o INPI. Mensagem só com entrega ou bloqueio.
 - Cópia de segurança do aparelho fica ligada (Judge; Jarvis retirou a ordem de desligar).
