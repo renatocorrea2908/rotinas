@@ -27,7 +27,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - T645 (Fitness fase 2): especificação enviada ao Jarvis 22/12 (arquivo no stratum, nunca no repo público). Aviso de limite semanal até 26/12 11h: economizar.
 - 22/12 Jarvis: Fitness agora só 18+ e nome "Be Your Hero Fitness" (confirmado pelo Jarvis; substitui card 565). Declaração "Tenho 18 anos ou mais". No plano; visual só com sim do Renato. Ficha v3 do Mark (por mensagem; XP "a cada série feita", "limite por dia"): conferir no app final, inclusive teto diário 250, e avisar Mark.
-- Android jan: ramo claude/byh-android-jan d960752 pronto. Card 606: PR só com ok do Renato. No ramo, iOS só com ios_testflight, na main, disparo ainda envia iOS: não disparar. Card 607: após acerto, reler preço (lojas consultar).
+- Android jan: ramo claude/byh-android-jan PR 3 (7728726), card 606 ok; merge é do Renato. No ramo, iOS só com ios_testflight, na main, disparo ainda envia iOS: não disparar. Card 607: após acerto, reler preço (lojas consultar).
 - 02/01 e 04/01: avisar Jarvis na véspera.
 - ALERTA: API Apple (22/12) mostra 49,90 a partir de 2027-01-02, texto diz "até 02/01"; Jarvis avisado (Renato mudar para 03/01).
 - 03/01: fim do preço de lançamento. Renato troca texto promocional da Apple (loja/DIA-DA-PUBLICACAO.md). Mark tira a linha de lançamento. Conferir preços de volta.
