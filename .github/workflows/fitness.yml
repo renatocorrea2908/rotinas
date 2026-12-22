@@ -49,9 +49,9 @@ jobs:
           export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME  # sem isto o emulador não acha o aparelho criado
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
           IMG='system-images;android-34;google_apis;x86_64'
-          yes | sdkmanager --install emulator "$IMG" >/dev/null
+          (yes || true) | sdkmanager --install emulator "$IMG" >/dev/null
           echo no | avdmanager create avd -n teste -k "$IMG" -d pixel_6
-          emulator -list-avds | grep -qx teste
+          emulator -list-avds | grep -x teste
           emulator -avd teste -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
           timeout 300 adb wait-for-device
           timeout 600 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
