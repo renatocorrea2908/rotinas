@@ -1,9 +1,17 @@
 /* Be Your Hero Fitness, Fase 1: aluno sozinho, tudo no aparelho (sem conta, sem coleta). Mesmos dados e motor da versão 1. */
 (function () {
   const KEY = 'byhf.v1', E = window.FitEngine, J = window.FitJogo, iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), T = () => iso(new Date(Date.now() - 3 * 3600000)); // o dia vira às 3h: treino que passa da meia-noite não se parte em dois
-  const VAZIO = () => ({ perfil: null, sessoes: [], treino: [], premios: [], compras: [], vistos: [], descEx: {}, comPeso: {} });
+  const VERSAO = 1, COPIA = KEY + '.copia'; // versão do formato e cópia de resgate
+  const VAZIO = () => ({ v: VERSAO, perfil: null, sessoes: [], treino: [], premios: [], compras: [], vistos: [], descEx: {}, comPeso: {} });
   let db = VAZIO(), carga = null, tab = 'hoje', filtro = 'todos', busca = '', mes = null;
-  try { const r = localStorage.getItem(KEY); db = Object.assign(db, r ? JSON.parse(r) : {}); } catch (e) { }
+  let bruto = null, ilegivel = false, travado = false;
+  try { bruto = localStorage.getItem(KEY); const p = bruto ? JSON.parse(bruto) : {}; if (p && typeof p === 'object' && !Array.isArray(p)) db = Object.assign(db, p); else ilegivel = true; } catch (e) { ilegivel = true; }
+  /* Antes de qualquer gravação: se o dado está ilegível, é de versão mais nova ou tem formato estranho, guarda o original.
+     Se nem a cópia couber, não grava por cima (nada de histórico perdido). Peso e meta não vão para a cópia. */
+  if (bruto && (ilegivel || db.v > VERSAO || !Array.isArray(db.sessoes))) {
+    try { if (!localStorage.getItem(COPIA)) localStorage.setItem(COPIA, bruto.replace(/"(peso|alvo)":\s*("[^"]*"|[^,}]*)/g, '"$1":null')); } catch (e) { travado = true; }
+  }
+  const pesoNaChave = !!(db.perfil && (db.perfil.peso || db.perfil.alvo)); // formato antigo: levar para o arquivo à parte
   /* Peso de hoje e peso desejado nunca vão para o localStorage, que entra na cópia de segurança do aparelho.
      No app, o plugin próprio "Pesos" grava num arquivo fora da cópia. No navegador (só teste), numa chave à parte. */
   const COFRE = window.Capacitor?.Plugins?.Pesos, NATIVO = window.Capacitor?.isNativePlatform?.() === true, KEY_PESOS = 'byhf.pesos';
@@ -23,14 +31,16 @@
   };
   const save = () => {
     const { peso, alvo, ...perfil } = db.perfil || {};
-    try { localStorage.setItem(KEY, JSON.stringify({ ...db, perfil: db.perfil ? perfil : null })); } catch (e) { }
+    try { if (travado) throw 0; localStorage.setItem(KEY, JSON.stringify({ ...db, perfil: db.perfil ? perfil : null })); document.getElementById('semsalvar')?.remove(); }
+    catch (e) { if (!document.getElementById('semsalvar')) { const n = document.createElement('div'); n.id = 'semsalvar'; n.setAttribute('role', 'alert'); n.textContent = 'Não foi possível salvar. Libere espaço no celular.'; document.body.append(n); } }
     guardaPesos({ peso, alvo });
   };
-  const ex = id => EXERCICIOS.find(e => e.id === id), lista = x => Array.isArray(x) ? x : [], pesoOk = v => { const n = Math.round(parseFloat(String(v ?? '').replace(',', '.')) * 100) / 100; return n > 0 && n < 1000 ? n : null; };
+  // exercício que saiu da biblioteca (ou veio de versão mais nova) continua no histórico, sem poder ser treinado
+  const naLib = id => EXERCICIOS.find(e => e.id === id), ex = id => naLib(id) || { id, n: 'Exercício que saiu do app', g: 'core', dif: 1, local: 'casa', d: '' }, lista = x => Array.isArray(x) ? x : [], pesoOk = v => { const n = Math.round(parseFloat(String(v ?? '').replace(',', '.')) * 100) / 100; return n > 0 && n < 1000 ? n : null; };
   /* Dado salvo em formato inesperado, ou exercício que saiu da biblioteca, não pode travar o app. */
   if (db.perfil && typeof db.perfil !== 'object') db.perfil = null;
-  db.treino = lista(db.treino).filter(t => Array.isArray(t) && ex(t[0]));
-  db.sessoes = lista(db.sessoes).filter(s => s && typeof s.data === 'string').map(s => ({ ...s, itens: lista(s.itens).filter(i => i && ex(i.id)).map(i => ({ ...i, cargas: lista(i.cargas).map(pesoOk) })) }));
+  db.treino = lista(db.treino).filter(t => Array.isArray(t) && naLib(t[0]));
+  db.sessoes = lista(db.sessoes).filter(s => s && typeof s.data === 'string').map(s => ({ ...s, itens: lista(s.itens).filter(i => i && typeof i.id === 'string').map(i => ({ ...i, cargas: lista(i.cargas).map(pesoOk) })) }));
   ['premios', 'compras', 'vistos'].forEach(k => { db[k] = lista(db[k]).filter(Boolean); }); ['descEx', 'comPeso'].forEach(k => { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
   if (db.lembrete && !Array.isArray(db.lembrete.dias)) delete db.lembrete;
 
@@ -89,10 +99,15 @@
   const torrada = t => { document.querySelector('.torrada')?.remove(); const n = el('div', { class: 'torrada', role: 'status' }, t); document.body.append(n); setTimeout(() => n.remove(), 1700); };
 
   /* Folha por cima da tela; o botão voltar do Android fecha. */
+  /* Leitor de tela e teclado: com uma janela aberta, só a de cima é alcançável (o descanso continua). */
+  new MutationObserver(() => {
+    const cima = [...document.querySelectorAll('body > .folha, body > .veu')].sort((a, b) => a.classList.contains('veu') - b.classList.contains('veu')).pop();
+    for (const n of document.body.children) if (!['SCRIPT', 'TEMPLATE'].includes(n.tagName) && !['descanso', 'semsalvar'].includes(n.id) && !n.classList.contains('torrada')) n.inert = !!cima && n !== cima;
+  }).observe(document.body, { childList: true });
   let aberta = null;
   function folha(conteudo, aoFechar) {
     if (aberta) aberta.no.remove(); else try { history.pushState({ f: 1 }, ''); } catch (e) { }
-    const no = el('section', { class: 'folha' }, conteudo); aberta = { no, aoFechar }; document.body.append(no); document.body.style.overflow = 'hidden'; return no;
+    const no = el('section', { class: 'folha', role: 'dialog', 'aria-modal': 'true' }, conteudo); no.setAttribute('aria-label', no.querySelector('h1, h2')?.textContent || MARCA.nome); aberta = { no, aoFechar }; document.body.append(no); document.body.style.overflow = 'hidden'; return no;
   }
   function fechar(voltou) { if (!aberta) return; const a = aberta; aberta = null; a.no.remove(); document.body.style.overflow = ''; if (voltou !== true) try { history.back(); } catch (e) { } if (a.aoFechar) a.aoFechar(); }
   addEventListener('popstate', () => fechar(true));
@@ -472,7 +487,7 @@
   }
   async function apagar() {
     if (!await pergunta('Apagar todos os seus dados?', `Treinos, ${adulto() ? 'cargas, peso, meta, ' : ''}XP, prêmios e lembretes serão apagados deste aparelho. Não dá para desfazer.`, 'Apagar tudo', 'Cancelar')) return;
-    try { localStorage.setItem(KEY, '{}'); localStorage.removeItem(KEY_PESOS); } catch (e) { }
+    try { localStorage.setItem(KEY, '{}'); localStorage.removeItem(KEY_PESOS); localStorage.removeItem(COPIA); travado = false; } catch (e) { }
     ultimoPeso = '{}'; if (COFRE) await COFRE.apagar().catch(() => pergunta('Peso', 'Não foi possível apagar o arquivo do peso. Desinstale o app para apagar.'));
     try { if (plugin()) await plugin().cancel({ notifications: DIAS.map((_, i) => ({ id: i + 1 })) }); }
     catch (e) { await pergunta('Lembretes', 'Seus dados foram apagados, mas não foi possível cancelar os lembretes. Desative as notificações do app nos ajustes do celular.'); }
@@ -494,5 +509,7 @@
     /* App reaberto em outro dia: redesenha, se nenhuma tela estiver por cima. */
     let diaTela = T(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !aberta && diaTela !== T()) { diaTela = T(); render(); } });
     document.title = MARCA.nome; tema(); render();
+    if (pesoNaChave) save();
+    if (ilegivel) pergunta('Não consegui ler seus dados', travado ? 'Libere espaço no celular e abra o app de novo. Nada foi apagado.' : 'Guardei uma cópia do original neste aparelho. O app começa vazio.');
   });
 })();
