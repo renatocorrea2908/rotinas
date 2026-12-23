@@ -158,7 +158,7 @@
           escolheCorpo(() => corpo, id => { corpo = id; }), nota('Imagens ilustrativas geradas por IA.'),
         el('h1', { class: 'seg', style: 'margin-bottom:14px' }, 'Onde você treina?'), el('div', { class: 'pilha' }, esc(local === 'casa', 'Em casa', () => local = 'casa'), esc(local === 'academia', 'Na academia', () => local = 'academia'),
           bt('Continuar', () => { if (!corpo) return pergunta('Escolha um personagem', 'Toque no personagem que mais se parece com você.'); passo = 3; pinta(); })));
-      if (passo === 3) return root.replaceChildren(voltar(), el('h1', {}, 'Aonde você quer chegar?'), el('p', { class: 'mut', style: 'margin:8px 0 18px' }, 'Seu personagem sai do corpo de hoje e chega na meta conforme você sobe de nível.'),
+      if (passo === 3) return root.replaceChildren(voltar(), el('h1', {}, 'Aonde você quer chegar?'), el('p', { class: 'mut', style: 'margin:8px 0 18px' }, 'O corpo do seu personagem vai do ponto de partida até a meta conforme você sobe de nível. É só motivação: não é previsão do seu corpo.'),
         escolheMeta(CORPOS.find(c => c.id === corpo), alvo), el('div', { style: 'height:16px' }), bt('Continuar', () => { if (!metaValida(alvo)) return; passo = 4; pinta(); }));
       root.replaceChildren(voltar(), el('h1', { style: 'margin-bottom:16px' }, 'Antes de começar'), el('div', { class: 'pilha' }, caixa(AVISO), nota(DADOS),
         bt('Li e entendi. Começar', () => { db.perfil = { faixa, local, aceite: T(), corpo, meta: alvo.meta, ...alvo.pesos }; save(); scrollTo(0, 0); render(); })));
@@ -404,16 +404,16 @@
       dias.length ? el('section', { class: 'seg' }, el('h2', { style: 'margin-bottom:12px' }, 'Linha do tempo'), lt) : ''].filter(Boolean);
   }
   function parteCam(r, j) {
-    if (!r.treinos) return [el('div', { class: 'seg' }, caixa('Seu caminho começa no primeiro treino. Depois dele, aqui aparece de onde você saiu e onde chegou.'), el('div', { style: 'height:12px' }), bt('Ir para o treino', () => ir('hoje'), 'ouro'))];
+    if (!r.treinos) return [el('div', { class: 'seg' }, caixa('Seu caminho começa no primeiro treino. Depois dele, aqui aparece a evolução do seu personagem.'), el('div', { style: 'height:12px' }), bt('Ir para o treino', () => ir('hoje'), 'ouro'))];
     const c = meuCorpo(), jn = J.jornada(db.sessoes, r, id => ex(id).g, E), ini = jn.passos[0], dias = Math.round((Date.parse(T()) - Date.parse(ini.data)) / 864e5), g = j.trofeus.reduce((a, f) => a + f.g, 0), md = j.medalhas.filter(m => m.ok).length;
-    const quadro = (rot, sub, nv, tier, cn, id) => el('div', { class: 'quadro' }, el('div', { class: 'mold m' + tier }, el('div', { class: 'palcoh mini-p' }, cenario(cn, id), el('div', { class: 'aura a' + tier }), c ? figura(c, tier) : el('img', { src: 'logo/icone-loja.svg', alt: '', class: 'hneutra' }))), el('b', {}, rot), el('span', { class: 'mut peq' }, sub), el('span', { class: 'num' }, `Nível ${nv}`), el('span', { class: 'peq' }, ESTAGIOS[tier]));
+    const quadro = (rot, nv, tier, cn, id) => el('div', { class: 'quadro' }, el('div', { class: 'mold m' + tier }, el('div', { class: 'palcoh mini-p' }, cenario(cn, id), el('div', { class: 'aura a' + tier }), c ? figura(c, tier) : el('img', { src: 'logo/icone-loja.svg', alt: '', class: 'hneutra' }))), el('b', {}, rot), rot === 'Nível atual' ? el('span', { class: 'num' }, `Nível ${nv}`) : '', el('span', { class: 'peq' }, ESTAGIOS[tier]));
     const de = (rot, a, b) => el('div', { class: 'de' }, el('span', {}, rot), el('span', { class: 'mut num' }, a), ic('seta'), el('b', { class: 'num' }, b));
     const n = jn.passos.length, k = Math.min(n, 24), pts = Array.from({ length: k }, (_, i) => jn.passos[k === 1 ? 0 : Math.round(i * (n - 1) / (k - 1))]).map(p => ({ data: p.data, v: p.xp }));
     const cg = adulto() ? EXERCICIOS.map(e => ({ e, p: J.cargas(db.sessoes, e.id) })).filter(x => x.p.length > 1).sort((a, b) => b.p.length - a.p.length).slice(0, 6) : [];
     const trilha = el('div', { class: 'trilha' }, ESTAGIOS.map((nm, i) => el('div', { class: i === r.tier ? 'atual' : i > r.tier ? 'falta' : '' }, el('div', { class: 'mold m' + i }, el('b', { class: 'selo' }, i <= r.tier ? ic('ok') : ic('cadeado'))), nm, el('br'), el('span', { class: 'nota' }, `Nível ${E.TIERS[i]}`))));
     setTimeout(() => { if (r.tier > 2) trilha.scrollLeft = (r.tier - 1) * 102; });
-    return [el('section', { class: 'seg', style: 'margin-top:20px' }, el('h2', { style: 'margin-bottom:4px' }, 'De onde você saiu, onde chegou'), el('p', { class: 'mut', style: 'margin-bottom:14px' }, dias ? `${plural(dias, 'dia', 'dias')} de caminho.` : 'Seu caminho começou hoje.'),
-        el('div', { class: 'quadros' }, quadro('Começo', curta(ini.data), 1, 0, 0, 'qa'), ic('seta'), quadro('Hoje', curta(T()), r.lvl, r.tier, cenaAtual(r.tier), 'qb')),
+    return [el('section', { class: 'seg', style: 'margin-top:20px' }, el('h2', { style: 'margin-bottom:4px' }, 'A evolução do seu personagem'), el('p', { class: 'mut', style: 'margin-bottom:14px' }, 'É só motivação: não é previsão do seu corpo.'),
+        el('div', { class: 'quadros' }, quadro('Nível 1', 1, 0, 0, 'qa'), ic('seta'), quadro('Nível atual', r.lvl, r.tier, cenaAtual(r.tier), 'qb')),
         el('div', { class: 'des' }, de('XP', '0', fnum(r.total)), de('Treinos', '0', fnum(r.treinos)), de('Séries', '0', fnum(r.series)), de('Exercícios diferentes', '0', fnum(j.resumo.exercicios)), de('Medalhas', '0', String(md)), de('Troféus', '0', String(g)))),
       el('section', { class: 'seg' }, el('h2', {}, 'Sua subida'), grafico(pts, { fmt: v => fnum(v) + ' XP', rotulo: 'XP acumulado', tabela: 'XP' })),
       el('section', { class: 'seg' }, el('h2', {}, 'Séries por semana'), grafico(J.seriesPorSemana(db.sessoes, T(), 8), { barras: true, fmt: v => plural(v, 'série', 'séries'), rotulo: 'Séries feitas por semana', tabela: 'Séries' })),
