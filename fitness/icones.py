@@ -31,7 +31,7 @@ def assinatura(d, cx, y, u):
     d.text((cx, y + u * 1.35), 'por FineApps', font=ImageFont.truetype(FONTE % 'Regular', int(u * .62)), fill=(170, 176, 205), anchor='ma')
 
 def abertura(w, h):
-    # logo vertical do Mark (logo/byh-fitness-vertical.svg, sem o retângulo de fundo)
+    # logo vertical do Mark (logo/logo-vertical.svg, sem o retângulo de fundo)
     logo = Image.open(AQUI / 'logo/abertura.png')
     larg = min(w, h) * 45 // 100
     logo = logo.resize((larg, round(logo.height * larg / logo.width)), Image.LANCZOS)
