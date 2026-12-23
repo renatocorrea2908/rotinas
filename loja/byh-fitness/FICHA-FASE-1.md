@@ -13,15 +13,15 @@ Treine. Evolua. Seja constante.
 
 Be Your Hero Fitness é treino em forma de jogo, para usar sozinho. Você monta o próprio treino, registra o que fez e ganha XP a cada série feita, com bônus ao completar o treino. Seu nível sobe com a sua constância.
 
-• Biblioteca de exercícios com explicação
-• Treinos montados por você, com os exercícios que escolher
-• XP por série feita, com limite por dia, nunca por tempo no app
-• Missões da semana e medalhas por treino feito
-• Carga de cada série anotada, se você quiser, com gráfico para acompanhar
-• Descanso entre séries do seu jeito
-• Descanso faz parte: até 3 dias sem treinar não quebram a sua sequência
-• Lembrete opcional no horário que você planejou, desligado por padrão
-• Sem cadastro: seus dados não são enviados para a FineApps
+- Biblioteca de exercícios com explicação
+- Treinos montados por você, com os exercícios que escolher
+- XP por série feita, com limite por dia, nunca por tempo no app
+- Missões da semana e medalhas por treino feito
+- Carga de cada série anotada, se você quiser, com gráfico para acompanhar
+- Descanso entre séries do seu jeito
+- Descanso faz parte: até 3 dias sem treinar não quebram a sua sequência
+- Lembrete opcional no horário que você planejou, desligado por padrão
+- Sem cadastro: seus dados não são enviados para a FineApps
 
 O seu personagem evolui com o seu nível. É só motivação: não é previsão do seu corpo nem indicação de peso ideal.
 
