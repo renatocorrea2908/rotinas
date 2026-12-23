@@ -1,3 +1,5 @@
+**NÃO USAR, em revisão** (nome antigo e idade antiga; o Mark refaz, a Judge aprova).
+
 # BYH Fitness — textos de loja (Mark; aprovados pela Judge em 22/12/2026)
 
 Copiar sem mudar. Se algum texto não bater com o app, avisar o Mark antes: alteração volta à Judge. Original no ramo `claude/mark-byh-fitness-ficha` do stratum.

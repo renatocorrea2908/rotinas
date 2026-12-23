@@ -27,7 +27,7 @@ for dens, k in [('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhd
 FONTE = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
 
 def assinatura(d, cx, y, u):
-    d.text((cx, y), 'BYH Fitness', font=ImageFont.truetype(FONTE % 'Bold', int(u)), fill=(238, 240, 255), anchor='ma')
+    d.text((cx, y), 'Be Your Hero Fitness', font=ImageFont.truetype(FONTE % 'Bold', int(u)), fill=(238, 240, 255), anchor='ma')
     d.text((cx, y + u * 1.35), 'por FineApps', font=ImageFont.truetype(FONTE % 'Regular', int(u * .62)), fill=(170, 176, 205), anchor='ma')
 
 def abertura(w, h):
@@ -41,7 +41,7 @@ def abertura(w, h):
 
 # Android 12+ mostra só o ícone na abertura do sistema; o nome vai na imagem de marca (200 x 80 dp).
 marca = Image.new('RGB', (800, 320), FUNDO)
-assinatura(ImageDraw.Draw(marca), 400, 60, 110)
+assinatura(ImageDraw.Draw(marca), 400, 80, 68)
 (RES / 'drawable-xxxhdpi').mkdir(exist_ok=True)
 marca.save(RES / 'drawable-xxxhdpi/marca_abertura.png')
 
