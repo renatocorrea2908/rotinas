@@ -1,11 +1,19 @@
 # Be Your Hero Fitness: teste no celular (05/01)
 
-Uns 20 minutos, num Android, com o arquivo que o Jarvis mandar. Se já houver versão antiga, apague antes.
-Marque OK ou NÃO. **Se falhar:** tire um print, anote o número, siga para o próximo. Se o app fechar sozinho ou travar, abra de novo; se repetir, pare e mande o print ao Jarvis.
+Uns 20 minutos, num celular Android.
+
+**Antes**
+1. Se já houver uma versão antiga do app, apague.
+2. Instale o arquivo que o Jarvis mandar.
+3. Na tela de apps, o ícone tem fundo verde e o nome aparece cortado ("Be Your He…"): é o esperado.
+
+**Como responder:** mande ao Jarvis só os números que falharam, cada um com um print. Se tudo passou, mande "tudo OK". Se o app fechar sozinho, abra de novo; se repetir, pare e avise.
+
+Figuras: se aparecer um boneco cinza no lugar das fotos, é o esperado enquanto as fotos não entram.
 
 | Nº | Toque | Tem de aparecer |
 |---|---|---|
-| 1 | Abra o app | "Be Your Hero Fitness", "por FineApps" e "Antes de entrar" |
+| 1 | Abra o app (tela de abertura com o escudo inteiro) | "Be Your Hero Fitness", "por FineApps" e "Antes de entrar" |
 | 2 | "Tenho menos de 18 anos" | Aviso de que o app é para 18 anos ou mais. Depois "Corrigir a idade" > "Sim" |
 | 3 | Personagem, "Em casa" ou "Na academia", "Continuar" | "Aonde você quer chegar?" |
 | 4 | Escolha a meta, escreva um peso de hoje e um desejado, "Continuar", "Li e entendi. Começar" | Tela do treino |

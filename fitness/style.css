@@ -96,6 +96,7 @@ body:has(#descanso) .folha .corpo-f{padding-bottom:calc(120px + env(safe-area-in
 #descanso .peq{display:block;opacity:.8}#descanso .sec{background:transparent;color:inherit;padding:0 8px}#descanso{gap:8px}.passo .num{min-width:44px}
 .graf{width:100%;height:auto;touch-action:pan-y;outline-offset:4px}.graf text{font:500 12px Barlow,sans-serif;fill:var(--mut)}.g-l{stroke:var(--linha);stroke-width:1}.g-f{stroke:var(--mut);stroke-width:1;opacity:.5}.g-t{fill:none;stroke:var(--graf);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.g-a{fill:var(--graf);opacity:.1}.g-p{fill:var(--graf);stroke:var(--bg);stroke-width:2}.g-p.sel{r:6.5px}.g-b{fill:var(--graf);opacity:.55}.g-b.sel{opacity:1}
 .leitura{color:var(--mut);margin:4px 0 6px}.leitura .num{font-size:26px;color:var(--tx);margin-right:4px}.graf-c details{margin:6px 0}.graf-c summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-size:15px}.graf-c table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.graf-c td,.graf-c th{text-align:left;padding:8px 0;border-top:1px solid var(--linha)}.graf-c th{font-weight:600}
+.graf-c table{width:100%;max-width:100%;table-layout:fixed}.graf-c th,.graf-c td{overflow-wrap:anywhere}.graf-c summary{flex-wrap:wrap}
 select,.campo input{font:600 17px Barlow,sans-serif;color:var(--tx);background:var(--fundo2);border:0;border-radius:16px;min-height:52px;padding:0 14px;width:100%;margin-bottom:10px}.campo{display:grid;gap:8px;font-weight:600}select:focus-visible{outline:3px solid var(--foco)}
 nav button{font-size:12px}
 .peso input{max-width:68px}.peso label{padding-right:18px}
@@ -141,3 +142,5 @@ h1,h2,h3,b,span,button{min-width:0}
 #semsalvar{position:fixed;z-index:60;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));background:#b3261e;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;text-align:center;pointer-events:none}
 button.red{flex:none;min-width:44px;min-height:44px}
 .pesos label{min-width:0;grid-template-columns:minmax(0,1fr)}
+/* nome do estágio nunca quebra no meio; sem espaço, o XP desce */
+.placar>div{min-width:0}.placar .cab{flex-wrap:wrap;column-gap:8px}.placar .cab b{white-space:nowrap}

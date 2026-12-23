@@ -1,5 +1,5 @@
 /* Leitor de tela, contraste e toque: passa por todas as telas. Uso: node acesso.test.js (precisa do Playwright). */
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), X = require('./exemplo.js');
 const R = path.join(__dirname, 'www'), tipos = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const audita = () => {
   const r = [], vis = e => { const s = getComputedStyle(e), c = e.getBoundingClientRect(); return c.width && c.height && s.visibility !== 'hidden' && !e.closest('[aria-hidden=true]'); };
@@ -45,6 +45,26 @@ const audita = () => {
       await nav(0); await c('Ajustes e ajuda'); await ver('ajustes'); await c('Lembrete de treino'); await ver('lembrete'); await c('Voltar aos ajustes'); await c('Apagar'); await ver('apagar'); await c('Apagar tudo'); await ver('zerado');
     } catch (e) { probs.add(nome + ' PAROU depois da tela ' + n + ': ' + e.message.split('\n')[0]); }
     if (fora.length) probs.add(nome + ' pedidos para fora ' + fora); await ctx.close();
+  }
+  /* Com seis meses de uso: telas cheias, detalhe de exercício, gráficos, tabela e letra em dobro na tela pequena. */
+  X.monta();
+  for (const [tema, largura, zoom] of [['light', 390, 1], ['dark', 390, 1], ['light', 320, 2]]) {
+    const nome = `${tema} ${largura}px${zoom > 1 ? ' letra 2x' : ''} cheio`, t = await X.abre(b, { dados: X.banco(), fotos: true, colorScheme: tema, reducedMotion: 'reduce', viewport: { width: largura, height: 800 } }), p = t.p;
+    t.ctx.on('weberror', e => probs.add(nome + ' erro ' + e.error().message));
+    const ver = async onde => { if (zoom > 1) await p.evaluate(z => { for (const e of document.querySelectorAll('body *')) if (!e.dataset.z && !e.closest('svg')) { e.dataset.z = parseFloat(getComputedStyle(e).fontSize); } for (const e of document.querySelectorAll('[data-z]')) e.style.fontSize = e.dataset.z * z + 'px'; }, zoom);
+      await p.waitForTimeout(500);
+      if (zoom > 1) { const o = await p.evaluate(() => { const f = document.querySelector('.folha') || document.documentElement; return f.scrollWidth - f.clientWidth; }); if (o > 1) probs.add(`${nome} ${onde}: passa ${o} px para o lado`); }
+      else for (const m of await p.evaluate(audita)) probs.add(`${nome} ${onde}: ${m}`); };
+    try {
+      if (tema === 'dark') { await t.c('Ajustes e ajuda'); await t.c('Escuro'); await t.c('Fechar'); }
+      await ver('hoje'); await t.c(/Supino reto/); await ver('detalhe do exercício'); await t.c('Fechar');
+      await t.nav(1); await ver('biblioteca');
+      await t.nav(2); await ver('histórico'); await t.c(/anterior/i); await ver('mês anterior');
+      await t.nav(3); await ver('herói'); await t.c('Conquistas'); await ver('conquistas'); await t.c('Caminho'); await ver('caminho'); await p.locator('summary').first().click(); await ver('tabela');
+      await t.nav(4); await ver('prêmios');
+    } catch (e) { probs.add(nome + ' PAROU: ' + e.message.split('\n')[0]); }
+    for (const m of [...t.erros, ...t.fora]) probs.add(nome + ' ' + m);
+    await t.ctx.close();
   }
   await b.close(); console.log([...probs].join('\n') || 'acesso ok'); process.exit(probs.size ? 1 : 0);
 })();
