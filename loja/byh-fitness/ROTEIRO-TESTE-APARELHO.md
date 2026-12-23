@@ -21,3 +21,5 @@ Marque OK ou NÃO. **Se falhar:** tire um print, anote o número, siga para o pr
 | 14 | Engrenagem > "Apagar meus dados" > "Apagar tudo" | Volta para "Antes de entrar", sem treino nem XP |
 
 Não precisa fazer os exercícios. iPhone: só depois da conta Apple e do TestFlight, o que depende do seu sim.
+
+No passo 1, olhe também o topo da tela: relógio e bateria precisam aparecer bem sobre o fundo claro (e sobre o escuro, se você trocar em Ajustes).

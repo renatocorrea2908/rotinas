@@ -52,20 +52,24 @@
     premio: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5c0 3 1 4.5 3.7 5M16 6h3.500c0 3-1 4.500-3.700 5M12 14v3M8.500 20h7M9.500 20c0-2 1-3 2.500-3s2.500 1 2.500 3"/>', fogo: '<path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C11 8.500 10.500 6 12 3z"/>', escudo: '<path d="M12 3l7 2.500V11c0 5-3 8-7 10-4-2-7-5-7-10V5.500z"/>', alvo: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12v.01"/>', coroa: '<path d="M4 8l4 4 4-7 4 7 4-4-1.500 10h-13z"/>', moeda: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500l1.400 2.900 3.100.4-2.300 2.200.6 3.100-2.800-1.500-2.800 1.500.6-3.100-2.300-2.200 3.100-.4z"/>', relogio: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 3h5"/>', cadeado: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>' };
   const ic = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`; return t.content.firstChild; };
   const bt = (rot, on, c = '') => el('button', { class: 'bt ' + c, on }, rot);
-  const NEUTRA = 'img/neutra.svg'; // no lugar das fotos até o sim do Renato e a licença
+  const NEUTRA = 'img/neutra.svg';
+  /* Fotos: ÚNICA troca. Vira true quando os arquivos entrarem em img/ex/ e img/corpo/ (depois do ok da Judge sobre o Gamma e das fotos refeitas). */
+  const FOTOS = false;
+  const fotoEx = (id, n) => FOTOS ? `img/ex/${id}-${n}.webp` : NEUTRA; // n: 1 início, 2 fim (burpee: 1 a 4)
+  const fotoCorpo = (id, n) => FOTOS ? `img/corpo/${id}-${n}.webp` : NEUTRA; // id do personagem, forma 1 a 4
   /* Foto realista: img/ex/<id>-1.webp (início) e -2.webp (fim). Com `vivo`, alterna as duas posições. Sem foto ainda: painel com o nome. */
-  const foto = (id, n, grande) => el('img', { src: NEUTRA, alt: grande ? `${ex(id).n}, ${n === 1 ? 'posição inicial' : id === 'burpee' ? 'passo ' + n : 'posição final'}` : '', loading: grande ? 'eager' : 'lazy', class: 'f' + n });
+  const foto = (id, n, grande) => el('img', { src: fotoEx(id, n), alt: grande ? `${ex(id).n}, ${n === 1 ? 'posição inicial' : id === 'burpee' ? 'passo ' + n : 'posição final'}` : '', loading: grande ? 'eager' : 'lazy', class: 'f' + n });
   const painel = (id, vivo) => {
     const d = el('div', { class: 'painel g-' + ex(id).g }), a = foto(id, vivo ? 1 : CAPA[id] === 0 ? 1 : 2, vivo);
     a.addEventListener('error', () => { d.replaceChildren(el('span', { class: 'semfoto' }, 'Foto em produção')); d.classList.remove('vivo'); });
     d.append(a); if (vivo && !UNICA.includes(id)) { d.append(...(id === 'burpee' ? [2, 3, 4] : [2]).map(n => foto(id, n, true))); d.classList.add(id === 'burpee' ? 'quatro' : 'vivo'); } return d;
   };
   /* Personagem: sai do corpo escolhido e chega na meta, uma forma por estágio (forma.js). Desenhado linha a linha para ajustar a largura. */
-  let fotoNeutra;
-  const fotoH = () => fotoNeutra ||= new Promise((ok, ruim) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ruim; i.src = NEUTRA; });
+  const carregadas = {};
+  const fotoH = src => carregadas[src] ||= new Promise((ok, ruim) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ruim; i.src = src; });
   function corpoEm(c, meta, i, rotulo, cls = '') {
     const p = Forma.passo(c.id, meta, i, ESTAGIOS.length), cv = el('canvas', { width: 440, height: 560, class: cls, role: 'img', 'aria-label': rotulo });
-    fotoH().then(im => { const x = cv.getContext('2d'); for (let y = 0; y < 560; y++) { const w = 400 * Forma.fator(p.f, y / 560); x.drawImage(im, 0, y, 400, 1, 220 - w / 2, y, w, 1); } cv.dataset.ok = '1'; }, () => { cv.dataset.falha = '1'; });
+    fotoH(fotoCorpo(c.id, p.foto)).catch(() => fotoH(NEUTRA)).then(im => { const x = cv.getContext('2d'), ky = im.naturalHeight / 560; for (let y = 0; y < 560; y++) { const w = 400 * Forma.fator(p.f, y / 560); x.drawImage(im, 0, y * ky, im.naturalWidth, ky, 220 - w / 2, y, w, 1); } cv.dataset.ok = '1'; }, () => { cv.dataset.falha = '1'; });
     return cv;
   }
   const corpoFoto = (c, k = 'painel') => el('div', { class: k + ' corpo' }, corpoEm(c, 'atletico', 0, c.n));
@@ -77,7 +81,7 @@
 
   /* Tema: claro, escuro ou o do aparelho. */
   const html = document.documentElement, original = html.getAttribute('data-theme');
-  const tema = () => { const t = db.tema || 'auto', v = t === 'auto' ? original : t; v ? html.setAttribute('data-theme', v) : html.removeAttribute('data-theme'); db.cor ? html.setAttribute('data-cor', db.cor) : html.removeAttribute('data-cor'); };
+  const tema = () => { const t = db.tema || 'light', v = t === 'auto' ? original : t; v ? html.setAttribute('data-theme', v) : html.removeAttribute('data-theme'); const escuro = v ? v === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; window.Capacitor?.Plugins?.SystemBars?.setStyle({ style: escuro ? 'DARK' : 'LIGHT' })?.catch(() => {}); db.cor ? html.setAttribute('data-cor', db.cor) : html.removeAttribute('data-cor'); };
 
   /* Judge: nome sempre inteiro, com logo próprio e "por FineApps". */
   const marca = () => el('div', { class: 'marca' }, el('img', { src: 'logo/icone-loja.svg', alt: '' }), el('div', {}, el('b', {}, MARCA.nome), el('span', {}, 'por FineApps')));
@@ -474,7 +478,7 @@
       el('h2', {}, 'Horário'), hora, nota('O aviso chega por volta deste horário.'), bt(l.ligado ? 'Desligar lembrete' : 'Ligar lembrete', () => { if (l.ligado) { l.ligado = false; aplica(); } else ligar(); }, l.ligado ? 'leve' : ''), bt('Voltar aos ajustes', ajustes, 'leve')));
   }
   function ajustes() {
-    const opc = (i, t, f) => el('button', { class: 'opc', on: f }, ic(i), el('span', {}, t), ic('seta')), t = db.tema || 'auto';
+    const opc = (i, t, f) => el('button', { class: 'opc', on: f }, ic(i), el('span', {}, t), ic('seta')), t = db.tema || 'light';
     folha(el('div', { class: 'corpo-f' }, cabFolha('Ajustes'), marca(),
       el('div', {}, el('h2', { style: 'margin-bottom:12px' }, 'Aparência'), el('div', { class: 'tres' }, [['claro', 'light', 'sol', 'Claro'], ['escuro', 'dark', 'lua', 'Escuro'], ['auto', 'auto', 'auto', 'Automático']].map(([, v, i, n]) => el('button', { class: t === v ? 'on' : '', 'aria-pressed': String(t === v), on: () => { db.tema = v; save(); tema(); ajustes(); } }, ic(i), n)))),
       el('div', {}, el('h2', { style: 'margin-bottom:12px' }, 'Onde você treina'), el('div', { class: 'tres', style: 'grid-template-columns:1fr 1fr' }, [['casa', 'Em casa'], ['academia', 'Na academia']].map(([v, n]) => el('button', { class: db.perfil.local === v ? 'on' : '', 'aria-pressed': String(db.perfil.local === v), on: () => { db.perfil.local = v; save(); ajustes(); } }, n)))),
