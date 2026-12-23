@@ -27,7 +27,7 @@ Herus: chat do app Be Your Hero (BYH) da FineApps. Código, builds, publicação
 - T266 (lançamento BYH, minha, até 09/01): conferido e enviado ao Jarvis 22/12. Ficha Play mostra endereço/telefone (Renato confirmar não residencial); privacidade_publica corrigido em 454c0ef (main ainda antigo). Jarvis pergunta ao Renato; até lá não rodar, não apagar logs antigos (1 com o dado), não escrever o dado.
 - Fase 2 Fitness: telas, fluxos e D1-D7 enviados ao Jarvis 22/12. Roteiro 05/01 e CAPTURAS-LOJA.md atualizados no ramo fitness.
 - 22/12: telas integradas, ramo fitness ce2af98, run 51201648031 verde (Android+iOS). Enviado à Atena (até 04/01). Falta: aparelho real (cópia/restauração, Judge), visual e fotos (Renato).
-- Fila Jarvis 22/12 feita: T266, T644 roteiro e capturas, T645 banco no papel (no Jarvis; Atena e Stray revisam). Novo run do fitness.yml só com ok dele.
+- Fila Jarvis 22-23/12 feita (detalhes só no Jarvis; protótipo em artefato privado JkrQr21fQ1z4nxsomNwawR). Ramo fitness 74d65a0. Novo run do fitness.yml só com ok dele. Neste repo público, nada da fase seguinte.
 - 22/12 Jarvis: Fitness agora só 18+ e nome "Be Your Hero Fitness" (confirmado pelo Jarvis; substitui card 565). Declaração "Tenho 18 anos ou mais". No plano; visual só com sim do Renato. Ficha v3 do Mark (por mensagem; XP "a cada série feita", "limite por dia"): conferir no app final, inclusive teto diário 250, e avisar Mark.
 - Android jan: ramo claude/byh-android-jan PR 3 (7728726), merge é do Renato (card 608); NÃO mexer no ramo. Após merge: acompanhar android.yml, web v32 sem 5 frases. Sem disparar android.yml antes. Card 607: após acerto, reler preço (lojas consultar).
 - 02/01 e 04/01: avisar Jarvis na véspera.
@@ -73,7 +73,7 @@ https://github.com/renatocorrea2908/rotinas/tree/claude/byh-fitness-fase1/fitnes
 
 ## Judge (stratum, jarvis-admin/byh-fitness, sem acesso daqui)
 v5 (22/12, depois da montagem): conferir desenhos e textos com fonte técnica e guardar a lista (o que não bater corrige ou sai); aviso dela na tela do exercício; tirar "60 a 80", "idosos", "seguro para" (app, ficha, FASE1.md); "Bom para começar" > "Versão com menos carga."; não dizer que houve revisão profissional. Logo vertical do Mark na abertura. Política com a Bia.
-Pareceres v2-v4 e Judge 21-22/12 aplicados (teto 250 XP/dia, apagar dados, licenças, 18+, cópia ligada). Política em jarvis-admin/byh-fitness/; frase "Seus dados não são enviados para a FineApps."; build mantém INTERNET e roda sem conexão. Fase 2: exclusão 15 dias (+30 cópias); CREF conferido; treino vale 30 dias.
+Pareceres v2-v4 e Judge 21-22/12 aplicados (teto 250 XP/dia, apagar dados, licenças, 18+, cópia ligada). Política em jarvis-admin/byh-fitness/; frase "Seus dados não são enviados para a FineApps."; build mantém INTERNET e roda sem conexão.
 
 ## Contatos (21/12)
 Mark session_014uWdpmSr1xMU61gFQY2zr9 · Judge session_014uWdpjuLQhyc6cRBuNa5J7 · Argus v4 session_014uWdpoVGBFuSTKdmEY5Gfb · Connor v3 session_014uWdpmtXbnCC7j1HNFRmCV · Iris session_014uWdpoYxgFeAhdDaEud68Q (22/12)
