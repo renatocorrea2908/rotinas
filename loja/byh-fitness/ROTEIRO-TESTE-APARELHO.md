@@ -17,7 +17,7 @@ Marque OK ou NÃO. **Se falhar:** tire um print, anote o número, siga para o pr
 | 10 | **Tela pequena:** se houver um celular menor (ou em "tamanho de exibição" no máximo), repita o item 7 | O mesmo do item 9 |
 | 11 | Engrenagem > "Lembrete de treino": marque hoje, daqui a 5 minutos, "Ligar lembrete", permita, feche o app | O aviso chega (pode atrasar). Depois "Desligar lembrete" |
 | 12 | Engrenagem > "Política de privacidade" (com internet) | A página abre |
-| 13 | **Cópia de segurança:** Ajustes > Google > Backup > "Fazer backup agora". Apague o app, instale de novo e abra | Se o treino voltar: os dois pesos NÃO podem aparecer (engrenagem, aba Herói > Caminho). Se nada voltar, marque "não se aplica": instalação por arquivo pode não restaurar |
+| 13 | **Cópia de segurança:** Ajustes > Google > Backup > "Fazer backup agora". Apague o app, instale de novo e abra | Se o treino voltar: os dois pesos NÃO podem aparecer (engrenagem, aba Herói > Caminho). Se nada voltar, anote "não restaurou" e avise o Herus: sem essa prova o app não é publicado |
 | 14 | Engrenagem > "Apagar meus dados" > "Apagar tudo" | Volta para "Antes de entrar", sem treino nem XP |
 
 Não precisa fazer os exercícios. iPhone: só depois da conta Apple e do TestFlight, o que depende do seu sim.
