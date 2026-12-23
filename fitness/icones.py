@@ -6,11 +6,8 @@ AQUI = pathlib.Path(__file__).parent
 RES = AQUI / 'android/app/src/main/res'
 FUNDO = (7, 11, 22)
 icone = Image.open(AQUI / 'logo/icone-loja-1024.png').convert('RGB')
-
-def centrado(w, h, lado):
-    tela = Image.new('RGB', (w, h), FUNDO)
-    tela.paste(icone.resize((lado, lado), Image.LANCZOS), ((w - lado) // 2, (h - lado) // 2))
-    return tela
+# desenho a 80% sobre o mesmo fundo (margem do ícone adaptável do Android)
+frente = Image.open(AQUI / 'logo/icone-frente-1024.png').convert('RGB')
 
 for dens, k in [('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi', 4)]:
     pasta = RES / f'mipmap-{dens}'
@@ -21,7 +18,7 @@ for dens, k in [('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhd
     redondo = icone.resize((n, n), Image.LANCZOS).convert('RGBA')
     redondo.putalpha(mascara.resize((n, n), Image.LANCZOS))
     redondo.save(pasta / 'ic_launcher_round.png')
-    centrado(g, g, int(g * .8)).save(pasta / 'ic_launcher_foreground.png')
+    frente.resize((g, g), Image.LANCZOS).save(pasta / 'ic_launcher_foreground.png')
 
 # Tela de abertura (regra da Judge): logo, nome inteiro e "por FineApps" menor.
 FONTE = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
