@@ -73,11 +73,24 @@ const DEF = () => ({ v: 1, migr: MIGR, criado: null, perfil: null, itens: [], lo
 let aPer = 30;
 let db = DEF(), S = null, view = 'hoje', diaSel = null, jTab = 'habito', sugArea = 'voce', hitBoss = false;
 
-function load() { try { const r = localStorage.getItem(KEY); if (r) db = Object.assign(DEF(), { migr: null }, JSON.parse(r)); db.ui = Object.assign(DEF().ui, db.ui || {}); } catch (e) { } }
+let ilegivel = false;
+function load() {
+  let r = null;
+  try { r = localStorage.getItem(KEY); if (r) db = Object.assign(DEF(), { migr: null }, JSON.parse(r)); db.ui = Object.assign(DEF().ui, db.ui || {}); }
+  catch (e) { // dados ilegíveis: guarda o original antes que um novo começo grave por cima
+    if (r) { ilegivel = true; try { if (!localStorage.getItem(KEY + '.copia')) localStorage.setItem(KEY + '.copia', r); } catch (x) { } }
+  }
+}
+function avisoSalvar(falhou) {
+  const n = $('semsalvar');
+  if (!falhou) { if (n) n.remove(); return; }
+  if (n) return;
+  const d = document.createElement('div'); d.id = 'semsalvar'; d.setAttribute('role', 'alert'); d.textContent = 'Não foi possível salvar. Libere espaço no celular.'; document.body.appendChild(d);
+}
 function save() {
   db.savedAt = Date.now();
   const json = JSON.stringify(db);
-  try { localStorage.setItem(KEY, json); } catch (e) { }
+  try { localStorage.setItem(KEY, json); avisoSalvar(false); } catch (e) { avisoSalvar(true); }
   if (typeof NATIVE !== 'undefined') NATIVE.persist(json);
   cloudPush();
   reagendar();
@@ -689,7 +702,7 @@ function radar() {
   g += `<polygon points="${poly}" fill="rgba(124,92,255,.35)" stroke="#a78bfa" stroke-width="2.5"/>`;
   AREA_KEYS.forEach((a, i) => { const [x, y] = pt(i, Math.max(.06, S.areaLv[a] / mx) * R); g += `<circle cx="${x}" cy="${y}" r="4.5" fill="${AREAS[a].cor}" stroke="#fff" stroke-width="1.5"/>`; });
   AREA_KEYS.forEach((a, i) => { const [x, y] = pt(i, R + 26); g += `<text x="${x}" y="${y - 2}" text-anchor="middle" font-size="16">${AREAS[a].ic}</text><text x="${x}" y="${y + 13}" text-anchor="middle" font-size="10.5" fill="#cbd5e1" font-weight="700">${AREAS[a].nome} ${S.areaLv[a]}</text>`; });
-  return `<svg viewBox="0 0 320 300">${g}</svg>`;
+  return `<svg viewBox="0 0 320 300" role="img" aria-label="Gráfico da roda da vida com o nível de cada área">${g}</svg>`;
 }
 function tabelaBonus() {
   const cel = v => v ? `<td class="${v > 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%</td>` : '<td class="zero">·</td>';
@@ -1250,6 +1263,23 @@ function migrar() {
 function zerarProgresso() { ask('Zerar nível, XP, ouro, conquistas e histórico, e recomeçar hoje? <b>Seu herói, itens e recompensas ficam.</b>', () => { resetProgress(); save(); S = calc(); celebrate(S, true); diaSel = null; view = 'hoje'; render(); toast('⚔️', 'Nova jornada começa hoje.'); }, 'Zerar progresso', true); }
 function zerar() { ask('Apagar <b>todo</b> o progresso, itens e conquistas? Isso não pode ser desfeito.', () => { db = DEF(); save(); S = null; render(); }, 'Apagar tudo', true); }
 
+/* =================== LEITOR DE TELA E TECLADO =================== */
+function marcarTela() {
+  document.querySelectorAll('[onclick]:not(button):not(a):not(input)').forEach(e => {
+    const chk = e.classList.contains('chk');
+    if (e.parentElement.closest('[onclick]') && !chk && !e.matches('.pill,.chip,.ic')) return;
+    e.tabIndex = 0; e.setAttribute('role', chk ? 'checkbox' : 'button');
+    if (chk) { const n = e.parentElement.querySelector('.nm') || e.nextElementSibling; e.setAttribute('aria-checked', e.classList.contains('on')); e.setAttribute('aria-label', n ? n.textContent.trim() : 'Marcar'); }
+  });
+  document.querySelectorAll('.pill,.seg button').forEach(e => e.setAttribute('aria-pressed', e.classList.contains('on')));
+  document.querySelectorAll('nav button').forEach(e => e.classList.contains('on') ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
+  const m = $('modal');
+  if (m) { m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); }
+  [...document.body.children].forEach(n => { if (n.tagName !== 'SCRIPT' && n.id !== 'toasts' && n.id !== 'semsalvar') n.inert = !!m && n !== m && !n.matches('.overlay,.celebra'); });
+}
+new MutationObserver(marcarTela).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]:not(button),[role=checkbox]')) { e.preventDefault(); e.target.click(); } });
+
 /* =================== ONBOARDING =================== */
 let OB = null;
 function obTog(id) {
@@ -1318,7 +1348,7 @@ if (db.perfil && sincronizarTravas()) save();
 if (db.perfil) { S = calc(); celebrate(S, true); }
 render();
 cloudInit();
-nativeBoot();
+nativeBoot().then(() => { if (ilegivel && !db.perfil) modal('<h2 class="title">Não consegui ler seus dados</h2><p style="line-height:1.5">Guardei uma cópia do original neste aparelho. Nada foi apagado. Se você tem um backup, importe-o em ⚙ depois de criar o herói.</p><button class="btn full" style="margin-top:16px" onclick="closeModal()">Entendi</button>'); });
 $('imp').onchange = importar;
 // virada do dia com o app aberto
 let lastDay = hoje();
