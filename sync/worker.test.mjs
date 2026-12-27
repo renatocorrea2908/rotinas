@@ -6,7 +6,7 @@ import { ambiente } from './d1-local.mjs';
 const U = 'https://sync.local';
 const cod = p => p + randomBytes(32).toString('base64url');
 const logs = [];
-for (const m of ['log', 'info', 'warn', 'error', 'debug']) { const o = console[m]; console[m] = (...a) => { if (String(a[0]).startsWith('ok')) return o(...a); logs.push(a.join(' ')); }; }
+for (const m of ['log', 'info', 'warn', 'error', 'debug']) { const o = console[m]; console[m] = (...a) => { if (String(a[0]).startsWith('ok')) return o(...a); if (!String(a[0]).includes('ExperimentalWarning')) logs.push(a.join(' ')); }; } // aviso do próprio Node sobre o SQLite do teste
 
 let a = ambiente();
 const req = (metodo, rota, codigo, corpo, ip = '10.0.0.1') => a.buscar(U + rota, { method: metodo, headers: Object.assign({ 'cf-connecting-ip': ip }, codigo ? { authorization: 'Bearer ' + codigo } : {}), body: corpo === undefined ? undefined : typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
