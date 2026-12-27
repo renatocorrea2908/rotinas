@@ -47,3 +47,10 @@ O endereço que o app usa está em `jornada/sync.js` (`URL_PADRAO`).
     node sync/worker.test.mjs        # serviço
     node mobile/sync.test.js         # formato, IDs, fila sem internet, repetição
     node mobile/sync-web.test.js [pasta jornada anterior]   # app no navegador (Playwright)
+
+## Ponto de parada (27/12/2026)
+Feito: app e serviço escritos e testados em máquina; ramo `claude/byh-sincronizacao`, a partir de `claude/byh-android-jan`.
+Falta, nesta ordem: decisão do Renato (hospedagem; iPhone ou Android; envio ao teste interno) → Judge nos textos →
+revisão independente do código (Argus) → publicar o serviço → montar o app (TestFlight ou teste interno) →
+conferir no celular (marcar, ver chegar; exportar; apagar) → Pax liga a leitura.
+No Android, `play_internal`; no iPhone, a opção `ios_testflight` do workflow `android.yml`, rodando neste ramo.
