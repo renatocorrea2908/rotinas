@@ -1,34 +1,14 @@
 # Sincronização do Be Your Hero
 
-Envio opcional dos hábitos para outro app (primeiro leitor: o planner "Meu 2027"). Desligada por padrão.
+Envio opcional dos hábitos para outro app (leitor: um planner externo). Desligada por padrão.
 **Nada está no ar.** A hospedagem depende do ok do Renato, e o texto ao cliente depende de aprovação (`loja/SINCRONIZACAO-TEXTOS.md`).
 
 ## Como ativar (no app)
 ⚙ Configurações → "Sincronizar com outro app" → **Ligar sincronização** → **Ativar sincronização** → **Copiar código de pareamento** → colar no outro app. Uma vez só.
 A seção aparece só no app instalado (não na versão de navegador).
 
-## Como o leitor (Meu 2027) lê
-Um código só de leitura, `byhr_…` (o que o app copia). O código de gravação fica no aparelho e nunca aparece.
-
-    GET https://sync.fineapps.com.br/v1/snapshot
-    Authorization: Bearer byhr_…
-
-- `200`: o estado completo, no formato de `exemplo-export.json`. O cabeçalho `x-received-at` diz quando chegou.
-- `404`: ainda não chegou nada.
-- `401`: código trocado ou apagado. Pedir o código novo.
-- `429`: tentativas demais; esperar.
-
-Ler o `snapshot` e **substituir** o que veio do BYH (marcação desfeita some dele). Uma leitura a cada poucos minutos basta (limite: 600 pedidos por hora).
-Opcional: `GET /v1/events?after=N` traz os eventos (`habit_created`, `habit_updated`, `habit_archived`, `habit_completed`, `habit_uncompleted`) e `next_after`; ficam 90 dias.
-
-### Detalhes do formato
-- `local_date` é o dia em que o hábito vale. Usar essa data, não `completed_at`.
-- `completed_at` é a hora real da marcação; `null` nas marcações feitas antes desta versão.
-- `created_at` e `archived_at` têm só o dia de origem (hora 00:00 local).
-- `frequency`: `daily` ou `weekly` com `days` (0 = domingo).
-- `xp_earned` é 0 em marcação fora da agenda do hábito.
-- `missions` e `epics` vão sempre vazios: não saem do aparelho.
-- IDs são estáveis para sempre (derivados do id interno).
+## Como ler
+Ver [`COMO-LER.md`](COMO-LER.md). Também há `GET /v1/events?after=N` (eventos dos últimos 90 dias e `next_after`), com o mesmo código de leitura.
 
 ## O que o serviço garante
 - Códigos aleatórios de 256 bits; no banco só o SHA-256.
@@ -45,12 +25,13 @@ O endereço que o app usa está em `jornada/sync.js` (`URL_PADRAO`).
 
 ## Testes
     node sync/worker.test.mjs        # serviço
+    node mobile/upgrade.test.js <pasta publicada>...   # atualizar por cima não perde nada
     node mobile/sync.test.js         # formato, IDs, fila sem internet, repetição
     node mobile/sync-web.test.js [pasta jornada anterior]   # app no navegador (Playwright)
 
 ## Ponto de parada (27/12/2026)
 Feito: app e serviço escritos e testados em máquina; ramo `claude/byh-sincronizacao`, a partir de `claude/byh-android-jan`.
-Falta, nesta ordem: decisão do Renato (hospedagem; iPhone ou Android; envio ao teste interno) → Judge nos textos →
-revisão independente do código (Argus) → publicar o serviço → montar o app (TestFlight ou teste interno) →
-conferir no celular (marcar, ver chegar; exportar; apagar) → Pax liga a leitura.
+Falta, nesta ordem: "liberado" do Jarvis → revisão do serviço (Argus) → publicar o serviço → montar o app (TestFlight ou teste interno) →
+conferir no celular (marcar, ver chegar; exportar; apagar) → ligar a leitura.
+A Judge lê textos, política e fichas antes da publicação aberta.
 No Android, `play_internal`; no iPhone, a opção `ios_testflight` do workflow `android.yml`, rodando neste ramo.
