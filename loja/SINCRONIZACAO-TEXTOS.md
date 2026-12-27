@@ -5,7 +5,7 @@ Nada daqui foi publicado. A tela de consentimento está escrita no código do ra
 ## 1. Tela de consentimento (no app)
 **Sincronizar com outro app**
 É opcional e está desligado. Se você ativar:
-- **Sai do aparelho:** o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia e hora).
+- **Sai do aparelho:** o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho (Android ou iPhone).
 - **Não sai:** diário, humor, anotações, missões, épicos, prêmios e compras.
 - **Vai para:** um servidor da FineApps, na Cloudflare, que pode ficar fora do Brasil.
 - **Quem lê:** só quem tiver o código de pareamento que você copiar.
@@ -23,8 +23,8 @@ Por padrão, o Be Your Hero não envia seus dados à FineApps. Se você ligar a 
 Finalidade: levar seus hábitos ao app que você escolher. Base legal: seu consentimento, que você pode retirar a qualquer momento desligando a sincronização.
 Operador: Cloudflare, Inc. Os dados podem ser armazenados fora do Brasil.
 Acesso: quem tiver o código de pareamento consegue ler os dados. Guarde-o como uma senha. Gerar um novo código invalida o anterior.
-Exclusão: "Apagar meus dados sincronizados" remove do servidor tudo o que está ligado ao seu código; "Apagar tudo e recomeçar" faz o mesmo. Desligar para o envio, mas não apaga. Apagamos sozinhos os dados sem uso há 12 meses e o histórico de eventos com mais de 90 dias. Cópias de recuperação do provedor expiram em até 7 dias.
-Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 1 hora um resumo do endereço IP.
+Exclusão: "Apagar meus dados sincronizados" remove do servidor tudo o que está ligado ao seu código; "Apagar tudo e recomeçar" faz o mesmo. Desligar para o envio, mas não apaga. Apagamos sozinhos os dados sem uso há 12 meses e o histórico de eventos com mais de 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 7 dias.
+Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 7 dias).
 
 ## 4. Google Play — Segurança dos dados (quando for publicar)
 - O app coleta dados: **Sim**. Compartilha com terceiros: **Não** (Cloudflare é operador).

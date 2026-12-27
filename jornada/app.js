@@ -1239,7 +1239,7 @@ function syncSecao() {
   if (!sync) return '';
   const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.' };
   let h = '<div id="syncSec"><label>Sincronizar com outro app</label>';
-  if (e && e.apagar) h += '<div class="insight">Apagando do servidor. Ainda <b>não confirmado</b>: o app insiste assim que houver internet.</div>';
+  if (e && e.apagar.length) h += '<div class="insight">Apagando do servidor. Ainda <b>não confirmado</b>: o app insiste assim que houver internet.</div>';
   else if (e && e.apagado) h += '<div class="insight">✅ Dados sincronizados apagados do servidor.</div>';
   if (e && e.erro) h += `<div class="mut small" style="margin:6px 0">${erros[e.erro]}</div>`;
   if (!e || !e.on) {
@@ -1251,14 +1251,14 @@ function syncSecao() {
       <button class="btn ghost full" style="margin-bottom:8px" onclick="syncNovoCodigo()">↻ Gerar novo código (o antigo para de valer)</button>
       <button class="btn ghost full" style="margin-bottom:8px" onclick="sync.desligar()">Desligar sincronização</button>`;
   }
-  if (e && e.device && !e.apagar) h += '<button class="btn danger full" style="margin-bottom:8px" onclick="syncApagar()">Apagar meus dados sincronizados</button>';
+  if (e && e.device && !e.apagar.length) h += '<button class="btn danger full" style="margin-bottom:8px" onclick="syncApagar()">Apagar meus dados sincronizados</button>';
   return h + '</div>';
 }
 function syncConsentir() {
   modal(`<h2 class="title">Sincronizar com outro app</h2>
     <p style="line-height:1.5">É opcional e está desligado. Se você ativar:</p>
     <div class="small" style="line-height:1.7">
-      • <b>Sai do aparelho:</b> o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia e hora).<br>
+      • <b>Sai do aparelho:</b> o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho (Android ou iPhone).<br>
       • <b>Não sai:</b> diário, humor, anotações, missões, épicos, prêmios e compras.<br>
       • <b>Vai para:</b> um servidor da FineApps, na Cloudflare, que pode ficar fora do Brasil.<br>
       • <b>Quem lê:</b> só quem tiver o código de pareamento que você copiar.<br>

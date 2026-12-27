@@ -96,7 +96,7 @@ const SYNC = (() => {
     try { e = JSON.parse(dep.ler()) || null; } catch (x) { e = null; }
 
     const gravar = () => { dep.guardar(e ? JSON.stringify(e) : null); if (dep.mudou) dep.mudou(); };
-    const limpo = () => ({ on: false, device: null, reader: null, pareado: false, fila: [], sombra: { h: {}, c: {} }, sujo: false, diaFoto: null, falhas: 0, tentarEm: 0, erro: null, ultimo: null, apagar: null });
+    const limpo = () => ({ on: false, device: null, reader: null, pareado: false, fila: [], sombra: { h: {}, c: {} }, sujo: false, diaFoto: null, falhas: 0, tentarEm: 0, erro: null, ultimo: null, apagar: [] });
     const chamar = async (metodo, caminho, codigoUsado, corpo) => {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;
       const t = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
@@ -125,9 +125,10 @@ const SYNC = (() => {
     function agendar(ms) { if (relogio) dep.cancelar(relogio); relogio = dep.esperar(() => { relogio = null; enviar(); }, ms); }
 
     async function passo() {
-      if (e.apagar) {
-        await chamar('DELETE', '/v1/data', e.apagar);
-        e.apagar = null; e.falhas = 0; e.erro = null; e.tentarEm = 0; e.ultimo = iso(dep.agora());
+      if (e.apagar.length) {
+        // um código de cada vez; só sai da lista quando o servidor confirma
+        while (e.apagar.length) { await chamar('DELETE', '/v1/data', e.apagar[0]); e.apagar.shift(); gravar(); }
+        e.falhas = 0; e.erro = null; e.tentarEm = 0; e.ultimo = iso(dep.agora());
         if (!e.on) e = Object.assign(limpo(), { apagado: e.ultimo });
         gravar();
       }
@@ -154,7 +155,7 @@ const SYNC = (() => {
 
     // envia o que houver; uma execução por vez; erro vira nova tentativa espaçada
     function enviar(agoraMesmo) {
-      if (!e || (!e.on && !e.apagar)) return Promise.resolve();
+      if (!e || (!e.on && !e.apagar.length)) return Promise.resolve();
       if (correndo) { de_novo = true; return correndo; }
       if (agoraMesmo) e.tentarEm = 0;
       const falta = e.tentarEm - dep.agora().getTime();
@@ -189,7 +190,7 @@ const SYNC = (() => {
         if (correndo) await correndo;
         e = e || limpo();
         if (!e.device) { e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
-        if (e.apagar) { e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
+        if (e.apagar.length) { delete e.novo; e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
         e.on = true; e.erro = null; e.tentarEm = 0; e.falhas = 0; e.diaFoto = null; delete e.apagado;
         // ponto de partida: o histórico vai inteiro na foto, sem virar milhares de eventos
         const foto = dep.foto();
@@ -205,12 +206,14 @@ const SYNC = (() => {
       // para de enviar na hora e apaga no servidor; sem internet, insiste até confirmar
       async apagarDados() {
         if (!e || !e.device) return true;
-        const alvo = e.device;
+        // com troca sem resposta, o servidor pode já estar com o código novo: apaga pelos dois
+        const alvos = [e.device].concat(e.novo ? [e.novo.device] : []);
+        delete e.novo;
         this.desligar();
-        e.apagar = alvo; gravar();
+        e.apagar = [...new Set(e.apagar.concat(alvos))]; gravar();
         if (correndo) await correndo;
         await enviar(true);
-        return !e.apagar;
+        return !e.apagar.length;
       },
       // códigos novos; os antigos deixam de valer no servidor
       async trocarCodigo() {

@@ -16,6 +16,6 @@ export function ambiente(extra = {}) {
     prepare: q => preparar(q),
     batch: async lista => { sql.exec('BEGIN'); try { for (const s of lista) await s.run(); sql.exec('COMMIT'); } catch (e) { sql.exec('ROLLBACK'); throw e; } },
   };
-  const env = Object.assign({ DB }, extra);
+  const env = Object.assign({ DB, MAX_CONTAS: '200', SEGREDO_IP: 'segredo-so-de-teste' }, extra);
   return { env, sql, buscar: (url, o = {}) => worker.fetch(new Request(url, o), env), limpar: () => worker.scheduled({}, env) };
 }

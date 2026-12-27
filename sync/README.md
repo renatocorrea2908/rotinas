@@ -12,7 +12,9 @@ Ver [`COMO-LER.md`](COMO-LER.md). Também há `GET /v1/events?after=N` (eventos 
 
 ## O que o serviço garante
 - Códigos aleatórios de 256 bits; no banco só o SHA-256.
-- Limites: foto 4 MB, lote de eventos 128 KB/100, 20 erros de código por IP em 10 min, 10 pareamentos por IP por hora, 600 pedidos por conta por hora, 200 contas no total.
+- Limites: foto 4 MB, lote de eventos 128 KB/100, 20 erros de código por origem em 10 min, 10 pareamentos por origem por hora (IPv6 conta por /64), 600 gravações e 600 leituras por conta por hora (contadores separados), 1 conta (`MAX_CONTAS`).
+- Eventos: até 2 MB por conta por dia (acima disso responde ok e não guarda) e 1 MB guardado.
+- Origem guardada só como HMAC com o segredo `SEGREDO_IP`, apagada em até 2 horas. Sem o segredo o serviço responde 500.
 - Conta sem uso por 365 dias é apagada. Eventos saem após 90 dias.
 - Nenhum log: o código não escreve nada e o registro de pedidos fica desligado.
 
@@ -20,11 +22,14 @@ Ver [`COMO-LER.md`](COMO-LER.md). Também há `GET /v1/events?after=N` (eventos 
     cd sync
     npx wrangler d1 create byh-sync                      # copiar o database_id para wrangler.toml
     npx wrangler d1 execute byh-sync --remote --file schema.sql
+    npx wrangler secret put SEGREDO_IP                   # colar um texto aleatório longo, só no terminal
     npx wrangler deploy
+Logo depois, ativar no celular (ocupa a única vaga).
 O endereço que o app usa está em `jornada/sync.js` (`URL_PADRAO`).
 
 ## Testes
     node sync/worker.test.mjs        # serviço
+    node mobile/argus.test.js        # achados da revisão de segurança
     node mobile/upgrade.test.js <pasta publicada>...   # atualizar por cima não perde nada
     node mobile/sync.test.js         # formato, IDs, fila sem internet, repetição
     node mobile/sync-web.test.js [pasta jornada anterior]   # app no navegador (Playwright)

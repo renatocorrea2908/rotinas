@@ -10,11 +10,12 @@ binding = "DB"
 database_name = "byh-sync"
 database_id = "PREENCHER_NA_PUBLICACAO"
 
+# SEGREDO_IP não fica aqui: "npx wrangler secret put SEGREDO_IP" (texto aleatório longo)
 [vars]
-MAX_CONTAS = "200"
+MAX_CONTAS = "1" # uso só pelo dono; abrir para mais gente pede nova revisão
 
 [triggers]
-crons = ["17 6 * * *"]
+crons = ["17 * * * *"]
 
 # sem registro de pedidos: nada do conteúdo fica em log
 [observability]

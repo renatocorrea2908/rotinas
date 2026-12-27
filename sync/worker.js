@@ -3,7 +3,8 @@
    Regra: nenhum conteúdo de hábito, código ou IP vai para log. Este arquivo não escreve log. */
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
 const MAX_FOTO = 4 * 1024 * 1024, MAX_EVENTOS = 128 * 1024, MAX_LOTE = 100, PARTE = 400000;
-const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600] }; // [quantidade, janela em segundos]
+const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], leitura: [600, 3600], eventos: [2 * 1024 * 1024, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
+const MAX_GUARDADO = 1024 * 1024; // eventos guardados por conta; os mais antigos saem (a foto é a verdade)
 const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA;
 
 class Erro extends Error { constructor(status, codigo) { super(codigo); this.status = status; this.codigo = codigo; } }
@@ -16,6 +17,7 @@ const CABECALHOS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, content-type',
   'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'access-control-expose-headers': 'x-received-at',
 };
 const json = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: CABECALHOS });
 
@@ -28,15 +30,30 @@ async function chaveLimite(tipo, quem) {
   const [max, janela] = LIMITE[tipo], bloco = Math.floor(agora() / janela);
   return { chave: await resumo(`${tipo}|${quem}|${bloco}`), max, expira: (bloco + 1) * janela };
 }
-async function contar(db, tipo, quem) {
+async function somar(db, tipo, quem, quanto) {
   const l = await chaveLimite(tipo, quem);
-  const r = await db.prepare('INSERT INTO limite (chave, n, expira) VALUES (?, 1, ?) ON CONFLICT(chave) DO UPDATE SET n = n + 1 RETURNING n').bind(l.chave, l.expira).first();
-  if (r.n > l.max) throw new Erro(429, 'muitas_tentativas');
+  const r = await db.prepare('INSERT INTO limite (chave, n, expira) VALUES (?, ?, ?) ON CONFLICT(chave) DO UPDATE SET n = n + excluded.n RETURNING n').bind(l.chave, quanto, l.expira).first();
+  return r.n <= l.max;
 }
+async function contar(db, tipo, quem) { if (!await somar(db, tipo, quem, 1)) throw new Erro(429, 'muitas_tentativas'); }
 async function estourou(db, tipo, quem) {
   const l = await chaveLimite(tipo, quem);
   const r = await db.prepare('SELECT n FROM limite WHERE chave = ?').bind(l.chave).first();
   return !!r && r.n >= l.max;
+}
+
+// endereço usado nos limites: nunca o IP em claro. Em IPv6, o bloco /64 inteiro conta como um só
+async function origem(req, env) {
+  if (!env.SEGREDO_IP) throw new Erro(500, 'erro_interno');
+  let ip = req.headers.get('cf-connecting-ip') || 'local';
+  if (ip.includes(':') && !ip.includes('.')) {
+    const [a, b] = ip.toLowerCase().split('::'), ini = a ? a.split(':') : [], fim = b ? b.split(':') : [];
+    const g = b === undefined ? ini : ini.concat(Array(Math.max(0, 8 - ini.length - fim.length)).fill('0'), fim);
+    ip = g.slice(0, 4).map(x => parseInt(x || '0', 16).toString(16)).join(':');
+  }
+  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SEGREDO_IP), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const b = new Uint8Array(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(ip)));
+  return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
 function codigoDe(req) { const m = /^Bearer (\S+)$/.exec(req.headers.get('authorization') || ''); return m ? m[1] : ''; }
@@ -48,7 +65,7 @@ async function exigir(db, req, papel, ip) {
   if (await estourou(db, 'falhas', ip)) throw new Erro(429, 'muitas_tentativas');
   const c = await contaDe(db, papel, codigoDe(req));
   if (!c) { await contar(db, 'falhas', ip); throw new Erro(401, 'codigo_invalido'); }
-  await contar(db, 'conta', c.id);
+  await contar(db, papel === 'leitura' ? 'leitura' : 'conta', c.id);
   await db.prepare('UPDATE conta SET visto = ? WHERE id = ? AND visto < ?').bind(agora(), c.id, agora() - 3600).run();
   return c.id;
 }
@@ -85,7 +102,7 @@ async function parear(db, req, env, ip) {
     return json(200, { ok: true });
   }
   const { n } = await db.prepare('SELECT COUNT(*) AS n FROM conta').first();
-  if (n >= +(env.MAX_CONTAS || 200)) throw new Erro(503, 'sem_vaga');
+  if (n >= +(env.MAX_CONTAS || 1)) throw new Erro(503, 'sem_vaga');
   await db.prepare('INSERT INTO conta (id, escrita, leitura, criado, visto) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), he, hl, agora(), agora()).run();
   return json(201, { ok: true });
 }
@@ -120,7 +137,13 @@ async function apagar(db, req, ip) {
 async function receberEventos(db, req, conta) {
   const { events } = await lerJSON(req, MAX_EVENTOS);
   if (!Array.isArray(events) || events.length > MAX_LOTE || !events.every(v => v && typeof v.event_id === 'string' && v.event_id.length <= 64 && typeof v.type === 'string')) throw new Erro(400, 'pedido_invalido');
-  if (events.length) await db.batch(events.map(v => db.prepare('INSERT OR IGNORE INTO evento (conta, event_id, corpo, recebido) VALUES (?, ?, ?, ?)').bind(conta, v.event_id, JSON.stringify(v), agora())));
+  if (!events.length) return json(200, { ok: true });
+  const corpos = events.map(v => JSON.stringify(v));
+  // passou do teto do dia: responde ok sem guardar, para não segurar a foto na fila do app
+  if (!await somar(db, 'eventos', conta, corpos.reduce((s, c) => s + c.length, 0))) return json(200, { ok: true, stored: false });
+  // a conta é conferida dentro da gravação: um apagar no meio do envio não deixa sobra
+  await db.batch(events.map((v, i) => db.prepare('INSERT OR IGNORE INTO evento (conta, event_id, corpo, recebido) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM conta WHERE id = ?)').bind(conta, v.event_id, corpos[i], agora(), conta))
+    .concat(db.prepare('DELETE FROM evento WHERE conta = ? AND seq IN (SELECT seq FROM (SELECT seq, SUM(length(corpo)) OVER (ORDER BY seq DESC) AS total FROM evento WHERE conta = ?) WHERE total > ?)').bind(conta, conta, MAX_GUARDADO)));
   return json(200, { ok: true });
 }
 
@@ -135,7 +158,7 @@ async function receberFoto(db, req, conta) {
     partes.push(t.slice(i, f)); i = f;
   }
   await db.batch([db.prepare('DELETE FROM foto WHERE conta = ?').bind(conta)]
-    .concat(partes.map((c, i) => db.prepare('INSERT INTO foto (conta, parte, corpo, recebido) VALUES (?, ?, ?, ?)').bind(conta, i, c, agora()))));
+    .concat(partes.map((c, i) => db.prepare('INSERT INTO foto (conta, parte, corpo, recebido) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM conta WHERE id = ?)').bind(conta, i, c, agora(), conta))));
   return json(200, { ok: true });
 }
 
@@ -154,7 +177,7 @@ async function entregarEventos(db, url, conta) {
 async function rotear(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CABECALHOS });
   const url = new URL(req.url), rota = `${req.method} ${url.pathname}`, db = env.DB;
-  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  const ip = await origem(req, env);
   if (rota === 'POST /v1/pair') return parear(db, req, env, ip);
   if (rota === 'POST /v1/rotate') return trocar(db, req, ip);
   if (rota === 'DELETE /v1/data') return apagar(db, req, ip);
@@ -171,6 +194,8 @@ async function limpar(env) {
     db.prepare(`DELETE FROM evento WHERE conta IN (${velhas}) OR recebido < ?`).bind(t - APAGAR_SEM_USO, t - APAGAR_EVENTOS),
     db.prepare(`DELETE FROM foto WHERE conta IN (${velhas})`).bind(t - APAGAR_SEM_USO),
     db.prepare('DELETE FROM conta WHERE visto < ?').bind(t - APAGAR_SEM_USO),
+    db.prepare('DELETE FROM evento WHERE conta NOT IN (SELECT id FROM conta)'),
+    db.prepare('DELETE FROM foto WHERE conta NOT IN (SELECT id FROM conta)'),
     db.prepare('DELETE FROM limite WHERE expira < ?').bind(t),
   ]);
 }

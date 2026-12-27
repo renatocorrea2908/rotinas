@@ -91,9 +91,9 @@ const assert = require('assert'), crypto = require('crypto'), SYNC = require('..
   m.desligar(); const q = chamadas.length; db.log['2026-12-28'] = { h1: 1 }; m.mudou(); await m.enviar(true); assert.strictEqual(chamadas.length, q);
   console.log('ok desligar para na hora');
 
-  rede = false; assert.strictEqual(await m.apagarDados(), false); assert(m.estado().apagar);
+  rede = false; assert.strictEqual(await m.apagarDados(), false); assert(m.estado().apagar.length);
   m = SYNC.criar(dep); rede = true; await m.enviar(true);
-  assert.strictEqual(m.estado().apagar, null); assert(m.estado().apagado); assert.strictEqual(m.estado().device, null);
+  assert.deepStrictEqual(m.estado().apagar, []); assert(m.estado().apagado); assert.strictEqual(m.estado().device, null);
   for (const t of ['conta', 'evento', 'foto']) assert.strictEqual(a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0, t);
   console.log('ok apagar insiste até o servidor confirmar');
 
