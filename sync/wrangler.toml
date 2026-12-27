@@ -1,0 +1,21 @@
+# Só usar depois do ok do Renato para a hospedagem. database_id sai de "wrangler d1 create byh-sync".
+name = "byh-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "sync.fineapps.com.br", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "byh-sync"
+database_id = "PREENCHER_NA_PUBLICACAO"
+
+[vars]
+MAX_CONTAS = "200"
+
+[triggers]
+crons = ["17 6 * * *"]
+
+# sem registro de pedidos: nada do conteúdo fica em log
+[observability]
+enabled = false

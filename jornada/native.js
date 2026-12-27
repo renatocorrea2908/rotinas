@@ -60,6 +60,19 @@ const NATIVE = (() => {
     return 'baixado';
   }
 
+  const lerPref = async k => { if (!on || !P.Preferences) return null; try { const r = await P.Preferences.get({ key: k }); return r && r.value || null; } catch (e) { return null; } };
+  const gravarPref = (k, v) => { if (on && P.Preferences) P.Preferences.set({ key: k, value: v }).catch(() => { }); };
+  // abre a folha de compartilhar com um arquivo de texto; no navegador, baixa
+  async function compartilharArquivo(nome, texto) {
+    if (on && P.Share && P.Filesystem) {
+      const w = await P.Filesystem.writeFile({ path: nome, data: texto, directory: 'CACHE', encoding: 'utf8' });
+      await P.Share.share({ title: nome, files: [w.uri] }).catch(() => { });
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' })); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
   /* Compra do Be Your Hero Lenda pela loja (Google Play Billing / StoreKit), sem servidor.
      Se houver oferta de lançamento ativa, a loja devolve a oferta mais barata e ela é usada. */
   const LJ = () => (on && P.NativePurchases) || null;
@@ -108,5 +121,5 @@ const NATIVE = (() => {
     } catch (e) { }
   }
 
-  return { on, versao, haptic, persist, restore, permitir, agendar, compartilhar, preco, comprar, temCompra, init };
+  return { on, versao, lerPref, gravarPref, compartilharArquivo, haptic, persist, restore, permitir, agendar, compartilhar, preco, comprar, temCompra, init };
 })();

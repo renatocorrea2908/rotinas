@@ -1,0 +1,70 @@
+{
+  "schema": "be-your-hero/export",
+  "schema_version": 1,
+  "exported_at": "2026-12-27T10:33:09-03:00",
+  "timezone": "America/Sao_Paulo",
+  "app_version": "1.1.0",
+  "platform": "android",
+  "hero": {
+    "name": "Arthur",
+    "level": 6,
+    "form": 1,
+    "xp_total": 1531,
+    "gold": 125,
+    "streak_days": 9
+  },
+  "habits": [
+    {
+      "id": "585b2553-5d10-5ed9-a0a1-7733e5eabcb9",
+      "name": "Dormir 7h ou mais",
+      "category": "saude",
+      "frequency": {
+        "type": "daily"
+      },
+      "created_at": "2026-12-17T00:00:00-03:00",
+      "archived_at": null
+    },
+    {
+      "id": "4ec68dac-4c60-5e2c-89c8-daabcb6e192b",
+      "name": "Ler 20 páginas",
+      "category": "mente",
+      "frequency": {
+        "type": "daily"
+      },
+      "created_at": "2026-12-17T00:00:00-03:00",
+      "archived_at": null
+    }
+  ],
+  "completions": [
+    {
+      "id": "21e7444f-1718-57bc-a0c1-2809563e9bfa",
+      "habit_id": "4ec68dac-4c60-5e2c-89c8-daabcb6e192b",
+      "local_date": "2026-12-25",
+      "completed_at": null,
+      "xp_earned": 16
+    },
+    {
+      "id": "45d21b27-d694-54c1-ade9-62877eaf0d61",
+      "habit_id": "585b2553-5d10-5ed9-a0a1-7733e5eabcb9",
+      "local_date": "2026-12-26",
+      "completed_at": null,
+      "xp_earned": 45
+    },
+    {
+      "id": "cc97d649-efb0-50c5-a6db-fe7805fcd8f4",
+      "habit_id": "4ec68dac-4c60-5e2c-89c8-daabcb6e192b",
+      "local_date": "2026-12-26",
+      "completed_at": null,
+      "xp_earned": 16
+    },
+    {
+      "id": "b8d281aa-651d-59fc-a96c-2e9934a3c6cf",
+      "habit_id": "585b2553-5d10-5ed9-a0a1-7733e5eabcb9",
+      "local_date": "2026-12-27",
+      "completed_at": "2026-12-27T10:33:03-03:00",
+      "xp_earned": 45
+    }
+  ],
+  "missions": [],
+  "epics": []
+}

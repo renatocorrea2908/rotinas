@@ -81,6 +81,7 @@ function save() {
   if (typeof NATIVE !== 'undefined') NATIVE.persist(json);
   cloudPush();
   reagendar();
+  if (sync) sync.mudou();
 }
 /* Nuvem: quando aberto como link do Claude, guarda o progresso na conta do usuário */
 let cloud = null, cloudT = null;
@@ -115,16 +116,18 @@ function bossHP(ws) {
 
 function calc() {
   const T = hoje();
-  const st = { escudosUsados: [], escudos: 0, total: 0, area: {}, daily: {}, dailyArea: {}, streaks: {}, habDone: 0, missDone: 0, metaDone: 0, perfect: 0, bosses: [], bossKills: 0, desafios: 0, diario: 0, maxStreak: 0, energia: 80, goldBonus: 0, goldOldXP: 0, goldNew: 0, sched: {} };
+  const st = { escudosUsados: [], escudos: 0, total: 0, area: {}, daily: {}, dailyArea: {}, streaks: {}, habDone: 0, missDone: 0, metaDone: 0, perfect: 0, habXP: {}, bosses: [], bossKills: 0, desafios: 0, diario: 0, maxStreak: 0, energia: 80, goldBonus: 0, goldOldXP: 0, goldNew: 0, sched: {} };
   AREA_KEYS.forEach(a => st.area[a] = 0);
   const hist = histPerfil().map(x => Object.assign({}, x, { b: comboBonus(x.raca, x.classe) }));
   const bonusEm = d => { let b = hist[0].b; for (const x of hist) { if (x.de <= d) b = x.b; else break; } return b; };
   const add = (a, xp, d) => {
     xp = Math.round(xp * (1 + (a ? bonusEm(d)[a] || 0 : 0)));
     st.total += xp; if (a) st.area[a] += xp;
+    const somado = xp;
     st.daily[d] = (st.daily[d] || 0) + xp;
     if (a) { st.dailyArea[d] = st.dailyArea[d] || {}; st.dailyArea[d][a] = (st.dailyArea[d][a] || 0) + xp; }
     if (d < ECON_DATA) st.goldOldXP += xp;
+    return somado;
   };
   const ouro = (n, d) => { if (d >= ECON_DATA) st.goldNew += n; };
   // avanço em %: metade do prêmio vai sendo liberada conforme o avanço sobe
@@ -167,7 +170,7 @@ function calc() {
       sch++;
       if (db.log[ds] && db.log[ds][h.id]) {
         done++; run[h.id]++; best[h.id] = Math.max(best[h.id], run[h.id]); st.habDone++;
-        add(h.area, DIF[h.dif].xp * mult(run[h.id]), ds); ouro(OURO.hab[h.dif], ds);
+        st.habXP[`${ds}|${h.id}`] = add(h.area, DIF[h.dif].xp * mult(run[h.id]), ds); ouro(OURO.hab[h.dif], ds);
         st.energia = Math.min(100, st.energia + 4);
       } else if (ds < T && !prot) { run[h.id] = 0; st.energia = Math.max(0, st.energia - 10); }
     });
@@ -324,7 +327,8 @@ function togHab(ev, id) {
   const d = diaSel, h = db.itens.find(i => i.id === id);
   act(ev, () => {
     db.log[d] = db.log[d] || {};
-    if (db.log[d][id]) delete db.log[d][id]; else db.log[d][id] = 1;
+    db.marcadoEm = db.marcadoEm || {};
+    if (db.log[d][id]) { delete db.log[d][id]; delete db.marcadoEm[`${d}|${id}`]; } else { db.log[d][id] = 1; db.marcadoEm[`${d}|${id}`] = SYNC.iso(new Date()); }
     if (!Object.keys(db.log[d]).length) delete db.log[d];
     // marcar um dia anterior ao cadastro passa a ser o início do hábito; desmarcar volta ao início original
     const orig = h.criado0 || h.criado;
@@ -1199,6 +1203,7 @@ function config() {
     <label>Seus dados</label><div class="mut small" style="margin-bottom:8px">Ficam salvos neste aparelho. Faça backup de vez em quando.</div>
     <button class="btn ghost full" style="margin-bottom:8px" onclick="exportar()">⬇ Exportar backup</button>
     <button class="btn ghost full" style="margin-bottom:8px" onclick="$('imp').click()">⬆ Importar backup</button>
+    ${db.perfil ? `<button class="btn ghost full" style="margin-bottom:8px" onclick="exportarDados()">📄 Exportar meus dados</button>${syncSecao()}` : ''}
     <button class="btn danger full" style="margin-bottom:8px" onclick="zerarProgresso()">↺ Zerar progresso (mantém herói e itens)</button>
     <button class="btn danger full" onclick="zerar()">Apagar tudo e recomeçar</button>
     <div class="mut small" style="text-align:center;margin-top:14px"><span id="verApp">Be Your Hero 1.0</span> · <a href="https://fineapps.com.br/privacidade-be-your-hero" target="_blank" rel="noopener" style="color:#a78bfa">Política de privacidade</a></div>
@@ -1206,6 +1211,77 @@ function config() {
     <a class="selo-fa" href="https://fineapps.com.br" target="_blank" rel="noopener"><img src="fineapps.svg" alt="">Powered by <b>FineApps Sistemas</b></a>
     <button class="btn ghost full" style="margin-top:14px" onclick="closeModal()">Fechar</button>`);
 }
+/* =================== EXPORTAÇÃO E SINCRONIZAÇÃO (opcional) =================== */
+let sync = null, appVersao = '1.0', syncAviso = '';
+function fotoDados() {
+  if (!db.perfil) return null;
+  const nat = typeof NATIVE !== 'undefined' && NATIVE.on;
+  return SYNC.montar(db, calc(), { agora: new Date(), fuso: Intl.DateTimeFormat().resolvedOptions().timeZone, versao: appVersao, plataforma: nat ? window.Capacitor.getPlatform() : 'web' });
+}
+async function syncBoot() {
+  if (typeof NATIVE === 'undefined' || !NATIVE.on) return;
+  const v = await NATIVE.versao(); if (v) appVersao = v.nome;
+  // se o armazenamento do navegador sumiu, o pareamento volta da cópia nativa
+  if (!localStorage.getItem(SYNC.CHAVE)) { const j = await NATIVE.lerPref(SYNC.CHAVE); if (j) try { localStorage.setItem(SYNC.CHAVE, j); } catch (e) { } }
+  sync = SYNC.criar({
+    ler: () => localStorage.getItem(SYNC.CHAVE),
+    guardar: j => { try { localStorage.setItem(SYNC.CHAVE, j); } catch (e) { } NATIVE.gravarPref(SYNC.CHAVE, j); },
+    buscar: (u, o) => fetch(u, o), cripto: window.crypto, agora: () => new Date(), foto: fotoDados,
+    esperar: (f, ms) => setTimeout(f, ms), cancelar: t => clearTimeout(t),
+    mudou: () => { if ($('syncSec')) $('syncSec').outerHTML = syncSecao(); },
+  });
+  sync.enviar(true);
+}
+const acordarSync = () => { if (sync) sync.enviar(true); };
+window.addEventListener('online', acordarSync);
+document.addEventListener('visibilitychange', acordarSync); // ao sair e ao voltar
+function syncSecao() {
+  if (!sync) return '';
+  const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.' };
+  let h = '<div id="syncSec"><label>Sincronizar com outro app</label>';
+  if (e && e.apagar) h += '<div class="insight">Apagando do servidor. Ainda <b>não confirmado</b>: o app insiste assim que houver internet.</div>';
+  else if (e && e.apagado) h += '<div class="insight">✅ Dados sincronizados apagados do servidor.</div>';
+  if (e && e.erro) h += `<div class="mut small" style="margin:6px 0">${erros[e.erro]}</div>`;
+  if (!e || !e.on) {
+    h += `<div class="mut small" style="margin-bottom:8px">Desligado. Nada sai do aparelho.</div><button class="btn ghost full" style="margin-bottom:8px" onclick="syncConsentir()">Ligar sincronização</button>`;
+  } else {
+    h += `<div class="mut small" style="margin-bottom:8px">Ligada. ${e.ultimo ? 'Último envio: ' + new Date(e.ultimo).toLocaleString('pt-BR') : 'Ainda não enviado.'}</div>
+      <button class="btn full" style="margin-bottom:8px" onclick="syncCopiar('reader')">📋 Copiar código de pareamento</button>
+      <div class="mut small" style="word-break:break-all;margin-bottom:8px">${esc(e.reader)}</div>
+      <button class="btn ghost full" style="margin-bottom:8px" onclick="syncNovoCodigo()">↻ Gerar novo código (o antigo para de valer)</button>
+      <button class="btn ghost full" style="margin-bottom:8px" onclick="sync.desligar()">Desligar sincronização</button>`;
+  }
+  if (e && e.device && !e.apagar) h += '<button class="btn danger full" style="margin-bottom:8px" onclick="syncApagar()">Apagar meus dados sincronizados</button>';
+  return h + '</div>';
+}
+function syncConsentir() {
+  modal(`<h2 class="title">Sincronizar com outro app</h2>
+    <p style="line-height:1.5">É opcional e está desligado. Se você ativar:</p>
+    <div class="small" style="line-height:1.7">
+      • <b>Sai do aparelho:</b> o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia e hora).<br>
+      • <b>Não sai:</b> diário, humor, anotações, missões, épicos, prêmios e compras.<br>
+      • <b>Vai para:</b> um servidor da FineApps, na Cloudflare, que pode ficar fora do Brasil.<br>
+      • <b>Quem lê:</b> só quem tiver o código de pareamento que você copiar.<br>
+      • Sem conta, sem e-mail. Você pode desligar e apagar quando quiser.</div>
+    <button class="btn full" style="margin-top:16px" onclick="syncAtivar()">Ativar sincronização</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="config()">Agora não</button>`);
+}
+async function syncAtivar() { const p = sync.ativar(); config(); await p; }
+async function syncCopiar() {
+  try { await navigator.clipboard.writeText(sync.estado().reader); toast('📋', 'Código copiado. Cole no outro app, uma única vez.'); }
+  catch (e) { toast('⚠️', 'Não consegui copiar. Toque e segure no código.'); }
+}
+function syncNovoCodigo() {
+  ask('Gerar um código novo? O outro app para de receber até você colar o novo nele.', async () => { const ok = await sync.trocarCodigo(); config(); if (!ok) toast('⚠️', 'Sem conexão: o código não mudou.'); }, 'Gerar novo');
+}
+function syncApagar() {
+  ask('Apagar do servidor tudo o que foi sincronizado e desligar a sincronização? Seus dados no aparelho ficam.', async () => { const ok = await sync.apagarDados(); config(); toast(ok ? '✅' : '⏳', ok ? 'Apagado do servidor.' : 'Ainda não confirmado. O app insiste quando houver internet.'); }, 'Apagar', true);
+}
+async function exportarDados() {
+  const texto = JSON.stringify(fotoDados(), null, 2), nome = `be-your-hero-export-${hoje()}.json`;
+  try { await NATIVE.compartilharArquivo(nome, texto); } catch (e) { toast('⚠️', 'Não consegui exportar.'); }
+}
+
 async function exportar() {
   const data = JSON.stringify(db, null, 2), filename = 'jornada-backup-' + hoje() + '.json';
   try { const dl = window.claude && claude.use ? await claude.use('downloads') : null; if (dl) { await dl.save({ filename, data }); return; } } catch (e) { return; }
@@ -1222,7 +1298,7 @@ function importar(e) {
 /* Zera XP/nível/histórico e recomeça hoje; mantém perfil, itens ativos e recompensas */
 function resetProgress() {
   const T = hoje();
-  db.criado = T; db.log = {}; db.desafios = {}; db.diario = {}; db.compras = [];
+  db.criado = T; db.log = {}; db.marcadoEm = {}; db.desafios = {}; db.diario = {}; db.compras = [];
   db.itens = db.itens.filter(i => !i.arq).map(i => { i.criado = T; if (i.feito) i.feito = null; (i.marcos || []).forEach(m => m.feito = null); return i; });
   db.ui = Object.assign(db.ui || {}, { lvl: 1, areaLv: {}, conq: {}, kills: 0 });
 }
@@ -1248,7 +1324,7 @@ function migrar() {
   db.migr = MIGR; save(); return true;
 }
 function zerarProgresso() { ask('Zerar nível, XP, ouro, conquistas e histórico, e recomeçar hoje? <b>Seu herói, itens e recompensas ficam.</b>', () => { resetProgress(); save(); S = calc(); celebrate(S, true); diaSel = null; view = 'hoje'; render(); toast('⚔️', 'Nova jornada começa hoje.'); }, 'Zerar progresso', true); }
-function zerar() { ask('Apagar <b>todo</b> o progresso, itens e conquistas? Isso não pode ser desfeito.', () => { db = DEF(); save(); S = null; render(); }, 'Apagar tudo', true); }
+function zerar() { ask('Apagar <b>todo</b> o progresso, itens e conquistas? Isso não pode ser desfeito.', () => { if (sync && sync.estado()) sync.apagarDados(); db = DEF(); save(); S = null; render(); }, 'Apagar tudo', true); }
 
 /* =================== ONBOARDING =================== */
 let OB = null;
@@ -1318,7 +1394,7 @@ if (db.perfil && sincronizarTravas()) save();
 if (db.perfil) { S = calc(); celebrate(S, true); }
 render();
 cloudInit();
-nativeBoot();
+nativeBoot().then(syncBoot);
 $('imp').onchange = importar;
 // virada do dia com o app aberto
 let lastDay = hoje();
