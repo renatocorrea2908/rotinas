@@ -1,5 +1,5 @@
 /* Serviço de sincronização do Be Your Hero (Cloudflare Workers + D1).
-   O app grava com o código do aparelho; o leitor (Meu 2027) só lê, com o código de leitura.
+   O app grava com o código do aparelho; o leitor só lê, com o código de leitura.
    Regra: nenhum conteúdo de hábito, código ou IP vai para log. Este arquivo não escreve log. */
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
 const MAX_FOTO = 4 * 1024 * 1024, MAX_EVENTOS = 128 * 1024, MAX_LOTE = 100, PARTE = 400000;
