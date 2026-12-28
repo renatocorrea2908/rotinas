@@ -97,10 +97,15 @@ def texto():
     if ACAO == 'texto_voltar' and agora < DATAS[1]:
         sys.exit(f'Ainda é {agora}: o texto do lançamento vale até 02/01. Nada foi mudado.')
     vs = api('GET', f'/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=10')['data']
+    for v in vs:
+        print(f"- versão {v['attributes']['versionString']}: {v['attributes']['appStoreState']}")
     no_ar = [v for v in vs if v['attributes']['appStoreState'] == 'READY_FOR_SALE']
-    if len(no_ar) != 1:
-        sys.exit(f'Esperava 1 versão no ar, achei {len(no_ar)}. Nada foi mudado.')
-    locs = api('GET', f"/v1/appStoreVersions/{no_ar[0]['id']}/appStoreVersionLocalizations")['data']
+    if not no_ar:
+        sys.exit('Nenhuma versão no ar. Nada foi mudado.')
+    # a Apple deixa versões antigas como READY_FOR_SALE: vale a de maior número
+    ultima = max(no_ar, key=lambda v: [int(n) for n in v['attributes']['versionString'].split('.')])
+    print('Versão no ar:', ultima['attributes']['versionString'])
+    locs = api('GET', f"/v1/appStoreVersions/{ultima['id']}/appStoreVersionLocalizations")['data']
     for l in locs:
         print(f"- {l['attributes']['locale']}: texto atual = {l['attributes'].get('promotionalText')!r}")
     if ACAO not in TEXTOS:
