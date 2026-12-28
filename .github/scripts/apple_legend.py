@@ -35,6 +35,8 @@ def api(method, path, **kw):
 def calendario(sid):
     r = api('GET', f'/v1/inAppPurchasePriceSchedules/{sid}/manualPrices'
                    '?include=inAppPurchasePricePoint,territory&limit=200')
+    if r.get('links', {}).get('next'):
+        sys.exit('Calendário com mais de 200 linhas: gravar apagaria preços. Nada foi mudado.')
     pontos = {i['id']: i['attributes'].get('customerPrice') for i in r.get('included', [])
               if i['type'] == 'inAppPurchasePricePoints'}
     linhas = []
@@ -101,6 +103,8 @@ def texto():
     locs = api('GET', f"/v1/appStoreVersions/{no_ar[0]['id']}/appStoreVersionLocalizations")['data']
     for l in locs:
         print(f"- {l['attributes']['locale']}: texto atual = {l['attributes'].get('promotionalText')!r}")
+    if ACAO not in TEXTOS:
+        return
     alvo = next(l for l in locs if l['attributes']['locale'] == 'pt-BR')
     api('PATCH', f"/v1/appStoreVersionLocalizations/{alvo['id']}", json={'data': {
         'type': 'appStoreVersionLocalizations', 'id': alvo['id'],
@@ -112,5 +116,7 @@ if ACAO in TEXTOS:
     texto()
 elif ACAO in ('preco_consultar', 'preco_mudar'):
     preco()
+    if ACAO == 'preco_consultar':
+        texto()
 else:
     sys.exit('ACAO desconhecida: ' + ACAO)
