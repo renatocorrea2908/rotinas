@@ -52,7 +52,7 @@ Be Your Hero Legend (compra única, sem assinatura): todas as 6 raças e troca d
 
 ## Apple App Store
 - **Subtítulo (até 30):** Hábitos e metas viram RPG
-- **Texto promocional (até 170):** Cada hábito cumprido vira XP. Escolha sua classe, derrote o chefão da semana e evolua seu herói rumo à Lenda.
+- **Texto promocional (até 170):** Cada hábito cumprido vira XP. Escolha sua classe, derrote o chefão da semana e faça o seu herói evoluir.
 - **Palavras-chave (até 100):** rotina,produtividade,gamificacao,disciplina,tarefas,foco,lembrete,jogo,heroi,motivacao,saude
 - **Descrição:** use a seção "Descrição App Store (sem emojis)" abaixo. A App Store recusa emojis.
 - **Notas para a revisão da Apple (em inglês):**

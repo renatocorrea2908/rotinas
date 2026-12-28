@@ -14,7 +14,7 @@ PRODUTO = 'beyourhero_legend'
 ASC = 'https://api.appstoreconnect.apple.com'
 DATAS = ('2027-01-02', '2027-01-03')
 TEXTOS = {
-    'texto_voltar': 'Cada hábito cumprido vira XP. Escolha sua classe, derrote o chefão da semana e evolua seu herói rumo à Lenda.',
+    'texto_voltar': 'Cada hábito cumprido vira XP. Escolha sua classe, derrote o chefão da semana e faça o seu herói evoluir.',
     'texto_lancamento': 'Lançamento: Be Your Hero Legend por R$ 29,90 até 02/01 (depois, R$ 49,90). Cada hábito cumprido vira XP, que leva seu herói até a Lenda.',
 }
 ACAO = os.environ['ACAO']
