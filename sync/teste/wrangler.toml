@@ -1,0 +1,13 @@
+# SÓ PARA TESTE LOCAL. Nunca publicar.
+name = "byh-sync-teste"
+main = "arnes.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "BANCO"
+class_name = "BancoTeste"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BancoTeste"]

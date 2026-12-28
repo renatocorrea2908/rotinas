@@ -12,3 +12,8 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
   Confirmar em produção; se passar, o app envia a foto compactada e o serviço só repassa os bytes.
 - Fora desta entrega: "Exportar backup" não funciona no app instalado; conserto em `exportar()` (`jornada/app.js`):
   no app, usar `NATIVE.compartilharArquivo(nome, data)`.
+
+## 28/12/2026: banco trocado de D1 para Durable Object com SQLite
+- Motivo: o acesso não alcança o D1. Nada publicado.
+- `worker.js`, `schema.sql`, limites, `MAX_CONTAS=1` e app iguais. Novos: `sync/index.js`, `sync/adaptador.js`, `sync/teste/`, `sync/dev.test.mjs`.
+- Falta: Argus v4 conferir a diferença desde 24ed076; depois segredo, app no TestFlight/teste interno, instalar, só então `wrangler deploy` e ativar.

@@ -1,14 +1,18 @@
-# Só usar depois do ok do Renato para a hospedagem. database_id sai de "wrangler d1 create byh-sync".
+# Só publicar com ok do Renato.
 name = "byh-sync"
-main = "worker.js"
+main = "index.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 routes = [{ pattern = "sync.fineapps.com.br", custom_domain = true }]
 
-[[d1_databases]]
-binding = "DB"
-database_name = "byh-sync"
-database_id = "PREENCHER_NA_PUBLICACAO"
+# um Durable Object com SQLite (plano grátis); o schema.sql é criado por ele mesmo
+[[durable_objects.bindings]]
+name = "BANCO"
+class_name = "Banco"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Banco"]
 
 # SEGREDO_IP não fica aqui: "npx wrangler secret put SEGREDO_IP" (texto aleatório longo)
 [vars]

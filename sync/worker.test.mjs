@@ -18,7 +18,7 @@ assert.strictEqual((await req('POST', '/v1/pair', e, { reader_code: l })).status
 assert.strictEqual((await req('GET', '/v1/snapshot', l)).status, 404);
 console.log('ok pareamento');
 
-const guardado = JSON.stringify(a.sql.prepare('SELECT * FROM conta').all());
+const guardado = JSON.stringify(await a.sql.prepare('SELECT * FROM conta').all());
 assert(!guardado.includes(e.slice(5)) && !guardado.includes(l.slice(5)));
 console.log('ok só o resumo dos códigos é guardado');
 
@@ -37,7 +37,7 @@ console.log('ok reenvio não duplica e a ordem se mantém');
 
 const grande = foto({ habits: [{ name: 'Treinar 💪'.repeat(120000) }] });
 assert.strictEqual((await req('PUT', '/v1/snapshot', e, grande)).status, 200);
-assert(a.sql.prepare('SELECT COUNT(*) n FROM foto').get().n > 1);
+assert((await a.sql.prepare('SELECT COUNT(*) n FROM foto').get()).n > 1);
 assert.strictEqual(await (await req('GET', '/v1/snapshot', l)).text(), grande);
 assert.strictEqual((await req('PUT', '/v1/snapshot', e, foto({ v: 2 }))).status, 200);
 assert.strictEqual(await (await req('GET', '/v1/snapshot', l)).text(), foto({ v: 2 }));
@@ -58,7 +58,7 @@ assert.strictEqual(await (await req('GET', '/v1/snapshot', l2)).text(), foto({ v
 console.log('ok código novo invalida o antigo e mantém os dados');
 
 assert.deepStrictEqual(await (await req('DELETE', '/v1/data', e2)).json(), { deleted: true });
-for (const t of ['conta', 'evento', 'foto']) assert.strictEqual(a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0, t);
+for (const t of ['conta', 'evento', 'foto']) assert.strictEqual((await a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get()).n, 0, t);
 assert.strictEqual((await req('GET', '/v1/snapshot', l2)).status, 401);
 assert.strictEqual((await req('DELETE', '/v1/data', e2)).status, 200, 'apagar de novo não dá erro');
 console.log('ok apagar remove tudo');
@@ -66,7 +66,7 @@ console.log('ok apagar remove tudo');
 for (let i = 0; i < 20; i++) assert.strictEqual((await req('GET', '/v1/snapshot', cod('byhr_'), undefined, '10.9.9.9')).status, 401);
 assert.strictEqual((await req('GET', '/v1/snapshot', cod('byhr_'), undefined, '10.9.9.9')).status, 429);
 assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), { reader_code: cod('byhr_') }, '10.9.9.9')).status, 429);
-assert(!JSON.stringify(a.sql.prepare('SELECT * FROM limite').all()).includes('10.9.9.9'), 'IP não é guardado em claro');
+assert(!JSON.stringify(await a.sql.prepare('SELECT * FROM limite').all()).includes('10.9.9.9'), 'IP não é guardado em claro');
 console.log('ok limite de tentativas');
 
 for (let i = 0; i < 10; i++) assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), { reader_code: cod('byhr_') }, '10.2.2.2')).status, 201);
@@ -76,9 +76,9 @@ assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), { reader_code: c
 assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), { reader_code: cod('byhr_') })).status, 503);
 console.log('ok limite de contas e de pareamentos');
 
-a.sql.exec('UPDATE conta SET visto = 0');
+await a.sql.exec('UPDATE conta SET visto = 0');
 await a.limpar();
-assert.strictEqual(a.sql.prepare('SELECT COUNT(*) n FROM conta').get().n, 0);
+assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM conta').get()).n, 0);
 console.log('ok limpeza de contas sem uso há 1 ano');
 
 assert.strictEqual((await req('OPTIONS', '/v1/events')).status, 204);

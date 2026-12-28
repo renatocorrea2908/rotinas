@@ -18,16 +18,18 @@ Ver [`COMO-LER.md`](COMO-LER.md). Também há `GET /v1/events?after=N` (eventos 
 - Conta sem uso por 365 dias é apagada. Eventos saem após 90 dias.
 - Nenhum log: o código não escreve nada e o registro de pedidos fica desligado.
 
-## Publicar (só com ok)
+## Onde os dados ficam
+Um Durable Object com SQLite (plano grátis), um único objeto, sem endereço público. `worker.js` e `schema.sql` são os mesmos; `adaptador.js` liga os dois ao storage e `index.js` é a entrada. A Cloudflare mantém recuperação ponto no tempo de 30 dias nesse tipo de storage: tratar o apagado como recuperável por até 30 dias pela dona da conta.
+
+## Publicar (só com ok, e depois de o app estar instalado no celular)
     cd sync
-    npx wrangler d1 create byh-sync                      # copiar o database_id para wrangler.toml
-    npx wrangler d1 execute byh-sync --remote --file schema.sql
-    npx wrangler secret put SEGREDO_IP                   # colar um texto aleatório longo, só no terminal
-    npx wrangler deploy
+    openssl rand -base64 48 | npx wrangler secret put SEGREDO_IP   # nunca aparece na tela
+    npx wrangler deploy                                            # cria o objeto e o schema
 Logo depois, ativar no celular (ocupa a única vaga).
 O endereço que o app usa está em `jornada/sync.js` (`URL_PADRAO`).
 
 ## Testes
+    node sync/dev.test.mjs <pasta anterior> <pastas publicadas>...   # tudo de novo dentro do Durable Object (wrangler dev)
     node sync/worker.test.mjs        # serviço
     node mobile/argus.test.js        # achados da revisão de segurança
     node mobile/upgrade.test.js <pasta publicada>...   # atualizar por cima não perde nada
