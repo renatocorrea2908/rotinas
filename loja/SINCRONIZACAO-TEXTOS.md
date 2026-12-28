@@ -23,8 +23,8 @@ Por padrão, o Be Your Hero não envia seus dados à FineApps. Se você ligar a 
 Finalidade: levar seus hábitos ao app que você escolher. Base legal: seu consentimento, que você pode retirar a qualquer momento desligando a sincronização.
 Operador: Cloudflare, Inc. Os dados podem ser armazenados fora do Brasil.
 Acesso: quem tiver o código de pareamento consegue ler os dados. Guarde-o como uma senha. Gerar um novo código invalida o anterior.
-Exclusão: "Apagar meus dados sincronizados" remove do servidor tudo o que está ligado ao seu código; "Apagar tudo e recomeçar" faz o mesmo. Desligar para o envio, mas não apaga. Apagamos sozinhos os dados sem uso há 12 meses e o histórico de eventos com mais de 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 7 dias.
-Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 7 dias).
+Exclusão: "Apagar meus dados sincronizados" remove do servidor tudo o que está ligado ao seu código; "Apagar tudo e recomeçar" faz o mesmo. Desligar para o envio, mas não apaga. Apagamos sozinhos os dados sem uso há 12 meses e o histórico de eventos com mais de 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 30 dias.
+Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 30 dias).
 
 ## 4. Google Play — Segurança dos dados (quando for publicar)
 - O app coleta dados: **Sim**. Compartilha com terceiros: **Não** (Cloudflare é operador).
@@ -44,3 +44,4 @@ Posts e fichas com "Sem coleta de dados" precisam mudar antes da versão públic
 - Nome de hábito é texto livre: pode revelar saúde ou religião (dado sensível). O consentimento acima basta?
 - Menores de idade: a sincronização deve pedir algo a mais?
 - Transferência internacional (Cloudflare sem banco no Brasil).
+- Prazo das cópias de recuperação passou de 7 para 30 dias (troca do banco em 28/12): a Judge lê antes da versão pública.
