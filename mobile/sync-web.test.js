@@ -101,7 +101,7 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   const novo = await n.p.evaluate(() => sync.estado().reader); assert.notStrictEqual(novo, leitor);
   assert.strictEqual((await a.buscar('https://sync.local/v1/snapshot', { headers: { authorization: 'Bearer ' + leitor } })).status, 401);
   await n.p.getByRole('button', { name: 'Apagar meus dados sincronizados' }).click(); await n.p.getByRole('button', { name: 'Apagar', exact: true }).click(); await dorme(1200);
-  assert.strictEqual(a.sql.prepare('SELECT COUNT(*) n FROM foto').get().n, 0);
+  assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM foto').get()).n, 0);
   assert((await n.p.locator('#syncSec').innerText()).includes('apagados do servidor'));
   const chamadas = n.fora.length; await limparTela(n.p); await marcar(n.p); await dorme(900); assert.strictEqual(n.fora.length, chamadas);
   console.log('ok código novo, apagar e confirmação na tela');

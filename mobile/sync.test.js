@@ -94,16 +94,16 @@ const assert = require('assert'), crypto = require('crypto'), SYNC = require('..
   rede = false; assert.strictEqual(await m.apagarDados(), false); assert(m.estado().apagar.length);
   m = SYNC.criar(dep); rede = true; await m.enviar(true);
   assert.deepStrictEqual(m.estado().apagar, []); assert(m.estado().apagado); assert.strictEqual(m.estado().device, null);
-  for (const t of ['conta', 'evento', 'foto']) assert.strictEqual(a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0, t);
+  for (const t of ['conta', 'evento', 'foto']) assert.strictEqual((await a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get()).n, 0, t);
   console.log('ok apagar insiste até o servidor confirmar');
 
   // pediu para apagar sem internet e religou antes de confirmar: o antigo é apagado mesmo assim
   await m.ativar(); rede = false; await m.apagarDados(); rede = true; await m.ativar();
-  assert.strictEqual(a.sql.prepare('SELECT COUNT(*) n FROM conta').get().n, 1);
+  assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM conta').get()).n, 1);
   console.log('ok religar não cancela o apagamento');
 
-  a.sql.exec('DELETE FROM conta'); db.log['2026-12-29'] = { h1: 1 }; await m.enviar(true);
+  await a.sql.exec('DELETE FROM conta'); db.log['2026-12-29'] = { h1: 1 }; await m.enviar(true);
   assert.strictEqual(m.estado().on, false); assert.strictEqual(m.estado().erro, 'codigo_invalido');
-  await m.ativar(); assert.strictEqual(m.estado().erro, null); assert.strictEqual(a.sql.prepare('SELECT COUNT(*) n FROM conta').get().n, 1);
+  await m.ativar(); assert.strictEqual(m.estado().erro, null); assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM conta').get()).n, 1);
   console.log('ok conta apagada no servidor: avisa e reativa');
 })().catch(e => { console.error(e); process.exit(1); });

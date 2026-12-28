@@ -6,7 +6,7 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
 
 (async () => {
   const { ambiente } = await import('../sync/d1-local.mjs');
-  const conta = (a, t) => a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n;
+  const conta = async (a, t) => (await a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get()).n;
   const req = (a, metodo, rota, codigo, corpo, ip = '10.0.0.1') => a.buscar(U + rota, { method: metodo, headers: Object.assign({ 'cf-connecting-ip': ip }, codigo ? { authorization: 'Bearer ' + codigo } : {}), body: corpo === undefined ? undefined : typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
   const parear = async (a, ip) => { const e = cod('byhw_'), l = cod('byhr_'); const r = await req(a, 'POST', '/v1/pair', e, { reader_code: l }, ip); return { e, l, status: r.status }; };
   const FOTO = '{"schema":"be-your-hero/export","v":1}';
@@ -35,7 +35,7 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       ctl.perder = '/v1/rotate'; assert.strictEqual(await m.trocarCodigo(), false);
       const novoLeitor = m.estado().novo.reader;
       assert.strictEqual(await m.apagarDados(), true);
-      assert.strictEqual(conta(a, 'foto'), 0); assert.strictEqual(conta(a, 'conta'), 0);
+      assert.strictEqual(await conta(a, 'foto'), 0); assert.strictEqual(await conta(a, 'conta'), 0);
       assert.strictEqual((await req(a, 'GET', '/v1/snapshot', novoLeitor)).status, 401);
     },
     '2. dois pedidos de apagar pendentes apagam os dois': async () => {
@@ -46,27 +46,27 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       const segundo = m.estado().device;
       await req(a, 'POST', '/v1/pair', segundo, { reader_code: m.estado().reader });
       ctl.rede = false; await m.apagarDados(); ctl.rede = true; await m.enviar(true);
-      assert.strictEqual(conta(a, 'conta'), 0); assert.strictEqual(conta(a, 'foto'), 0);
+      assert.strictEqual(await conta(a, 'conta'), 0); assert.strictEqual(await conta(a, 'foto'), 0);
     },
     '3. envio em curso durante o apagar não deixa órfão, e a limpeza remove órfão': async () => {
       for (const [rota, corpo] of [['PUT /v1/snapshot', FOTO], ['POST /v1/events', { events: [{ event_id: 'a', type: 'x' }] }]]) {
         const a = ambiente(); const c = await parear(a);
         const original = a.env.DB.batch;
-        a.env.DB.batch = async l => { a.sql.exec('DELETE FROM conta'); return original(l); }; // apagaram entre a conferência e a gravação
+        a.env.DB.batch = async l => { await a.sql.exec('DELETE FROM conta'); return original(l); }; // apagaram entre a conferência e a gravação
         const [met, path] = rota.split(' '); await req(a, met, path, c.e, corpo);
-        assert.strictEqual(conta(a, 'foto') + conta(a, 'evento'), 0, rota);
+        assert.strictEqual((await conta(a, 'foto')) + (await conta(a, 'evento')), 0, rota);
       }
-      const a = ambiente(); a.sql.exec("INSERT INTO foto VALUES ('x',0,'{}',9999999999); INSERT INTO evento (conta,event_id,corpo,recebido) VALUES ('x','a','{}',9999999999)");
-      await a.limpar(); assert.strictEqual(conta(a, 'foto') + conta(a, 'evento'), 0, 'órfão removido');
+      const a = ambiente(); await a.sql.exec("INSERT INTO foto VALUES ('x',0,'{}',9999999999); INSERT INTO evento (conta,event_id,corpo,recebido) VALUES ('x','a','{}',9999999999)");
+      await a.limpar(); assert.strictEqual((await conta(a, 'foto')) + (await conta(a, 'evento')), 0, 'órfão removido');
     },
     '4a. uma conta não acumula eventos sem limite': async () => {
       const a = ambiente(); const c = await parear(a);
       for (let i = 0; i < 40; i++) assert.strictEqual((await req(a, 'POST', '/v1/events', c.e, { events: [{ event_id: 'g' + i, type: 'x', p: 'a'.repeat(120000) }] })).status, 200);
-      const bytes = a.sql.prepare('SELECT COALESCE(SUM(length(corpo)),0) n FROM evento').get().n;
+      const bytes = (await a.sql.prepare('SELECT COALESCE(SUM(length(corpo)),0) n FROM evento').get()).n;
       assert(bytes <= 1024 * 1024, 'guardado: ' + bytes);
-      const antes = a.sql.prepare('SELECT MAX(seq) n FROM evento').get().n;
+      const antes = (await a.sql.prepare('SELECT MAX(seq) n FROM evento').get()).n;
       await req(a, 'POST', '/v1/events', c.e, { events: [{ event_id: 'depois', type: 'x', p: 'a'.repeat(120000) }] });
-      assert.strictEqual(a.sql.prepare('SELECT MAX(seq) n FROM evento').get().n, antes, 'passou do teto do dia: não grava');
+      assert.strictEqual((await a.sql.prepare('SELECT MAX(seq) n FROM evento').get()).n, antes, 'passou do teto do dia: não grava');
       assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', c.e, FOTO)).status, 200, 'a foto continua entrando');
     },
     '4b. um bloco IPv6 /64 conta como uma origem só': async () => {
@@ -82,7 +82,7 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', c.e, FOTO)).status, 200);
     },
     '6. IP com HMAC e segredo; apagado em até 2 horas': async () => {
-      const chaves = async segredo => { const a = ambiente({ SEGREDO_IP: segredo }); await parear(a, '10.1.1.1'); return a.sql.prepare('SELECT chave FROM limite ORDER BY chave').all().map(x => x.chave).join(); };
+      const chaves = async segredo => { const a = ambiente({ SEGREDO_IP: segredo }); await parear(a, '10.1.1.1'); return (await a.sql.prepare('SELECT chave FROM limite ORDER BY chave').all()).map(x => x.chave).join(); };
       assert.notStrictEqual(await chaves('um'), await chaves('outro'));
       const sem = ambiente({ SEGREDO_IP: '' }); assert.strictEqual((await parear(sem)).status, 500, 'sem segredo não funciona');
       assert.strictEqual(require('fs').readFileSync(__dirname + '/../sync/wrangler.toml', 'utf8').match(/crons = \["(.+)"\]/)[1].split(' ')[1], '*', 'limpeza de hora em hora');
@@ -94,12 +94,12 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
     },
     'vaga única: ativar, trocar código, apagar e ativar de novo': async () => {
       const { a, ctl, m } = app({ MAX_CONTAS: '1' });
-      for (let i = 0; i < 2; i++) { await m.ativar(); assert.strictEqual(m.estado().erro, null); assert(await m.trocarCodigo()); assert.strictEqual(conta(a, 'conta'), 1); assert(await m.apagarDados()); assert.strictEqual(conta(a, 'conta'), 0); }
+      for (let i = 0; i < 2; i++) { await m.ativar(); assert.strictEqual(m.estado().erro, null); assert(await m.trocarCodigo()); assert.strictEqual(await conta(a, 'conta'), 1); assert(await m.apagarDados()); assert.strictEqual(await conta(a, 'conta'), 0); }
       await m.ativar(); ctl.perder = '/v1/rotate'; await m.trocarCodigo(); await m.apagarDados(); await m.ativar();
-      assert.strictEqual(m.estado().erro, null); assert.strictEqual(conta(a, 'conta'), 1);
+      assert.strictEqual(m.estado().erro, null); assert.strictEqual(await conta(a, 'conta'), 1);
       // apagar sem rede e religar: a vaga é liberada antes do novo pareamento
       ctl.rede = false; await m.apagarDados(); ctl.rede = true; await m.ativar();
-      assert.strictEqual(m.estado().erro, null); assert.strictEqual(conta(a, 'conta'), 1); assert.strictEqual(conta(a, 'foto'), 1);
+      assert.strictEqual(m.estado().erro, null); assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual(await conta(a, 'foto'), 1);
     },
   };
   let falhas = 0;
