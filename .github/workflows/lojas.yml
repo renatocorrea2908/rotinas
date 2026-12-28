@@ -6,7 +6,7 @@ on:
       acao:
         description: 'consultar (só leitura), liberar_ios ou oferta_legend_play (cria a oferta R$ 29,90 na Play)'
         type: choice
-        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios, idade_ios_corrigir, apple_preparar, apple_enviar, privacidade_publica]
+        options: [consultar, liberar_ios, oferta_legend_play, ajuda_mor, idade_ios, idade_ios_corrigir, apple_preparar, apple_enviar, privacidade_publica, preco_consultar, preco_mudar, texto_voltar, texto_lancamento]
         default: consultar
       versao_ios:
         description: 'Versão iOS (ex.: 1.0.2). Usada em liberar_ios, apple_preparar e apple_enviar.'
@@ -16,6 +16,11 @@ on:
         description: 'Número do build iOS (ex.: 103). Só usado em apple_preparar e apple_enviar.'
         required: false
         default: ''
+
+      data_preco:
+        description: 'preco_mudar: 2027-01-03 (desfazer: 2027-01-02)'
+        required: false
+        default: '2027-01-03'
 
 permissions:
   contents: read
@@ -45,5 +50,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          DATA: ${{ inputs.data_preco }}
         run: |
+          case "$ACAO" in preco_*|texto_*) exec python .github/scripts/apple_legend.py ;; esac
           if [ "$ACAO" = oferta_legend_play ]; then python .github/scripts/play_oferta.py; elif [ "$ACAO" = apple_preparar ]; then MODO=preparar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = apple_enviar ]; then MODO=enviar python .github/scripts/apple_enviar.py; elif [ "$ACAO" = privacidade_publica ]; then python .github/scripts/privacidade_publica.py; elif [ "$ACAO" = ajuda_mor ]; then python .github/scripts/ajuda_mor.py; else python .github/scripts/lojas.py; fi
