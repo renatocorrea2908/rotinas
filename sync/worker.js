@@ -1,4 +1,4 @@
-/* Serviço de sincronização do Be Your Hero (Cloudflare Workers + D1).
+/* Serviço de sincronização do Be Your Hero (Cloudflare Workers + SQLite de um Durable Object).
    O app grava com o código do aparelho; o leitor só lê, com o código de leitura.
    Regra: nenhum conteúdo de hábito, código ou IP vai para log. Este arquivo não escreve log. */
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
@@ -101,9 +101,14 @@ async function parear(db, req, env, ip) {
     await db.prepare('UPDATE conta SET leitura = ?, visto = ? WHERE escrita = ?').bind(hl, agora(), he).run();
     return json(200, { ok: true });
   }
-  const { n } = await db.prepare('SELECT COUNT(*) AS n FROM conta').first();
-  if (n >= +(env.MAX_CONTAS || 1)) throw new Erro(503, 'sem_vaga');
-  await db.prepare('INSERT INTO conta (id, escrita, leitura, criado, visto) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), he, hl, agora(), agora()).run();
+  // conta e reserva a vaga numa instrução só: pedidos simultâneos não passam do limite
+  const nova = await db.prepare('INSERT INTO conta (id, escrita, leitura, criado, visto) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM conta) < ? ON CONFLICT(escrita) DO UPDATE SET leitura = excluded.leitura, visto = excluded.visto RETURNING id')
+    .bind(crypto.randomUUID(), he, hl, agora(), agora(), +(env.MAX_CONTAS || 1)).first();
+  if (!nova) {
+    // o mesmo aparelho pode ter ocupado a vaga agora há pouco
+    if (await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first()) return json(200, { ok: true });
+    throw new Erro(503, 'sem_vaga');
+  }
   return json(201, { ok: true });
 }
 

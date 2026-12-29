@@ -92,6 +92,23 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       const r = await req(a, 'GET', '/v1/snapshot', c.l);
       assert((r.headers.get('access-control-expose-headers') || '').includes('x-received-at'));
     },
+    'vaga disputada: pedidos ao mesmo tempo nunca passam do limite': async () => {
+      for (const max of [1, 3]) {
+        const a = ambiente({ MAX_CONTAS: String(max) });
+        // banco lento em memória: sem isto os pedidos não chegam a se cruzar
+        if (!process.env.SYNC_DEV) {
+          const lento = q => { const espera = f => async () => { await new Promise(r => setTimeout(r, 5)); return f(); }; return { bind: (...x) => lento(q.bind(...x)), first: espera(q.first), all: espera(q.all), run: espera(q.run), rodar: q.rodar }; };
+          const preparar = a.env.DB.prepare; a.env.DB.prepare = t => lento(preparar(t));
+        }
+        const st = await Promise.all(Array.from({ length: 8 }, (_, i) => parear(a, '10.3.0.' + i).then(c => c.status)));
+        assert.strictEqual(st.filter(x => x === 201).length, max, st.join()); assert.strictEqual(st.filter(x => x === 503).length, 8 - max, st.join());
+        assert.strictEqual(await conta(a, 'conta'), max);
+      }
+      // o mesmo aparelho pedindo duas vezes juntas não recebe "sem vaga" nem erro
+      const a = ambiente({ MAX_CONTAS: '1' }); const e = cod('byhw_'), l = cod('byhr_');
+      const st = await Promise.all([0, 1].map(() => req(a, 'POST', '/v1/pair', e, { reader_code: l }).then(r => r.status)));
+      assert(st.every(x => x === 200 || x === 201), st.join()); assert.strictEqual(await conta(a, 'conta'), 1);
+    },
     'vaga única: ativar, trocar código, apagar e ativar de novo': async () => {
       const { a, ctl, m } = app({ MAX_CONTAS: '1' });
       for (let i = 0; i < 2; i++) { await m.ativar(); assert.strictEqual(m.estado().erro, null); assert(await m.trocarCodigo()); assert.strictEqual(await conta(a, 'conta'), 1); assert(await m.apagarDados()); assert.strictEqual(await conta(a, 'conta'), 0); }
