@@ -47,3 +47,6 @@ Falta: Argus v4 na diferença, Judge ler a diferença e o relatório de impacto.
 3. No máximo 4 fotos chegando juntas (503, o app tenta de novo).
 4. Conta sem foto some em 7 dias. **Risco que sobra:** contas falsas ainda ocupam as vagas.
 5. Resposta do primeiro pareamento perdida + troca de código não prende mais a vaga. Só neste ramo; a versão de teste do Renato não tem (é raro).
+
+## Ponto de parada (29/12, 23:52 UTC)
+No ar: versão 5c1a7887 de 28/12 (código antigo), 0 vagas, conferido de fora. A @46ba86c tem OK do Argus para o Renato e não foi publicada (comando negado nesta sessão pela trava automática). Ramo público @c5bc956 espera Argus, Judge (com relatório de impacto) e o sim do Renato. Versão de teste do app espera o card 657.
