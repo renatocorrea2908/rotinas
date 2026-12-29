@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS aceite (
   versao TEXT NOT NULL,
   em INTEGER NOT NULL
 );
+-- contas que já mandaram alguma foto (as que nunca mandaram somem em 7 dias)
+CREATE TABLE IF NOT EXISTS com_foto (
+  conta TEXT PRIMARY KEY
+);
 -- contas cujos hábitos já estão no objeto próprio. As tabelas evento e foto acima só servem às que faltam
 CREATE TABLE IF NOT EXISTS movida (
   conta TEXT PRIMARY KEY

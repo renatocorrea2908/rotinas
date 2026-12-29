@@ -101,7 +101,7 @@ assert.strictEqual((await a.sql.prepare('SELECT visto FROM conta').get()).visto,
 await req('PUT', '/v1/snapshot', c1, foto({}));
 assert((await a.sql.prepare('SELECT visto FROM conta').get()).visto > 5, 'enviar renova');
 await a.sql.exec('UPDATE conta SET visto = 0'); await a.limpar();
-for (const t of ['conta', 'foto', 'aceite', 'movida']) assert.strictEqual(await a.linhas(t), 0, t);
+for (const t of ['conta', 'foto', 'aceite', 'movida', 'com_foto']) assert.strictEqual(await a.linhas(t), 0, t);
 console.log('ok leitura não adia o apagamento; a limpeza apaga também o banco da conta');
 
 // conta criada antes do objeto próprio: hábitos passam para lá sem perder nada
@@ -122,6 +122,8 @@ assert.strictEqual((await a.sql.prepare("SELECT (SELECT COUNT(*) FROM foto) + (S
 assert.strictEqual(await (await req('GET', '/v1/snapshot', vl)).text(), inteira);
 assert.strictEqual((await req('PUT', '/v1/snapshot', v, foto({ v: 3 }))).status, 200);
 assert.strictEqual(await (await req('GET', '/v1/snapshot', vl)).text(), foto({ v: 3 }));
+await a.sql.exec('UPDATE conta SET criado = 0'); await a.limpar();
+assert.strictEqual(await a.linhas('conta'), 1, 'conta antiga não cai na regra dos 7 dias');
 console.log('ok conta antiga passa para o banco próprio sem perder dado');
 
 assert.strictEqual((await req('OPTIONS', '/v1/events')).status, 204);

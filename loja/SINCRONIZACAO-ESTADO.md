@@ -40,3 +40,10 @@ Testado em servidor local: conta criada com o código da @9abb987 e lida com o n
 **Sem volta simples:** depois de publicado, voltar ao código antigo deixaria os hábitos no objeto da conta e o código antigo não os leria. O app reenviaria a foto no dia seguinte; o histórico de eventos não voltaria.
 
 Falta: Argus v4 na diferença, Judge ler a diferença e o relatório de impacto. Nada publicado, nenhuma versão nova.
+
+## Itens do Argus v4 para abrir a todos (29/12)
+1. 100 fotos por conta por dia. **Risco que sobra, decisão do Renato:** cerca de 9 contas abusivas ainda param o dia (plano pago resolve).
+2. Limite de pedidos por IP antes do Worker: **não feito**. É uma regra no painel da Cloudflare, na conta dele; precisa de ok.
+3. No máximo 4 fotos chegando juntas (503, o app tenta de novo).
+4. Conta sem foto some em 7 dias. **Risco que sobra:** contas falsas ainda ocupam as vagas.
+5. Resposta do primeiro pareamento perdida + troca de código não prende mais a vaga. Só neste ramo; a versão de teste do Renato não tem (é raro).

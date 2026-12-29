@@ -150,6 +150,34 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
         assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual((await req(a, 'GET', '/v1/snapshot', leitor)).status, 200);
       }
     },
+    'v4-5. resposta do primeiro pareamento perdida e troca de código: a vaga não fica presa': async () => {
+      const { a, ctl, m } = app({ MAX_CONTAS: '1' });
+      ctl.perder = '/v1/pair'; await m.ativar(); assert(await m.trocarCodigo());
+      assert.strictEqual(m.estado().erro, null); assert.strictEqual(m.estado().on, true); assert.strictEqual(await conta(a, 'conta'), 1);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', m.estado().reader)).status, 200);
+    },
+    'v4-1. teto de fotos por conta por dia': async () => {
+      const a = ambiente(); const c = await parear(a);
+      for (let i = 0; i < 100; i++) assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', c.e, FOTO)).status, 200);
+      assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', c.e, FOTO)).status, 429);
+    },
+    'v4-3. no máximo 4 fotos chegando juntas': async () => {
+      const a = ambiente(); const contas = []; for (let i = 0; i < 6; i++) contas.push(await parear(a, '10.6.0.' + i));
+      // corpos que só terminam quando o teste manda
+      const soltar = [], corpo = () => new ReadableStream({ start(s) { soltar.push(() => { s.enqueue(new TextEncoder().encode(FOTO)); s.close(); }); } });
+      if (process.env.SYNC_DEV) return;
+      const pedidos = contas.map(c => a.buscar(U + '/v1/snapshot', { method: 'PUT', headers: { authorization: 'Bearer ' + c.e }, body: corpo(), duplex: 'half' }).then(r => r.status));
+      await new Promise(r => setTimeout(r, 200)); soltar.forEach(f => f());
+      assert.deepStrictEqual((await Promise.all(pedidos)).sort(), [200, 200, 200, 200, 503, 503]);
+      assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', contas[5].e, FOTO)).status, 200, 'depois libera');
+    },
+    'v4-4. conta que nunca mandou foto some em 7 dias': async () => {
+      const a = ambiente(); const vazia = await parear(a, '10.7.0.1'), usada = await parear(a, '10.7.0.2');
+      await req(a, 'PUT', '/v1/snapshot', usada.e, FOTO);
+      await a.sql.exec('UPDATE conta SET criado = criado - 8 * 86400'); await a.limpar();
+      assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual((await req(a, 'GET', '/v1/snapshot', usada.l)).status, 200);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', vazia.l)).status, 401);
+    },
     'sem vaga: avisa, nada é enviado e o app não insiste': async () => {
       const { a, m } = app({ MAX_CONTAS: '1' }); await parear(a); await m.ativar();
       assert.strictEqual(m.estado().erro, 'sem_vaga'); assert.strictEqual(m.estado().on, false); assert.strictEqual(m.estado().fila.length, 0);

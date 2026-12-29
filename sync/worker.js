@@ -5,11 +5,13 @@
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
 const MAX_FOTO = 4 * 1024 * 1024, MAX_EVENTOS = 128 * 1024, MAX_LOTE = 100, PARTE = 400000;
 const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], leitura: [600, 3600], eventos: [2 * 1024 * 1024, 86400],
-  quantidade: [2000, 86400], falhas48: [100, 600], pareamento48: [30, 3600], novas: [100, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
+  quantidade: [2000, 86400], falhas48: [100, 600], pareamento48: [30, 3600], novas: [100, 86400], fotos: [100, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
 // vagas calculadas contra o total do plano grátis (5 GB somando todos os objetos), 80% de uso,
 // e o pior caso por conta (foto de 4 MB + 1 MB de eventos + folga). MAX_CONTAS nunca passa disto
 const TETO_CONTAS = Math.floor(0.8 * 5e9 / (6 * 1024 * 1024));
-const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA;
+const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA, APAGAR_SEM_FOTO = 7 * DIA;
+// o banco central é um só e tem 128 MB: poucas fotos de até 4 MB chegando ao mesmo tempo
+const FOTOS_JUNTAS = 4;
 
 class Erro extends Error { constructor(status, codigo) { super(codigo); this.status = status; this.codigo = codigo; } }
 const agora = () => Math.floor(Date.now() / 1000);
@@ -160,7 +162,7 @@ async function apagar(db, req, env, ip) {
 // apaga os hábitos primeiro: se falhar no meio, a conta continua e o app pede de novo
 async function esquecer(db, env, conta) {
   await env.DADOS(conta).apagar();
-  await db.batch(['evento', 'foto', 'aceite', 'movida'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(conta))
+  await db.batch(['evento', 'foto', 'aceite', 'movida', 'com_foto'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(conta))
     .concat(db.prepare('DELETE FROM conta WHERE id = ?').bind(conta)));
 }
 
@@ -171,7 +173,8 @@ async function daConta(db, env, conta) {
   const foto = (await db.prepare('SELECT parte, corpo, recebido FROM foto WHERE conta = ?').bind(conta).all()).results;
   const eventos = (await db.prepare('SELECT seq, event_id, corpo, recebido FROM evento WHERE conta = ? ORDER BY seq').bind(conta).all()).results;
   await d.importar(foto, eventos); // se falhar, nada muda aqui e o próximo pedido tenta de novo
-  await db.batch(['DELETE FROM evento WHERE conta = ?', 'DELETE FROM foto WHERE conta = ?', 'INSERT OR IGNORE INTO movida (conta) VALUES (?)'].map(q => db.prepare(q).bind(conta)));
+  await db.batch(['DELETE FROM evento WHERE conta = ?', 'DELETE FROM foto WHERE conta = ?', 'INSERT OR IGNORE INTO movida (conta) VALUES (?)',
+    'INSERT OR IGNORE INTO com_foto (conta) VALUES (?)'].map(q => db.prepare(q).bind(conta))); // conta antiga não expira em 7 dias
   return d;
 }
 
@@ -187,6 +190,15 @@ async function receberEventos(db, req, env, conta) {
 }
 
 async function receberFoto(db, req, env, conta) {
+  // cada foto gravada gasta linhas da cota do dia, que é de todos
+  await contar(db, 'fotos', conta);
+  if (env.fotosAgora >= FOTOS_JUNTAS) throw new Erro(503, 'ocupado'); // o app tenta de novo
+  env.fotosAgora = (env.fotosAgora || 0) + 1;
+  try { return await guardarFoto(db, req, env, conta); }
+  finally { env.fotosAgora--; }
+}
+
+async function guardarFoto(db, req, env, conta) {
   const t = await lerTexto(req, MAX_FOTO);
   // o corpo não é interpretado aqui (limite de CPU do plano grátis); quem lê é o leitor
   if (!t.startsWith('{"schema":"be-your-hero/export"') || !t.endsWith('}')) throw new Erro(400, 'pedido_invalido');
@@ -197,6 +209,7 @@ async function receberFoto(db, req, env, conta) {
     partes.push(t.slice(i, f)); i = f;
   }
   await (await daConta(db, env, conta)).gravarFoto(partes, agora());
+  await db.prepare('INSERT OR IGNORE INTO com_foto (conta) SELECT id FROM conta WHERE id = ?').bind(conta).run();
   return json(200, { ok: true });
 }
 
@@ -229,7 +242,8 @@ async function rotear(req, env) {
 async function limpar(env) {
   const db = env.DB, t = agora();
   // poucas por vez (há um teto de chamadas entre objetos por execução); roda de hora em hora
-  const { results } = await db.prepare('SELECT id FROM conta WHERE visto < ? LIMIT 40').bind(t - APAGAR_SEM_USO).all();
+  // sem envio há 1 ano, ou nunca mandou foto em 7 dias (vaga presa à toa). Conta ainda não copiada não entra no segundo caso
+  const { results } = await db.prepare('SELECT id FROM conta WHERE visto < ? OR (criado < ? AND id IN (SELECT conta FROM movida) AND id NOT IN (SELECT conta FROM com_foto)) LIMIT 40').bind(t - APAGAR_SEM_USO, t - APAGAR_SEM_FOTO).all();
   for (const c of results) await esquecer(db, env, c.id);
   await db.batch([
     db.prepare('DELETE FROM evento WHERE recebido < ? OR conta NOT IN (SELECT id FROM conta)').bind(t - APAGAR_EVENTOS),

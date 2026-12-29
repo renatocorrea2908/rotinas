@@ -129,8 +129,8 @@ const SYNC = (() => {
     // troca de código sem resposta: o servidor pode já estar com o novo. Repetir é seguro
     async function concluirTroca() {
       try {
-        if (e.pareado || e.novo.enviada) { e.novo.enviada = true; gravar(); await chamar('POST', '/v1/rotate', e.device, JSON.stringify({ device_code: e.novo.device, reader_code: e.novo.reader })); e.pareado = true; }
-      } catch (x) { if (x.status !== 401) throw x; e.pareado = false; }
+        if (e.pareado || e.pedido || e.novo.enviada) { e.novo.enviada = true; gravar(); await chamar('POST', '/v1/rotate', e.device, JSON.stringify({ device_code: e.novo.device, reader_code: e.novo.reader })); e.pareado = true; }
+      } catch (x) { if (x.status !== 401) throw x; e.pareado = false; delete e.pedido; }
       e.device = e.novo.device; e.reader = e.novo.reader; delete e.novo; e.diaFoto = null; e.erro = null; gravar();
     }
 
@@ -144,7 +144,7 @@ const SYNC = (() => {
       }
       if (!e.on) return;
       if (e.novo) await concluirTroca();
-      if (!e.pareado || e.registrar) { await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader, consent_version: e.consent })); if (!e.on) return; e.pareado = true; delete e.registrar; gravar(); }
+      if (!e.pareado || e.registrar) { e.pedido = true; gravar(); await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader, consent_version: e.consent })); if (!e.on) return; e.pareado = true; delete e.registrar; gravar(); }
       while (e.on && e.fila.length) {
         const lote = e.fila.slice(0, LOTE);
         await chamar('POST', '/v1/events', e.device, JSON.stringify({ events: lote }));
