@@ -17,3 +17,10 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 - Motivo: o acesso não alcança o D1. Nada publicado.
 - `worker.js`, `schema.sql`, limites, `MAX_CONTAS=1` e app iguais. Novos: `sync/index.js`, `sync/adaptador.js`, `sync/teste/`, `sync/dev.test.mjs`.
 - Falta: Argus v4 conferir a diferença desde 24ed076; depois segredo, app no TestFlight/teste interno, instalar, só então `wrangler deploy` e ativar.
+
+## 29/12/2026: ponto de parada do Herus v3 (limite de contexto)
+- Serviço no ar, fechado (vaga 0), publicado pelo Jarvis e conferido de fora (lojas.yml `sync_conferir`, run 35). App não enviado às lojas.
+- T863, não começado: `exportar()` em `jornada/app.js` (perto da linha 1285) usa link de download, que não funciona no app instalado. Usar `NATIVE.compartilharArquivo(nome, texto)` quando `NATIVE.on`, como `exportarDados()` logo acima. Teste junto de `mobile/sync-web.test.js`.
+- T864, não começado: em `sync/worker.js`, `parear()` conta as contas e insere em dois passos (perto da linha 104): juntar num passo só. Ler os pedidos do Argus v4, preparar textos de privacidade e fichas (`loja/SINCRONIZACAO-TEXTOS.md`) para a Judge. Mudou o serviço: volta à revisão.
+- T266, não começado: listar o que falta para o lançamento e não depende do Renato (`loja/DIA-DA-PUBLICACAO.md`, `loja/PROXIMA-VERSAO.md`).
+- Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.
