@@ -10,7 +10,7 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   const a = ambiente();
   const b = await chromium.launch();
   let rede = true;
-  const abre = async (R, dados) => {
+  const abre = async (R, dados, plat = 'android') => {
     const ctx = await b.newContext({ serviceWorkers: 'block', timezoneId: 'America/Sao_Paulo', viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), erros = [], fora = [];
     p.on('pageerror', e => erros.push(e.message));
     await ctx.route('**/*', async r => {
@@ -21,15 +21,16 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
       const x = await a.buscar(q.url(), { method: q.method(), headers: await q.allHeaders(), body: q.postData() ?? undefined });
       r.fulfill({ status: x.status, headers: Object.fromEntries(x.headers), body: await x.text() });
     });
-    await p.addInitScript(d => {
+    await p.addInitScript(([d, plat]) => {
+      window.__plat = plat;
       if (d && !localStorage.getItem('jornada.v1')) localStorage.setItem('jornada.v1', d);
       const nada = async () => ({}); window.__arquivos = []; window.__pref = {};
-      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => window.__plat, Plugins: {
         App: { getInfo: async () => ({ version: '1.1.0', build: '1' }), addListener: () => { }, minimizeApp: nada },
         Preferences: { get: async ({ key }) => ({ value: window.__pref[key] || null }), set: async ({ key, value }) => { window.__pref[key] = value; } },
         Filesystem: { writeFile: async o => { window.__arquivos.push(o); return { uri: 'file:///' + o.path }; } }, Share: { share: nada },
       } };
-    }, dados || null);
+    }, [dados || null, plat]);
     await p.goto('http://app.local/'); await p.waitForTimeout(900);
     return { p, ctx, erros, fora };
   };
@@ -70,6 +71,20 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   assert(ex.completions.some(c => c.completed_at), 'marcação feita agora tem hora');
   if (process.env.EXEMPLO) fs.writeFileSync(process.env.EXEMPLO, arq.data);
   assert.deepStrictEqual(n.fora, []); console.log('ok exportar abre o compartilhamento, sem rede');
+
+  // backup no app instalado (Android e iPhone): vai pela folha de compartilhar e volta pelo importar
+  const dbAtual = await n.p.evaluate(() => localStorage.getItem('jornada.v1'));
+  for (const plat of ['android', 'ios']) {
+    const x = await abre(NOVA, dbAtual, plat); await limparTela(x.p); await x.p.evaluate(() => config());
+    await x.p.getByRole('button', { name: 'Exportar backup' }).click(); await dorme(300);
+    const b = await x.p.evaluate(() => window.__arquivos.at(-1));
+    assert(b, plat + ': nada foi compartilhado');
+    assert(/^jornada-backup-\d{4}-\d\d-\d\d\.json$/.test(b.path)); assert(!/byh[wr]_/.test(b.data), 'backup sem código de sincronização');
+    const j = JSON.parse(b.data), antes = JSON.parse(dbAtual);
+    assert.deepStrictEqual([j.perfil, j.itens, j.log, j.diario], [antes.perfil, antes.itens, antes.log, antes.diario]);
+    assert.deepStrictEqual(x.fora, []); await x.ctx.close();
+  }
+  console.log('ok exportar backup no app instalado (Android e iPhone)');
 
   // consentimento: recusar não liga
   await n.p.getByRole('button', { name: 'Ligar sincronização' }).click(); await dorme(200);

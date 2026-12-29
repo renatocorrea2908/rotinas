@@ -1284,6 +1284,8 @@ async function exportarDados() {
 
 async function exportar() {
   const data = JSON.stringify(db, null, 2), filename = 'jornada-backup-' + hoje() + '.json';
+  // no app instalado o link de download não faz nada: usa a folha de compartilhar
+  if (NATIVE.on) { try { await NATIVE.compartilharArquivo(filename, data); } catch (e) { toast('⚠️', 'Não consegui exportar.'); } return; }
   try { const dl = window.claude && claude.use ? await claude.use('downloads') : null; if (dl) { await dl.save({ filename, data }); return; } } catch (e) { return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));

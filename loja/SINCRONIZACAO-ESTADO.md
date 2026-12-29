@@ -10,8 +10,7 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
   4808668 (iPhone 95) e 3e3a7b1 (iPhone 1.0.2, na loja), com dados fictícios gravados pelo código de cada versão.
 - CPU (plano grátis, 10 ms): medido só o código do serviço, nesta máquina; mediana até 7,3 ms na foto de 3,6 MB.
   Confirmar em produção; se passar, o app envia a foto compactada e o serviço só repassa os bytes.
-- Fora desta entrega: "Exportar backup" não funciona no app instalado; conserto em `exportar()` (`jornada/app.js`):
-  no app, usar `NATIVE.compartilharArquivo(nome, data)`.
+- "Exportar backup" no app instalado: consertado (T863).
 
 ## 28/12/2026: banco trocado de D1 para Durable Object com SQLite
 - Motivo: o acesso não alcança o D1. Nada publicado.
@@ -20,7 +19,7 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 
 ## 29/12/2026: ponto de parada do Herus v3 (limite de contexto)
 - Serviço no ar, fechado (vaga 0), publicado pelo Jarvis e conferido de fora (lojas.yml `sync_conferir`, run 35). App não enviado às lojas.
-- T863, não começado: `exportar()` em `jornada/app.js` (perto da linha 1285) usa link de download, que não funciona no app instalado. Usar `NATIVE.compartilharArquivo(nome, texto)` quando `NATIVE.on`, como `exportarDados()` logo acima. Teste junto de `mobile/sync-web.test.js`.
+- T863, FEITO: `exportar()` usa a folha de compartilhar no app instalado; teste em `mobile/sync-web.test.js`. Falta conferir em aparelho de verdade (vai na próxima versão de teste).
 - T864, não começado: em `sync/worker.js`, `parear()` conta as contas e insere em dois passos (perto da linha 104): juntar num passo só. Ler os pedidos do Argus v4, preparar textos de privacidade e fichas (`loja/SINCRONIZACAO-TEXTOS.md`) para a Judge. Mudou o serviço: volta à revisão.
 - T266, não começado: listar o que falta para o lançamento e não depende do Renato (`loja/DIA-DA-PUBLICACAO.md`, `loja/PROXIMA-VERSAO.md`).
 - Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.
