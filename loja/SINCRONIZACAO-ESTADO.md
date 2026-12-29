@@ -23,3 +23,22 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 - T864, FEITO: `parear()` conta e reserva a vaga numa instrução (teste com banco lento: antes 8 de 8 entravam); textos e trocas de ficha em `SINCRONIZACAO-TEXTOS.md`. Os 5 itens do Argus v4 para abrir a todos estão feitos (`mobile/argus.test.js`, "abrir"). Com o plano grátis e um objeto só, cabem no máximo 127 contas. Falta: revisão, publicar de novo o serviço e novo build do app (`jornada/sync.js` mudou).
 - T266, FEITO: `loja/LANCAMENTO-PENDENCIAS.md`.
 - Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.
+
+## Teto de 127 contas: três saídas (29/12/2026)
+
+Vale só para a abertura geral. A primeira abertura é só para o Renato (1 vaga).
+Medido com `SYNC.montar`: cada marcação ocupa cerca de 175 bytes. Com 8 marcações por dia, a foto tem 0,5 MB em 1 ano e 1,5 MB em 3 anos; com 15 por dia, 2,9 MB em 3 anos.
+
+| Saída | Custo | Contas | Esforço (Herus + revisão do Argus) |
+|---|---|---|---|
+| A. Plano pago da Cloudflare | US$ 5/mês (inclui 5 GB; acima, US$ 0,20 por GB-mês) | cerca de 1.270 | 15 min |
+| B. Foto menor (limite de 4 MB para 2 MB) | zero | cerca de 190 | 30 min; 2 MB cobrem perto de 4 anos a 8 marcações por dia |
+| C. Um objeto por conta | zero | cerca de 635 (5 GB grátis no total) | 2 h |
+
+Recomendação: C. Não custa e multiplica o teto por 5. B ganha pouco. Acima de 635 contas, só com o A.
+
+Fontes (lidas em 29/12): developers.cloudflare.com/durable-objects/platform/limits/ e /pricing/. A documentação se contradiz sobre o limite por objeto no grátis (1 GB ou 10 GB); a conta usa 1 GB.
+
+## Parecer da Judge sobre os textos @9abb987 (29/12/2026)
+
+Versão pública: ainda não. Só para o Renato, com 1 vaga: pode seguir. Antes de abrir: itens A1 a A6 no código, três caixas de consentimento, testes, OK do Argus v4 na diferença e relatório de impacto (a Judge escreve). Nada disso foi implementado.
