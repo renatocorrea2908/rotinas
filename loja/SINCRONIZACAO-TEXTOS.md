@@ -40,6 +40,24 @@ Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como res
 Acrescentar onde hoje diz que os dados ficam no aparelho: "Seus dados ficam no aparelho. A sincronização com outro app é opcional e vem desligada."
 Posts e fichas com "Sem coleta de dados" precisam mudar antes da versão pública (Mark).
 
+## 7. Trocas exatas nas fichas (`loja/TEXTOS-DAS-LOJAS.md`), só na versão pública com sincronização
+**Comum, linha "Coleta de dados"**
+Hoje: "Nenhuma. (...) Apple: Dados não coletados."
+Proposta: "Só com a sincronização ligada (opcional, desligada por padrão): nome do herói, hábitos, marcações e progresso, para a função do app. Sem rastreamento, sem anúncios. Ver seções 4 e 5 deste arquivo."
+
+**Descrição completa (Google Play e App Store)**
+Hoje: "Sem conta, sem anúncios, sem rastreamento. Seus dados ficam no seu aparelho (e na cópia de segurança do próprio celular, se ela estiver ligada) e tudo funciona offline."
+Proposta: "Sem conta, sem anúncios, sem rastreamento. Seus dados ficam no seu aparelho (e na cópia de segurança do próprio celular, se ela estiver ligada) e o app funciona offline. A sincronização com outro app é opcional e vem desligada."
+
+**Notas para a revisão da Apple**
+Hoje: "All data stays on device; no network access is needed."
+Proposta: "Data stays on device by default and no network access is needed. An optional sync, off by default, can be enabled in Settings: after an on-screen consent, the hero name, habits, completions and progress are sent to our server (FineApps, on Cloudflare) so another app can read them with a pairing code. The user can delete the synced data in Settings."
+
+## 8. Outros lugares que dizem que nada é coletado
+- Site `fineapps.com.br/privacidade-be-your-hero` (trecho da seção 3; a frase atual da página não foi conferida daqui).
+- Play "Segurança dos dados" e Apple "Privacidade do app" (seções 4 e 5).
+- Posts com "Sem coleta de dados" (Mark).
+
 ## Pontos para a Judge
 - Nome de hábito é texto livre: pode revelar saúde ou religião (dado sensível). O consentimento acima basta?
 - Menores de idade: a sincronização deve pedir algo a mais?
