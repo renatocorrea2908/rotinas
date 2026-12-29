@@ -17,9 +17,9 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 - `worker.js`, `schema.sql`, limites, `MAX_CONTAS=1` e app iguais. Novos: `sync/index.js`, `sync/adaptador.js`, `sync/teste/`, `sync/dev.test.mjs`.
 - Falta: Argus v4 conferir a diferença desde 24ed076; depois segredo, app no TestFlight/teste interno, instalar, só então `wrangler deploy` e ativar.
 
-## 29/12/2026: ponto de parada do Herus v3 (limite de contexto)
+## 29/12/2026: ponto de parada do Herus v3
 - Serviço no ar, fechado (vaga 0), publicado pelo Jarvis e conferido de fora (lojas.yml `sync_conferir`, run 35). App não enviado às lojas.
 - T863, FEITO: `exportar()` usa a folha de compartilhar no app instalado; teste em `mobile/sync-web.test.js`. Falta conferir em aparelho de verdade (vai na próxima versão de teste).
-- T864, não começado: em `sync/worker.js`, `parear()` conta as contas e insere em dois passos (perto da linha 104): juntar num passo só. Ler os pedidos do Argus v4, preparar textos de privacidade e fichas (`loja/SINCRONIZACAO-TEXTOS.md`) para a Judge. Mudou o serviço: volta à revisão.
-- T266, não começado: listar o que falta para o lançamento e não depende do Renato (`loja/DIA-DA-PUBLICACAO.md`, `loja/PROXIMA-VERSAO.md`).
+- T864, FEITO: `parear()` conta e reserva a vaga numa instrução (teste com banco lento: antes 8 de 8 entravam); textos e trocas de ficha em `SINCRONIZACAO-TEXTOS.md`. Falta: itens do Argus v4 (pedidos ao Jarvis), revisão e publicar de novo.
+- T266, FEITO: `loja/LANCAMENTO-PENDENCIAS.md`.
 - Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.
