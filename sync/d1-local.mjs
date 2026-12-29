@@ -5,18 +5,27 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import worker from './worker.js';
 import { adaptador } from './adaptador.js';
+import { dados, ESQUEMA_CONTA } from './dados.js';
 
 const PADRAO = { MAX_CONTAS: '200', SEGREDO_IP: 'segredo-so-de-teste' };
 
-function emMemoria(extra) {
+function armazem(esquema) {
   const sql = new DatabaseSync(':memory:');
-  sql.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
-  const storage = {
+  sql.exec(esquema);
+  return { sql, storage: {
     sql: { exec: (q, ...a) => { const linhas = sql.prepare(q).all(...a); return { toArray: () => linhas }; } },
     transactionSync: f => { sql.exec('BEGIN'); try { const r = f(); sql.exec('COMMIT'); return r; } catch (e) { sql.exec('ROLLBACK'); throw e; } },
-  };
-  const env = Object.assign({ DB: adaptador(storage) }, PADRAO, extra);
-  return { env, sql, buscar: (url, o = {}) => worker.fetch(new Request(url, o), env), limpar: () => worker.scheduled({}, env) };
+  } };
+}
+
+function emMemoria(extra) {
+  const { sql, storage } = armazem(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  const contas = new Map();
+  const DADOS = id => { if (!contas.has(id)) { const c = armazem(ESQUEMA_CONTA); contas.set(id, Object.assign(dados(adaptador(c.storage)), { sql: c.sql })); } return contas.get(id); };
+  const env = Object.assign({ DB: adaptador(storage), DADOS }, PADRAO, extra);
+  // linhas de uma tabela somando o banco central e os das contas
+  const linhas = t => (t === 'foto' || t === 'evento' ? [...contas.values()].map(c => c.sql) : []).concat(sql).reduce((n, b) => n + b.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0);
+  return { env, sql, linhas, buscar: (url, o = {}) => worker.fetch(new Request(url, o), env), limpar: () => worker.scheduled({}, env) };
 }
 
 function noObjeto(dev, extra) {
@@ -32,6 +41,7 @@ function noObjeto(dev, extra) {
   const env = { DB: { ...original } };
   return {
     env,
+    linhas: t => interno('/__linhas', { t }).then(r => r.n),
     sql: { exec: q => consulta(q), prepare: q => ({ get: async (...a) => (await consulta(q, a))[0], all: (...a) => consulta(q, a) }) },
     lote: lista => interno('/__lote', { lista }),
     limpar: () => interno('/__limpar'),

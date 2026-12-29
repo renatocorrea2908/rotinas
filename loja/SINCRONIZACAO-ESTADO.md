@@ -23,3 +23,20 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 - T864, FEITO: `parear()` conta e reserva a vaga numa instrução (teste com banco lento: antes 8 de 8 entravam); textos e trocas de ficha em `SINCRONIZACAO-TEXTOS.md`. Os 5 itens do Argus v4 para abrir a todos estão feitos (`mobile/argus.test.js`, "abrir"). Com o plano grátis e um objeto só, cabem no máximo 127 contas. Falta: revisão, publicar de novo o serviço e novo build do app (`jornada/sync.js` mudou).
 - T266, FEITO: `loja/LANCAMENTO-PENDENCIAS.md`.
 - Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.
+
+## Ramo claude/byh-sincronizacao-publica (29/12, saído da @9abb987)
+
+A @9abb987 não muda: é a que o Argus v4 lê para o uso do Renato. Este ramo é a versão para abrir a outras pessoas.
+
+**Entrou:** A1, A4, A5 (tela de consentimento nova); A2 (os 12 meses contam só pelos envios do app); A3 (desligar oferece apagar); A6 (aviso de sem vaga, o app não insiste); três caixas, com versão e data gravadas no servidor; um objeto por conta.
+
+**Nenhum de A1 a A6 é necessário para o uso do Renato com 1 vaga.** Ele já pode apagar pelo botão atual.
+
+**Objeto por conta:** o objeto único fica só com códigos, vagas e limites. Os hábitos de cada conta vão para o objeto dela. Teto: 635 contas no plano grátis.
+
+**Como a conta do Renato passa sem perder dado:** no primeiro envio ou leitura depois da publicação, o servidor copia foto e eventos para o objeto da conta e só então apaga do objeto único. Se a cópia falhar, nada é apagado e o pedido seguinte tenta de novo. Os códigos não mudam e o outro app não precisa parear de novo. O app que ele já tem segue funcionando. Quando instalar a versão nova, o app pede o consentimento antes de voltar a enviar.
+Testado em servidor local: conta criada com o código da @9abb987 e lida com o novo, no mesmo armazenamento: foto e eventos idênticos.
+
+**Sem volta simples:** depois de publicado, voltar ao código antigo deixaria os hábitos no objeto da conta e o código antigo não os leria. O app reenviaria a foto no dia seguinte; o histórico de eventos não voltaria.
+
+Falta: Argus v4 na diferença, Judge ler a diferença e o relatório de impacto. Nada publicado, nenhuma versão nova.

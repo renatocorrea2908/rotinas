@@ -1,40 +1,43 @@
-# Textos propostos para a sincronização — AGUARDAM APROVAÇÃO (Judge e Renato)
+# Textos da sincronização — versão pública (parecer da Judge de 29/12 aplicado; falta ela ler a diferença)
 
-Nada daqui foi publicado. A tela de consentimento está escrita no código do ramo, como proposta.
+Nada daqui foi publicado.
 
-## 1. Tela de consentimento (no app)
-**Sincronizar com outro app**
-É opcional e está desligado. Se você ativar:
-- **Sai do aparelho:** o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho (Android ou iPhone).
-- **Não sai:** diário, humor, anotações, missões, épicos, prêmios e compras.
-- **Vai para:** um servidor da FineApps, na Cloudflare, que pode ficar fora do Brasil.
-- **Quem lê:** só quem tiver o código de pareamento que você copiar.
-- Sem conta, sem e-mail. Você pode desligar e apagar quando quiser.
+## 1. Tela de consentimento (no app: `syncConsentir` em `jornada/app.js`)
+Texto da parte C do parecer, com três caixas que nascem desmarcadas. "Ativar sincronização" só funciona com as três.
+Versão do texto: `SYNC.CONSENTIMENTO` (2026-12-29). Mudou o texto, mude a data: o app para de enviar e pergunta de novo. O servidor guarda versão e data em cada conta; apagar a conta apaga também.
 
-Botões: "Ativar sincronização" / "Agora não"
+## 2. Frase em Configurações → Seus dados (já no código)
+"Ficam salvos neste aparelho. Só saem se você exportar, ligar a sincronização ou usar a cópia de segurança do próprio aparelho."
 
-## 2. Frase em Configurações → Seus dados
-Hoje: "Ficam salvos neste aparelho. Faça backup de vez em quando."
-Proposta: "Ficam salvos neste aparelho. Só saem se você exportar ou ligar a sincronização." (ainda não alterada no código)
+## 3. Política de privacidade (fineapps.com.br/privacidade-be-your-hero; a página não está neste repositório)
+Trocas:
+- **Resumo e descrição:** "O Be Your Hero não vende seus dados nem mostra anúncios. O que você registra fica no seu aparelho. Só enviamos dados a um servidor nosso se você ligar a sincronização, que é opcional."
+- **Item 2, fim:** "Não existe conta nem login. Sem a sincronização, a FineApps não recebe nem acessa essas informações."
+- **Item 4:** depois de "bibliotecas de terceiros que enviem dados", trocar por "e funciona sem internet. Os serviços externos são o sistema de compras da loja, se você comprar o Legend, e a Cloudflare, se você ligar a sincronização."
+- **Item 6:** "A sincronização é só para maiores de 18 anos. Sem ela, o aplicativo não envia dados de ninguém, inclusive de menores."
+- **Item 7, acrescentar:** "Se a sincronização estiver ligada, apague os dados do servidor antes de desinstalar. Desinstalar não os apaga na hora: eles são eliminados 12 meses depois do último envio."
+- **Data de vigência:** o dia em que a versão com sincronização sair.
 
-## 3. Política de privacidade (trecho a acrescentar em fineapps.com.br/privacidade-be-your-hero)
+Seção nova:
+
 **Sincronização com outro app (opcional)**
-Por padrão, o Be Your Hero não envia seus dados à FineApps. Se você ligar a sincronização, enviamos a um servidor nosso: o nome do herói, nível, forma, XP, ouro e sequência; o nome, a área e os dias de cada hábito; e as marcações, com data, hora e XP. Também seguem o fuso horário, a versão do app e o sistema do aparelho. Não enviamos diário, humor, anotações, missões, épicos, prêmios, compras, e-mail, localização ou identificador de publicidade.
-Finalidade: levar seus hábitos ao app que você escolher. Base legal: seu consentimento, que você pode retirar a qualquer momento desligando a sincronização.
-Operador: Cloudflare, Inc. Os dados podem ser armazenados fora do Brasil.
-Acesso: quem tiver o código de pareamento consegue ler os dados. Guarde-o como uma senha. Gerar um novo código invalida o anterior.
-Exclusão: "Apagar meus dados sincronizados" remove do servidor tudo o que está ligado ao seu código; "Apagar tudo e recomeçar" faz o mesmo. Desligar para o envio, mas não apaga. Apagamos sozinhos os dados sem uso há 12 meses e o histórico de eventos com mais de 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 30 dias.
+Por padrão, o Be Your Hero não envia seus dados à FineApps. Se você ligar a sincronização, enviamos a um servidor nosso: o nome, o nível, a forma, o XP, o ouro e a sequência do herói; todos os seus hábitos (nome, área, dias e datas), inclusive os arquivados; todas as marcações, desde o início (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho. Não enviamos diário, humor, anotações, missões, épicos, prêmios, compras, e-mail, localização ou identificador de publicidade.
+Finalidade: levar seus hábitos ao app que você escolher. Base legal: seu consentimento específico, inclusive para dados sensíveis e para o armazenamento fora do Brasil. Para retirá-lo, use "Desligar e apagar do servidor".
+Operador: Cloudflare, Inc. Os dados ficam fora do Brasil.
+Acesso: quem tiver o código de pareamento consegue ler os dados. A FineApps e a Cloudflare têm acesso técnico e só o usam para manter o serviço. Guarde o código como uma senha. Gerar um novo código invalida o anterior. O outro app segue as regras dele: apagar aqui não apaga o que ele já copiou.
+Exclusão: "Desligar e apagar do servidor", "Apagar meus dados sincronizados" ou "Apagar tudo e recomeçar" removem do servidor tudo o que está ligado ao seu código. "Só desligar" para o envio, mas não apaga. Apagamos sozinhos os dados 12 meses depois do último envio do app. O histórico de eventos, que pode incluir hábitos já apagados ou renomeados, é eliminado em até 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 30 dias.
+Guardamos a versão e a data do seu consentimento enquanto os dados existirem.
 Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 30 dias).
+Para exercer seus direitos: privacidade@fineapps.com.br. Não envie o código de pareamento por e-mail.
 
-## 4. Google Play — Segurança dos dados (quando for publicar)
-- O app coleta dados: **Sim**. Compartilha com terceiros: **Não** (Cloudflare é operador).
-- **Informações pessoais → Nome** (nome do herói): coleta opcional, finalidade "Funcionalidade do app".
-- **Atividade no app → Outro conteúdo gerado pelo usuário** (hábitos, marcações, progresso): coleta opcional, "Funcionalidade do app".
+## 4. Google Play — Segurança dos dados (proposta; conferir as definições na tela e mandar à Judge antes de enviar)
+- Coleta: **Sim**. Compartilha com terceiros: **Não** (Cloudflare é operador).
+- Nome, Outro conteúdo gerado pelo usuário, Informações de condicionamento físico e IDs do usuário, **todos opcionais**, "Funcionalidade do app".
 - Criptografado em trânsito: **Sim**. O usuário pode pedir exclusão: **Sim** (no próprio app).
 
-## 5. App Store — Rótulo de privacidade (quando for publicar)
-- Dados coletados: **Nome** e **Outro conteúdo do usuário**; finalidade "Funcionalidade do app"; **não** usados para rastreamento.
-- **Vinculados ao usuário:** sim, por cautela (ficam agrupados pelo código e incluem o nome do herói). Judge decide.
+## 5. App Store — Privacidade do app
+- **Nome**, **Outro conteúdo do usuário**, **Condicionamento físico** (Fitness) e **ID do usuário**.
+- Finalidade "Funcionalidade do app"; vinculados ao usuário: sim; sem rastreamento.
 
 ## 6. Ficha das lojas
 Acrescentar onde hoje diz que os dados ficam no aparelho: "Seus dados ficam no aparelho. A sincronização com outro app é opcional e vem desligada."
@@ -51,15 +54,12 @@ Proposta: "Sem conta, sem anúncios, sem rastreamento. Seus dados ficam no seu a
 
 **Notas para a revisão da Apple**
 Hoje: "All data stays on device; no network access is needed."
-Proposta: "Data stays on device by default and no network access is needed. An optional sync, off by default, can be enabled in Settings: after an on-screen consent, the hero name, habits, completions and progress are sent to our server (FineApps, on Cloudflare) so another app can read them with a pairing code. The user can delete the synced data in Settings."
+Proposta: "Data stays on device by default and no network access is needed. An optional sync, off by default, can be enabled in Settings: for users aged 18 or over, after an on-screen consent, the hero name, habits, completions and progress are sent to our server (FineApps, on Cloudflare) so another app can read them with a pairing code. The user can delete the synced data in Settings."
 
 ## 8. Outros lugares que dizem que nada é coletado
-- Site `fineapps.com.br/privacidade-be-your-hero` (trecho da seção 3; a frase atual da página não foi conferida daqui).
+- Site `fineapps.com.br/privacidade-be-your-hero` (seção 3).
 - Play "Segurança dos dados" e Apple "Privacidade do app" (seções 4 e 5).
 - Posts com "Sem coleta de dados" (Mark).
 
-## Pontos para a Judge
-- Nome de hábito é texto livre: pode revelar saúde ou religião (dado sensível). O consentimento acima basta?
-- Menores de idade: a sincronização deve pedir algo a mais?
-- Transferência internacional (Cloudflare sem banco no Brasil).
-- Prazo das cópias de recuperação passou de 7 para 30 dias (troca do banco em 28/12): a Judge lê antes da versão pública.
+## Ordem para abrir
+Política no ar e formulários das lojas prontos antes de a versão ficar disponível. Não divulgar o recurso nas fichas enquanto houver poucas vagas. Falta o relatório de impacto (a Judge escreve).

@@ -36,7 +36,7 @@ try {
   // 1. configuração de produção: vaga única disputada, reinício, limpeza por cron, objeto sem acesso direto
   p = await subir(join(AQUI, 'wrangler.toml'), vars);
   const pares = [0, 1].map(() => ({ e: cod('byhw_'), l: cod('byhr_') }));
-  const st = await Promise.all(pares.map(c => req('POST', '/v1/pair', c.e, JSON.stringify({ reader_code: c.l })).then(r => r.status)));
+  const st = await Promise.all(pares.map(c => req('POST', '/v1/pair', c.e, JSON.stringify({ reader_code: c.l, consent_version: '2026-12-29' })).then(r => r.status)));
   assert.deepStrictEqual([...st].sort(), [201, 503]);
   console.log('ok dois pedidos ao mesmo tempo: só um ocupa a vaga');
   const dono = pares[st.indexOf(201)];
@@ -45,7 +45,7 @@ try {
   console.log('ok produção não tem rota para o banco');
   await descer(p); p = await subir(join(AQUI, 'wrangler.toml'), vars);
   assert.strictEqual(await (await req('GET', '/v1/snapshot', dono.l)).text(), FOTO);
-  assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), JSON.stringify({ reader_code: cod('byhr_') }))).status, 503);
+  assert.strictEqual((await req('POST', '/v1/pair', cod('byhw_'), JSON.stringify({ reader_code: cod('byhr_'), consent_version: '2026-12-29' }))).status, 503);
   console.log('ok dados e vaga sobrevivem a reinício');
   assert.strictEqual((await fetch(DEV + '/__scheduled?cron=17+*+*+*+*')).status, 200);
   assert.strictEqual((await req('GET', '/v1/snapshot', dono.l)).status, 200);

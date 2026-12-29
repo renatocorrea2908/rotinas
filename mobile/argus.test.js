@@ -6,8 +6,9 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
 
 (async () => {
   const { ambiente } = await import('../sync/d1-local.mjs');
-  const conta = async (a, t) => (await a.sql.prepare(`SELECT COUNT(*) n FROM ${t}`).get()).n;
-  const req = (a, metodo, rota, codigo, corpo, ip = '10.0.0.1') => a.buscar(U + rota, { method: metodo, headers: Object.assign({ 'cf-connecting-ip': ip }, codigo ? { authorization: 'Bearer ' + codigo } : {}), body: corpo === undefined ? undefined : typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
+  const conta = async (a, t) => a.linhas(t); // soma o banco central e os das contas
+  const aceite = (rota, c) => rota === '/v1/pair' && c ? Object.assign({ consent_version: SYNC.CONSENTIMENTO }, c) : c;
+  const req = (a, metodo, rota, codigo, corpo, ip = '10.0.0.1') => (corpo = aceite(rota, corpo), a.buscar(U + rota, { method: metodo, headers: Object.assign({ 'cf-connecting-ip': ip }, codigo ? { authorization: 'Bearer ' + codigo } : {}), body: corpo === undefined ? undefined : typeof corpo === 'string' ? corpo : JSON.stringify(corpo) }));
   const parear = async (a, ip) => { const e = cod('byhw_'), l = cod('byhr_'); const r = await req(a, 'POST', '/v1/pair', e, { reader_code: l }, ip); return { e, l, status: r.status }; };
   const FOTO = '{"schema":"be-your-hero/export","v":1}';
 
@@ -49,11 +50,15 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       assert.strictEqual(await conta(a, 'conta'), 0); assert.strictEqual(await conta(a, 'foto'), 0);
     },
     '3. envio em curso durante o apagar não deixa órfão, e a limpeza remove órfão': async () => {
-      for (const [rota, corpo] of [['PUT /v1/snapshot', FOTO], ['POST /v1/events', { events: [{ event_id: 'a', type: 'x' }] }]]) {
+      for (const [rota, corpo, grava] of [['PUT /v1/snapshot', FOTO, 'gravarFoto'], ['POST /v1/events', { events: [{ event_id: 'a', type: 'x' }] }, 'gravarEventos']]) {
         const a = ambiente(); const c = await parear(a);
-        const original = a.env.DB.batch;
-        a.env.DB.batch = async l => { await a.sql.exec('DELETE FROM conta'); return original(l); }; // apagaram entre a conferência e a gravação
+        // apagaram entre a conferência do código e a gravação (só dá para forçar com o banco em memória)
+        if (!process.env.SYNC_DEV) {
+          const original = a.env.DADOS; let uma = true;
+          a.env.DADOS = id => { const d = original(id); return Object.assign({}, d, { [grava]: async (...x) => { if (uma) { uma = false; await req(a, 'DELETE', '/v1/data', c.e); } return d[grava](...x); } }); };
+        }
         const [met, path] = rota.split(' '); await req(a, met, path, c.e, corpo);
+        if (process.env.SYNC_DEV) await req(a, 'DELETE', '/v1/data', c.e);
         assert.strictEqual((await conta(a, 'foto')) + (await conta(a, 'evento')), 0, rota);
       }
       const a = ambiente(); await a.sql.exec("INSERT INTO foto VALUES ('x',0,'{}',9999999999); INSERT INTO evento (conta,event_id,corpo,recebido) VALUES ('x','a','{}',9999999999)");
@@ -62,11 +67,11 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
     '4a. uma conta não acumula eventos sem limite': async () => {
       const a = ambiente(); const c = await parear(a);
       for (let i = 0; i < 40; i++) assert.strictEqual((await req(a, 'POST', '/v1/events', c.e, { events: [{ event_id: 'g' + i, type: 'x', p: 'a'.repeat(120000) }] })).status, 200);
-      const bytes = (await a.sql.prepare('SELECT COALESCE(SUM(length(corpo)),0) n FROM evento').get()).n;
-      assert(bytes <= 1024 * 1024, 'guardado: ' + bytes);
-      const antes = (await a.sql.prepare('SELECT MAX(seq) n FROM evento').get()).n;
+      const guardados = async () => (await (await req(a, 'GET', '/v1/events', c.l)).json());
+      const g = await guardados(), bytes = g.events.reduce((n, v) => n + JSON.stringify(v).length, 0);
+      assert(g.events.length && bytes <= 1024 * 1024, 'guardado: ' + bytes);
       await req(a, 'POST', '/v1/events', c.e, { events: [{ event_id: 'depois', type: 'x', p: 'a'.repeat(120000) }] });
-      assert.strictEqual((await a.sql.prepare('SELECT MAX(seq) n FROM evento').get()).n, antes, 'passou do teto do dia: não grava');
+      assert.strictEqual((await guardados()).next_after, g.next_after, 'passou do teto do dia: não grava');
       assert.strictEqual((await req(a, 'PUT', '/v1/snapshot', c.e, FOTO)).status, 200, 'a foto continua entrando');
     },
     '4b. um bloco IPv6 /64 conta como uma origem só': async () => {
@@ -114,7 +119,7 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       const lote = i => ({ events: Array.from({ length: 100 }, (_, j) => ({ event_id: i + '-' + j, type: 'x' })) });
       for (let i = 0; i < 20; i++) assert.strictEqual((await (await req(a, 'POST', '/v1/events', c.e, lote(i))).json()).stored, undefined);
       const r = await req(a, 'POST', '/v1/events', c.e, lote(99)); assert.strictEqual(r.status, 200); assert.strictEqual((await r.json()).stored, false);
-      assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM evento').get()).n, 2000);
+      assert.strictEqual(await conta(a, 'evento'), 2000);
     },
     'abrir 2a. um bloco IPv6 /48 tem limite somado': async () => {
       const a = ambiente();
@@ -132,7 +137,7 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
     },
     'abrir 3. vagas limitadas pelo tamanho do banco': async () => {
       const a = ambiente({ MAX_CONTAS: '100000' });
-      await a.sql.exec("WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 127) INSERT INTO conta SELECT 'c' || i, 'e' || i, 'l' || i, 0, 9999999999 FROM s");
+      await a.sql.exec("WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 635) INSERT INTO conta SELECT 'c' || i, 'e' || i, 'l' || i, 0, 9999999999 FROM s");
       assert.strictEqual((await parear(a)).status, 503);
     },
     'abrir 4. troca com resposta perdida é concluída antes de enviar ou parear': async () => {
@@ -144,6 +149,11 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
         assert.strictEqual(m.estado().erro, null, depois); assert.strictEqual(m.estado().on, true); assert.strictEqual(m.estado().reader, leitor);
         assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual((await req(a, 'GET', '/v1/snapshot', leitor)).status, 200);
       }
+    },
+    'sem vaga: avisa, nada é enviado e o app não insiste': async () => {
+      const { a, m } = app({ MAX_CONTAS: '1' }); await parear(a); await m.ativar();
+      assert.strictEqual(m.estado().erro, 'sem_vaga'); assert.strictEqual(m.estado().on, false); assert.strictEqual(m.estado().fila.length, 0);
+      await m.enviar(true); assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual(await conta(a, 'foto'), 0);
     },
     'vaga única: ativar, trocar código, apagar e ativar de novo': async () => {
       const { a, ctl, m } = app({ MAX_CONTAS: '1' });

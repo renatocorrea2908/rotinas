@@ -1,14 +1,14 @@
-/* Serviço de sincronização do Be Your Hero (Cloudflare Workers + SQLite de um Durable Object).
+/* Serviço de sincronização do Be Your Hero (Cloudflare Workers + Durable Objects com SQLite).
+   Este banco (um só) guarda códigos, vagas e limites; os hábitos de cada conta ficam no objeto dela (dados.js).
    O app grava com o código do aparelho; o leitor só lê, com o código de leitura.
    Regra: nenhum conteúdo de hábito, código ou IP vai para log. Este arquivo não escreve log. */
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
 const MAX_FOTO = 4 * 1024 * 1024, MAX_EVENTOS = 128 * 1024, MAX_LOTE = 100, PARTE = 400000;
 const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], leitura: [600, 3600], eventos: [2 * 1024 * 1024, 86400],
   quantidade: [2000, 86400], falhas48: [100, 600], pareamento48: [30, 3600], novas: [100, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
-const MAX_GUARDADO = 1024 * 1024; // eventos guardados por conta; os mais antigos saem (a foto é a verdade)
-// vagas calculadas contra o banco: um objeto no plano grátis (1 GB, o menor número da documentação), 80% de uso,
+// vagas calculadas contra o total do plano grátis (5 GB somando todos os objetos), 80% de uso,
 // e o pior caso por conta (foto de 4 MB + 1 MB de eventos + folga). MAX_CONTAS nunca passa disto
-const TETO_CONTAS = Math.floor(0.8 * 1e9 / (6 * 1024 * 1024));
+const TETO_CONTAS = Math.floor(0.8 * 5e9 / (6 * 1024 * 1024));
 const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA;
 
 class Erro extends Error { constructor(status, codigo) { super(codigo); this.status = status; this.codigo = codigo; } }
@@ -75,7 +75,8 @@ async function exigir(db, req, papel, ip) {
   const c = await contaDe(db, papel, codigoDe(req));
   if (!c) { await errou(db, ip); throw new Erro(401, 'codigo_invalido'); }
   await contar(db, papel === 'leitura' ? 'leitura' : 'conta', c.id);
-  await db.prepare('UPDATE conta SET visto = ? WHERE id = ? AND visto < ?').bind(agora(), c.id, agora() - 3600).run();
+  // o prazo de 12 meses conta só pelos envios do app: ler não renova
+  if (papel === 'escrita') await db.prepare('UPDATE conta SET visto = ? WHERE id = ? AND visto < ?').bind(agora(), c.id, agora() - 3600).run();
   return c.id;
 }
 
@@ -102,15 +103,20 @@ async function lerJSON(req, max) {
 
 async function parear(db, req, env, ip) {
   await barrado(db, ip);
-  const escrita = codigoDe(req), { reader_code: leitura } = await lerJSON(req, 1024);
+  const escrita = codigoDe(req), { reader_code: leitura, consent_version: versao } = await lerJSON(req, 1024);
+  const aceitou = typeof versao === 'string' && /^[0-9A-Za-z.-]{1,20}$/.test(versao);
+  const aceitar = id => db.prepare('INSERT INTO aceite (conta, versao, em) VALUES (?, ?, ?) ON CONFLICT(conta) DO UPDATE SET versao = excluded.versao, em = excluded.em WHERE versao <> excluded.versao').bind(id, versao, agora()).run();
   if (!CODIGO.escrita.test(escrita) || !CODIGO.leitura.test(leitura || '')) { await errou(db, ip); throw new Erro(400, 'codigo_invalido'); }
   await contar(db, 'pareamento', ip.um);
   await contar(db, 'pareamento48', ip.rede);
   const he = await resumo(escrita), hl = await resumo(leitura);
-  if (await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first()) {
-    await db.prepare('UPDATE conta SET leitura = ?, visto = ? WHERE escrita = ?').bind(hl, agora(), he).run();
+  const ja = await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first();
+  if (ja) {
+    await db.prepare('UPDATE conta SET leitura = ?, visto = ? WHERE id = ?').bind(hl, agora(), ja.id).run();
+    if (aceitou) await aceitar(ja.id);
     return json(200, { ok: true });
   }
+  if (!aceitou) throw new Erro(400, 'sem_consentimento'); // conta nova só com consentimento registrado
   await contar(db, 'novas', 'todas');
   // conta e reserva a vaga numa instrução só: pedidos simultâneos não passam do limite
   const nova = await db.prepare('INSERT INTO conta (id, escrita, leitura, criado, visto) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM conta) < ? ON CONFLICT(escrita) DO UPDATE SET leitura = excluded.leitura, visto = excluded.visto RETURNING id')
@@ -120,6 +126,8 @@ async function parear(db, req, env, ip) {
     if (await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first()) return json(200, { ok: true });
     throw new Erro(503, 'sem_vaga');
   }
+  await db.prepare('INSERT OR IGNORE INTO movida (conta) VALUES (?)').bind(nova.id).run(); // conta nova não tem o que copiar
+  await aceitar(nova.id);
   return json(201, { ok: true });
 }
 
@@ -139,31 +147,46 @@ async function trocar(db, req, ip) {
   return json(200, { ok: true });
 }
 
-async function apagar(db, req, ip) {
+async function apagar(db, req, env, ip) {
   await barrado(db, ip);
   const codigo = codigoDe(req);
   if (!CODIGO.escrita.test(codigo)) { await errou(db, ip); throw new Erro(401, 'codigo_invalido'); }
   const c = await contaDe(db, 'escrita', codigo);
-  if (c) await db.batch(['evento', 'foto'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(c.id))
-    .concat(db.prepare('DELETE FROM conta WHERE id = ?').bind(c.id)));
+  if (c) await esquecer(db, env, c.id);
   else await errou(db, ip); // nada guardado com este código
   return json(200, { deleted: true });
 }
 
-async function receberEventos(db, req, conta) {
+// apaga os hábitos primeiro: se falhar no meio, a conta continua e o app pede de novo
+async function esquecer(db, env, conta) {
+  await env.DADOS(conta).apagar();
+  await db.batch(['evento', 'foto', 'aceite', 'movida'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(conta))
+    .concat(db.prepare('DELETE FROM conta WHERE id = ?').bind(conta)));
+}
+
+// o banco da conta. Conta criada antes do objeto próprio: copia tudo para lá e só então apaga daqui
+async function daConta(db, env, conta) {
+  const d = env.DADOS(conta);
+  if (await db.prepare('SELECT conta FROM movida WHERE conta = ?').bind(conta).first()) return d;
+  const foto = (await db.prepare('SELECT parte, corpo, recebido FROM foto WHERE conta = ?').bind(conta).all()).results;
+  const eventos = (await db.prepare('SELECT seq, event_id, corpo, recebido FROM evento WHERE conta = ? ORDER BY seq').bind(conta).all()).results;
+  await d.importar(foto, eventos); // se falhar, nada muda aqui e o próximo pedido tenta de novo
+  await db.batch(['DELETE FROM evento WHERE conta = ?', 'DELETE FROM foto WHERE conta = ?', 'INSERT OR IGNORE INTO movida (conta) VALUES (?)'].map(q => db.prepare(q).bind(conta)));
+  return d;
+}
+
+async function receberEventos(db, req, env, conta) {
   const { events } = await lerJSON(req, MAX_EVENTOS);
   if (!Array.isArray(events) || events.length > MAX_LOTE || !events.every(v => v && typeof v.event_id === 'string' && v.event_id.length <= 64 && typeof v.type === 'string')) throw new Erro(400, 'pedido_invalido');
   if (!events.length) return json(200, { ok: true });
   const corpos = events.map(v => JSON.stringify(v));
   // passou do teto do dia: responde ok sem guardar, para não segurar a foto na fila do app
   if (!await somar(db, 'quantidade', conta, events.length) || !await somar(db, 'eventos', conta, corpos.reduce((s, c) => s + c.length, 0))) return json(200, { ok: true, stored: false });
-  // a conta é conferida dentro da gravação: um apagar no meio do envio não deixa sobra
-  await db.batch(events.map((v, i) => db.prepare('INSERT OR IGNORE INTO evento (conta, event_id, corpo, recebido) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM conta WHERE id = ?)').bind(conta, v.event_id, corpos[i], agora(), conta))
-    .concat(db.prepare('DELETE FROM evento WHERE conta = ? AND seq IN (SELECT seq FROM (SELECT seq, SUM(length(CAST(corpo AS BLOB))) OVER (ORDER BY seq DESC) AS total FROM evento WHERE conta = ?) WHERE total > ?)').bind(conta, conta, MAX_GUARDADO)));
+  await (await daConta(db, env, conta)).gravarEventos(events.map((v, i) => [v.event_id, corpos[i]]), agora());
   return json(200, { ok: true });
 }
 
-async function receberFoto(db, req, conta) {
+async function receberFoto(db, req, env, conta) {
   const t = await lerTexto(req, MAX_FOTO);
   // o corpo não é interpretado aqui (limite de CPU do plano grátis); quem lê é o leitor
   if (!t.startsWith('{"schema":"be-your-hero/export"') || !t.endsWith('}')) throw new Erro(400, 'pedido_invalido');
@@ -173,20 +196,19 @@ async function receberFoto(db, req, conta) {
     const u = t.charCodeAt(f - 1); if (f < t.length && u >= 0xd800 && u <= 0xdbff) f--; // não corta um emoji ao meio
     partes.push(t.slice(i, f)); i = f;
   }
-  await db.batch([db.prepare('DELETE FROM foto WHERE conta = ?').bind(conta)]
-    .concat(partes.map((c, i) => db.prepare('INSERT INTO foto (conta, parte, corpo, recebido) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM conta WHERE id = ?)').bind(conta, i, c, agora(), conta))));
+  await (await daConta(db, env, conta)).gravarFoto(partes, agora());
   return json(200, { ok: true });
 }
 
-async function entregarFoto(db, conta) {
-  const { results } = await db.prepare('SELECT corpo, recebido FROM foto WHERE conta = ? ORDER BY parte').bind(conta).all();
+async function entregarFoto(db, env, conta) {
+  const results = await (await daConta(db, env, conta)).lerFoto();
   if (!results.length) return json(404, { error: 'sem_dados' });
   return new Response(results.map(r => r.corpo).join(''), { headers: Object.assign({ 'x-received-at': new Date(results[0].recebido * 1000).toISOString() }, CABECALHOS) });
 }
 
-async function entregarEventos(db, url, conta) {
+async function entregarEventos(db, env, url, conta) {
   const depois = Math.max(0, parseInt(url.searchParams.get('after') || '0', 10) || 0);
-  const { results } = await db.prepare('SELECT seq, corpo FROM evento WHERE conta = ? AND seq > ? ORDER BY seq LIMIT 500').bind(conta, depois).all();
+  const results = await (await daConta(db, env, conta)).lerEventos(depois);
   return json(200, { events: results.map(r => JSON.parse(r.corpo)), next_after: results.length ? results[results.length - 1].seq : depois, has_more: results.length === 500 });
 }
 
@@ -196,21 +218,21 @@ async function rotear(req, env) {
   const ip = await origem(req, env);
   if (rota === 'POST /v1/pair') return parear(db, req, env, ip);
   if (rota === 'POST /v1/rotate') return trocar(db, req, ip);
-  if (rota === 'DELETE /v1/data') return apagar(db, req, ip);
-  if (rota === 'POST /v1/events') return receberEventos(db, req, await exigir(db, req, 'escrita', ip));
-  if (rota === 'PUT /v1/snapshot') return receberFoto(db, req, await exigir(db, req, 'escrita', ip));
-  if (rota === 'GET /v1/snapshot') return entregarFoto(db, await exigir(db, req, 'leitura', ip));
-  if (rota === 'GET /v1/events') return entregarEventos(db, url, await exigir(db, req, 'leitura', ip));
+  if (rota === 'DELETE /v1/data') return apagar(db, req, env, ip);
+  if (rota === 'POST /v1/events') return receberEventos(db, req, env, await exigir(db, req, 'escrita', ip));
+  if (rota === 'PUT /v1/snapshot') return receberFoto(db, req, env, await exigir(db, req, 'escrita', ip));
+  if (rota === 'GET /v1/snapshot') return entregarFoto(db, env, await exigir(db, req, 'leitura', ip));
+  if (rota === 'GET /v1/events') return entregarEventos(db, env, url, await exigir(db, req, 'leitura', ip));
   return json(404, { error: 'rota_desconhecida' });
 }
 
 async function limpar(env) {
-  const db = env.DB, t = agora(), velhas = 'SELECT id FROM conta WHERE visto < ?';
+  const db = env.DB, t = agora();
+  // poucas por vez (há um teto de chamadas entre objetos por execução); roda de hora em hora
+  const { results } = await db.prepare('SELECT id FROM conta WHERE visto < ? LIMIT 40').bind(t - APAGAR_SEM_USO).all();
+  for (const c of results) await esquecer(db, env, c.id);
   await db.batch([
-    db.prepare(`DELETE FROM evento WHERE conta IN (${velhas}) OR recebido < ?`).bind(t - APAGAR_SEM_USO, t - APAGAR_EVENTOS),
-    db.prepare(`DELETE FROM foto WHERE conta IN (${velhas})`).bind(t - APAGAR_SEM_USO),
-    db.prepare('DELETE FROM conta WHERE visto < ?').bind(t - APAGAR_SEM_USO),
-    db.prepare('DELETE FROM evento WHERE conta NOT IN (SELECT id FROM conta)'),
+    db.prepare('DELETE FROM evento WHERE recebido < ? OR conta NOT IN (SELECT id FROM conta)').bind(t - APAGAR_EVENTOS),
     db.prepare('DELETE FROM foto WHERE conta NOT IN (SELECT id FROM conta)'),
     db.prepare('DELETE FROM limite WHERE expira < ?').bind(t),
   ]);

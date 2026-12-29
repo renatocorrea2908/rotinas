@@ -1200,7 +1200,7 @@ function config() {
     <div class="mut small" style="margin-bottom:8px;line-height:1.5">Só tocam se faltar algo: resumo do dia, sequência em risco e chefão quase derrotado. Para avisar um hábito num horário próprio, edite o hábito.</div>
     <div class="row between"><span>🔔 Avisar no celular</span><span class="pill ${db.ui.lembrete ? 'on' : ''}" onclick="setLembrete(!db.ui.lembrete)">${db.ui.lembrete ? 'Ligado' : 'Desligado'}</span></div>
     ${db.ui.lembrete ? `<div class="row between"><span class="mut small">Resumo do dia</span><input type="time" id="lemHora" value="${db.ui.lemHora || '20:00'}" style="width:120px" onchange="setLembrete(true,this.value)"></div>` : ''}` : ''}
-    <label>Seus dados</label><div class="mut small" style="margin-bottom:8px">Ficam salvos neste aparelho. Faça backup de vez em quando.</div>
+    <label>Seus dados</label><div class="mut small" style="margin-bottom:8px">Ficam salvos neste aparelho. Só saem se você exportar, ligar a sincronização ou usar a cópia de segurança do próprio aparelho.</div>
     <button class="btn ghost full" style="margin-bottom:8px" onclick="exportar()">⬇ Exportar backup</button>
     <button class="btn ghost full" style="margin-bottom:8px" onclick="$('imp').click()">⬆ Importar backup</button>
     ${db.perfil ? `<button class="btn ghost full" style="margin-bottom:8px" onclick="exportarDados()">📄 Exportar meus dados</button>${syncSecao()}` : ''}
@@ -1237,7 +1237,7 @@ window.addEventListener('online', acordarSync);
 document.addEventListener('visibilitychange', acordarSync); // ao sair e ao voltar
 function syncSecao() {
   if (!sync) return '';
-  const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.' };
+  const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.', sem_vaga: 'A sincronização está sem vagas no momento. Nada foi enviado.', consentimento: 'O texto sobre os seus dados mudou. Nada é enviado até você ler e ligar de novo.' };
   let h = '<div id="syncSec"><label>Sincronizar com outro app</label>';
   if (e && e.apagar.length) h += '<div class="insight">Apagando do servidor. Ainda <b>não confirmado</b>: o app insiste assim que houver internet.</div>';
   else if (e && e.apagado) h += '<div class="insight">✅ Dados sincronizados apagados do servidor.</div>';
@@ -1249,23 +1249,37 @@ function syncSecao() {
       <button class="btn full" style="margin-bottom:8px" onclick="syncCopiar('reader')">📋 Copiar código de pareamento</button>
       <div class="mut small" style="word-break:break-all;margin-bottom:8px">${esc(e.reader)}</div>
       <button class="btn ghost full" style="margin-bottom:8px" onclick="syncNovoCodigo()">↻ Gerar novo código (o antigo para de valer)</button>
-      <button class="btn ghost full" style="margin-bottom:8px" onclick="sync.desligar()">Desligar sincronização</button>`;
+      <button class="btn ghost full" style="margin-bottom:8px" onclick="syncDesligar()">Desligar sincronização</button>`;
   }
   if (e && e.device && !e.apagar.length) h += '<button class="btn danger full" style="margin-bottom:8px" onclick="syncApagar()">Apagar meus dados sincronizados</button>';
   return h + '</div>';
 }
+// o texto desta tela é o que a pessoa aceita: mudou aqui, mude SYNC.CONSENTIMENTO
 function syncConsentir() {
+  const caixa = t => `<label class="row" style="gap:10px;align-items:flex-start;margin-top:10px;text-transform:none;letter-spacing:0"><input type="checkbox" class="aceite" style="width:auto;margin-top:3px" onchange="$('btAtivar').disabled=[...document.querySelectorAll('.aceite')].some(x=>!x.checked)"><span class="small" style="line-height:1.5">${t}</span></label>`;
   modal(`<h2 class="title">Sincronizar com outro app</h2>
     <p style="line-height:1.5">É opcional e está desligado. Se você ativar:</p>
     <div class="small" style="line-height:1.7">
-      • <b>Sai do aparelho:</b> o nome do herói, nível, XP, ouro e sequência; seus hábitos (nome, área, dias) e as marcações (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho (Android ou iPhone).<br>
+      • <b>Sai do aparelho:</b> o nome, o nível, a forma, o XP, o ouro e a sequência do herói; todos os seus hábitos (nome, área, dias e datas), inclusive os arquivados; todas as marcações, desde o início (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho.<br>
       • <b>Não sai:</b> diário, humor, anotações, missões, épicos, prêmios e compras.<br>
-      • <b>Vai para:</b> um servidor da FineApps, na Cloudflare, que pode ficar fora do Brasil.<br>
-      • <b>Quem lê:</b> só quem tiver o código de pareamento que você copiar.<br>
-      • Sem conta, sem e-mail. Você pode desligar e apagar quando quiser.</div>
-    <button class="btn full" style="margin-top:16px" onclick="syncAtivar()">Ativar sincronização</button>
+      • <b>Quem lê:</b> quem tiver o código de pareamento. A FineApps e a Cloudflare, que hospeda o servidor, têm acesso técnico e só o usam para manter o serviço.<br>
+      • <b>Por quanto tempo:</b> até você apagar, ou 12 meses depois do último envio.<br>
+      • O outro app segue as regras dele. Apagar aqui não apaga o que ele já copiou.<br>
+      <a href="https://fineapps.com.br/privacidade-be-your-hero" target="_blank" rel="noopener" style="color:#a78bfa">Política de privacidade</a></div>
+    ${caixa('Tenho 18 anos ou mais.')}
+    ${caixa('Meus hábitos podem revelar dados sensíveis, como saúde ou religião. Autorizo o envio deles para sincronizar com o app que eu escolher.')}
+    ${caixa('Autorizo que esses dados sejam guardados fora do Brasil, em servidor da Cloudflare.')}
+    <button class="btn full" id="btAtivar" style="margin-top:16px" onclick="syncAtivar()" disabled>Ativar sincronização</button>
     <button class="btn ghost full" style="margin-top:8px" onclick="config()">Agora não</button>`);
 }
+function syncDesligar() {
+  modal(`<h2 class="title">Desligar sincronização</h2>
+    <button class="btn danger full" style="margin-top:8px" onclick="syncApagarConfirmado()">Desligar e apagar do servidor</button>
+    <button class="btn ghost full" style="margin-top:14px" onclick="sync.desligar();config()">Só desligar</button>
+    <div class="mut small" style="margin-top:8px;line-height:1.5">O que já foi enviado continua no servidor, e o outro app ainda pode ler, até você apagar.</div>
+    <button class="btn ghost full" style="margin-top:14px" onclick="config()">Cancelar</button>`);
+}
+async function syncApagarConfirmado() { const p = sync.apagarDados(); config(); const ok = await p; config(); toast(ok ? '✅' : '⏳', ok ? 'Apagado do servidor.' : 'Ainda não confirmado. O app insiste quando houver internet.'); }
 async function syncAtivar() { const p = sync.ativar(); config(); await p; }
 async function syncCopiar() {
   try { await navigator.clipboard.writeText(sync.estado().reader); toast('📋', 'Código copiado. Cole no outro app, uma única vez.'); }
@@ -1275,7 +1289,7 @@ function syncNovoCodigo() {
   ask('Gerar um código novo? O outro app para de receber até você colar o novo nele.', async () => { const ok = await sync.trocarCodigo(); config(); if (!ok) toast('⚠️', 'Sem conexão: o código não mudou.'); }, 'Gerar novo');
 }
 function syncApagar() {
-  ask('Apagar do servidor tudo o que foi sincronizado e desligar a sincronização? Seus dados no aparelho ficam.', async () => { const ok = await sync.apagarDados(); config(); toast(ok ? '✅' : '⏳', ok ? 'Apagado do servidor.' : 'Ainda não confirmado. O app insiste quando houver internet.'); }, 'Apagar', true);
+  ask('Apagar do servidor tudo o que foi sincronizado e desligar a sincronização? Seus dados no aparelho ficam.', syncApagarConfirmado, 'Apagar', true);
 }
 async function exportarDados() {
   const texto = JSON.stringify(fotoDados(), null, 2), nome = `be-your-hero-export-${hoje()}.json`;

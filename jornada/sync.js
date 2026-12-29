@@ -4,6 +4,8 @@
 const SYNC = (() => {
   const URL_PADRAO = 'https://sync.fineapps.com.br';
   const CHAVE = 'byh.sync', MAX_FILA = 2000, LOTE = 100;
+  // versão do texto da tela de consentimento. Mudou o texto: troque a data, e o app volta a perguntar
+  const CONSENTIMENTO = '2026-12-29';
 
   /* ---------- formato de exportação ---------- */
   // UUID derivado do id interno: o mesmo item gera sempre o mesmo UUID, sem migrar o que já está salvo
@@ -102,7 +104,7 @@ const SYNC = (() => {
       const t = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
       try {
         const r = await dep.buscar(base + caminho, { method: metodo, headers: Object.assign({ authorization: 'Bearer ' + codigoUsado }, corpo ? { 'content-type': 'application/json' } : {}), body: corpo, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined });
-        if (!r.ok) { const x = new Error('http ' + r.status); x.status = r.status; throw x; }
+        if (!r.ok) { const x = new Error('http ' + r.status); x.status = r.status; try { x.codigo = (await r.json()).error; } catch (y) { } throw x; }
         return r;
       } finally { if (t) clearTimeout(t); }
     };
@@ -142,7 +144,7 @@ const SYNC = (() => {
       }
       if (!e.on) return;
       if (e.novo) await concluirTroca();
-      if (!e.pareado) { await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader })); if (!e.on) return; e.pareado = true; gravar(); }
+      if (!e.pareado || e.registrar) { await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader, consent_version: e.consent })); if (!e.on) return; e.pareado = true; delete e.registrar; gravar(); }
       while (e.on && e.fila.length) {
         const lote = e.fila.slice(0, LOTE);
         await chamar('POST', '/v1/events', e.device, JSON.stringify({ events: lote }));
@@ -164,6 +166,8 @@ const SYNC = (() => {
 
     // envia o que houver; uma execução por vez; erro vira nova tentativa espaçada
     function enviar(agoraMesmo) {
+      // texto de consentimento mudou (ou nunca foi aceito): para de enviar até a pessoa aceitar de novo
+      if (e && e.on && e.consent !== CONSENTIMENTO) { e.on = false; e.fila = []; e.sujo = false; e.erro = 'consentimento'; gravar(); }
       if (!e || (!e.on && !e.apagar.length)) return Promise.resolve();
       if (correndo) { de_novo = true; return correndo; }
       if (agoraMesmo) e.tentarEm = 0;
@@ -173,7 +177,9 @@ const SYNC = (() => {
         try {
           do { de_novo = false; observar(); await passo(); } while (de_novo || (e.on && (e.fila.length || e.sujo) && dep.foto()));
         } catch (x) {
-          if (x.status === 401) { e.erro = 'codigo_invalido'; e.on = false; e.pareado = false; }
+          // sem vaga: nada foi enviado, e o app não fica tentando por conta própria
+          if (x.codigo === 'sem_vaga') { e.erro = 'sem_vaga'; e.on = false; e.fila = []; e.sujo = false; }
+          else if (x.status === 401) { e.erro = 'codigo_invalido'; e.on = false; e.pareado = false; }
           else {
             e.erro = x.status === 413 ? 'grande_demais' : x.status ? 'servidor' : 'sem_internet';
             e.falhas++;
@@ -190,7 +196,7 @@ const SYNC = (() => {
       estado: () => e,
       // chamado a cada gravação do jogo: nunca espera rede
       mudou() {
-        if (!e || !e.on) return;
+        if (!e || !e.on || e.consent !== CONSENTIMENTO) return;
         if (olhar) dep.cancelar(olhar);
         olhar = dep.esperar(() => { olhar = null; observar(); enviar(); }, 300);
       },
@@ -200,6 +206,7 @@ const SYNC = (() => {
         e = e || limpo();
         if (!e.device) { e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
         if (e.apagar.length) { delete e.novo; e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
+        if (e.consent !== CONSENTIMENTO) { e.consent = CONSENTIMENTO; e.registrar = true; }
         e.on = true; e.erro = null; e.tentarEm = 0; e.falhas = 0; e.diaFoto = null; delete e.apagado;
         // ponto de partida: o histórico vai inteiro na foto, sem virar milhares de eventos
         const foto = dep.foto();
@@ -236,7 +243,7 @@ const SYNC = (() => {
     };
   }
 
-  const api = { uuidDe, iso, montar, sombraDe, diferenca, criar, CHAVE, URL_PADRAO };
+  const api = { uuidDe, iso, montar, sombraDe, diferenca, criar, CHAVE, URL_PADRAO, CONSENTIMENTO };
   return api;
 })();
 if (typeof module !== 'undefined') module.exports = SYNC;

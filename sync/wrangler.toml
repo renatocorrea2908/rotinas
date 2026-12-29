@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 routes = [{ pattern = "sync.fineapps.com.br", custom_domain = true }]
 
-# um Durable Object com SQLite (plano grátis); o schema.sql é criado por ele mesmo
+# Durable Objects com SQLite (plano grátis): um para códigos e limites, um por conta para os hábitos
 [[durable_objects.bindings]]
 name = "BANCO"
 class_name = "Banco"
@@ -13,6 +13,14 @@ class_name = "Banco"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Banco"]
+
+[[durable_objects.bindings]]
+name = "CONTA"
+class_name = "Conta"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Conta"]
 
 # SEGREDO_IP não fica aqui: "npx wrangler secret put SEGREDO_IP" (texto aleatório longo)
 [vars]

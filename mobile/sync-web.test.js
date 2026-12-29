@@ -91,7 +91,19 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   if (process.env.TELAS) await n.p.screenshot({ path: process.env.TELAS + '/consentimento.png' });
   await n.p.getByRole('button', { name: 'Agora não' }).click(); await dorme(500); assert.deepStrictEqual(n.fora, []);
   await n.p.getByRole('button', { name: 'Ligar sincronização' }).click();
-  await n.p.getByRole('button', { name: 'Ativar sincronização' }).click(); await dorme(1200);
+  // as três caixas nascem desmarcadas e só as três juntas liberam o botão
+  const ativar = n.p.getByRole('button', { name: 'Ativar sincronização' }), caixas = n.p.locator('.aceite');
+  assert.strictEqual(await caixas.count(), 3); assert(await ativar.isDisabled());
+  for (let i = 0; i < 3; i++) assert(!await caixas.nth(i).isChecked());
+  for (let fora = 0; fora < 3; fora++) {
+    for (let i = 0; i < 3; i++) await caixas.nth(i).setChecked(i !== fora);
+    assert(await ativar.isDisabled(), 'sem a caixa ' + fora);
+  }
+  assert.deepStrictEqual(n.fora, []);
+  for (let i = 0; i < 3; i++) await caixas.nth(i).check();
+  if (process.env.TELAS) await n.p.screenshot({ path: process.env.TELAS + '/consentimento-marcado.png' });
+  await ativar.click(); await dorme(1200);
+  assert.strictEqual((await a.sql.prepare('SELECT versao FROM aceite').get()).versao, await n.p.evaluate(() => SYNC.CONSENTIMENTO));
   const leitor = await n.p.evaluate(() => sync.estado().reader);
   assert.strictEqual((await foto(leitor)).hero.name, 'Arthur');
   if (process.env.TELAS) { await n.p.locator('#syncSec').scrollIntoViewIfNeeded(); await n.p.screenshot({ path: process.env.TELAS + '/ligada.png' }); }
@@ -107,8 +119,31 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(await n.p.evaluate(() => localStorage.getItem('jornada.v1') && sync.estado().fila.length > 0), true);
   rede = true; await n.p.evaluate(() => dispatchEvent(new Event('online'))); await dorme(1000);
   const depois = await foto(leitor);
-  assert.strictEqual(Math.abs(depois.completions.length - antes), 1); assert.strictEqual(await n.p.evaluate(() => sync.estado().fila.length), 0);
+  assert.strictEqual(Math.abs(depois.completions.length - antes), 1); const novo0 = leitor; assert.strictEqual(await n.p.evaluate(() => sync.estado().fila.length), 0);
   assert(marcou >= 0 && salvo[1]); console.log('ok sem internet: chega ao reabrir, sozinho');
+
+  // desligar oferece apagar; "só desligar" mantém os dados e avisa que o outro app ainda lê
+  await limparTela(n.p); await n.p.evaluate(() => config());
+  await n.p.getByRole('button', { name: 'Desligar sincronização' }).click(); await dorme(200);
+  assert((await n.p.locator('#modal').innerText()).includes('o outro app ainda pode ler'));
+  if (process.env.TELAS) await n.p.screenshot({ path: process.env.TELAS + '/desligar.png' });
+  await n.p.getByRole('button', { name: 'Só desligar' }).click(); await dorme(300);
+  assert(await a.linhas('foto') > 0); assert.strictEqual(await n.p.evaluate(() => sync.estado().on), false);
+  await n.p.getByRole('button', { name: 'Ligar sincronização' }).click();
+  for (let i = 0; i < 3; i++) await n.p.locator('.aceite').nth(i).check();
+  await n.p.getByRole('button', { name: 'Ativar sincronização' }).click(); await dorme(1000);
+  console.log('ok desligar: apagar ou só desligar');
+
+  // quem ligou antes do texto atual (sem aceite gravado) para de enviar até aceitar
+  await limparTela(n.p); const q0 = n.fora.length;
+  await n.p.evaluate(() => { const e = sync.estado(); delete e.consent; localStorage.setItem('byh.sync', JSON.stringify(e)); window.__pref['byh.sync'] = JSON.stringify(e); });
+  await n.p.reload(); await n.p.waitForTimeout(900); await n.p.evaluate(() => config());
+  assert((await n.p.locator('#syncSec').innerText()).includes('Nada é enviado até você ler')); assert.strictEqual(n.fora.length, q0);
+  await n.p.getByRole('button', { name: 'Ligar sincronização' }).click();
+  for (let i = 0; i < 3; i++) await n.p.locator('.aceite').nth(i).check();
+  await n.p.getByRole('button', { name: 'Ativar sincronização' }).click(); await dorme(1000);
+  assert.strictEqual(await n.p.evaluate(() => sync.estado().reader), novo0);
+  console.log('ok texto novo: pede o consentimento de novo e mantém o mesmo código');
 
   // código novo, depois apagar
   await limparTela(n.p); await n.p.evaluate(() => config());
@@ -116,7 +151,7 @@ const dorme = ms => new Promise(r => setTimeout(r, ms));
   const novo = await n.p.evaluate(() => sync.estado().reader); assert.notStrictEqual(novo, leitor);
   assert.strictEqual((await a.buscar('https://sync.local/v1/snapshot', { headers: { authorization: 'Bearer ' + leitor } })).status, 401);
   await n.p.getByRole('button', { name: 'Apagar meus dados sincronizados' }).click(); await n.p.getByRole('button', { name: 'Apagar', exact: true }).click(); await dorme(1200);
-  assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM foto').get()).n, 0);
+  assert.strictEqual(await a.linhas('foto'), 0);
   assert((await n.p.locator('#syncSec').innerText()).includes('apagados do servidor'));
   const chamadas = n.fora.length; await limparTela(n.p); await marcar(n.p); await dorme(900); assert.strictEqual(n.fora.length, chamadas);
   console.log('ok código novo, apagar e confirmação na tela');

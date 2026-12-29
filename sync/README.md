@@ -43,3 +43,6 @@ Falta, nesta ordem: "liberado" do Jarvis → revisão do serviço (Argus) → pu
 conferir no celular (marcar, ver chegar; exportar; apagar) → ligar a leitura.
 A Judge lê textos, política e fichas antes da publicação aberta.
 No Android, `play_internal`; no iPhone, a opção `ios_testflight` do workflow `android.yml`, rodando neste ramo.
+
+## Objetos
+`Banco` (um só): códigos, vagas, limites e consentimento. `Conta` (um por conta, `dados.js`): foto e eventos. Conta criada antes disso é copiada no primeiro pedido.

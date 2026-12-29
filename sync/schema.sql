@@ -28,3 +28,13 @@ CREATE TABLE IF NOT EXISTS limite (
   n INTEGER NOT NULL,
   expira INTEGER NOT NULL
 );
+-- versão do texto de consentimento aceito e quando (apagada junto com a conta)
+CREATE TABLE IF NOT EXISTS aceite (
+  conta TEXT PRIMARY KEY,
+  versao TEXT NOT NULL,
+  em INTEGER NOT NULL
+);
+-- contas cujos hábitos já estão no objeto próprio. As tabelas evento e foto acima só servem às que faltam
+CREATE TABLE IF NOT EXISTS movida (
+  conta TEXT PRIMARY KEY
+);
