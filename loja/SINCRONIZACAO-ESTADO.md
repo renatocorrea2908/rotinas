@@ -63,3 +63,5 @@ Fonte (29/12): developers.cloudflare.com/waf/rate-limiting-rules/
 A1 a A6, três caixas e regra dos 7 dias aprovadas. As 5 trocas pedidas para abrir estão neste ramo (país definido: Estados Unidos, só para o objeto de cada conta).
 **Não testado:** a jurisdição dos Estados Unidos não existe no servidor local; só dá para provar depois de publicada, inclusive se o plano grátis aceita.
 O que falta para abrir está no relatório de impacto dela (repositório privado).
+
+**Judge, 29/12: SIM jurídico @2896702.** Antes de abrir vaga ao público: provar, já publicado, que a conta grava e lê na jurisdição "us". Se a Cloudflare recusar, o serviço falha; não trocar para "local" nem retirar a jurisdição: voltar à Judge. Faltam também Argus v4, acordo da Cloudflare arquivado, Política e formulários das lojas (a Judge vê antes), prova em aparelho real e ok do Renato.
