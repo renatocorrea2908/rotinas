@@ -8,11 +8,11 @@ oferta `lancamento-2026` da Play ativa até 2027-01-03T03:00Z (02/01 23:59 de Br
 | 1 | Tirar a linha do lançamento da ficha da Google Play | Mark | 03/01 |
 | 2 | Ajustar na ficha a frase da classe e a cópia de segurança do celular (`PROXIMA-VERSAO.md`, itens 2 e 4) | Mark | próxima versão |
 | 3 | Robô para enviar versão da Apple à revisão, com revisão independente (preparar, sem enviar) | Herus | antes de 15/01 |
-| 4 | Conferir a troca do banco, a vaga num passo só e o backup | revisão | antes de abrir a sincronização |
+| 4 | Conferir a troca do banco, os 5 itens para abrir a todos e o backup | revisão | antes de abrir a sincronização |
 | 5 | Ler textos de privacidade e fichas (`SINCRONIZACAO-TEXTOS.md`) | Judge | antes da versão pública |
 | 6 | Página de privacidade do site com a sincronização | Bia | junto da versão pública |
 | 7 | Rever posts com "Sem coleta de dados" | Mark | junto da versão pública |
-| 8 | Publicar de novo o serviço: o que está no ar ainda conta a vaga em dois passos | Jarvis | depois do item 4, antes de abrir a vaga |
+| 8 | Publicar de novo o serviço: o que está no ar é anterior a esses ajustes | Jarvis | depois do item 4, antes de abrir a vaga |
 
 Ficaram de fora por dependerem do Renato: preço da Apple (card 607), texto promocional de 03/01, merge na main
 (privacidade, backup, sugestões) e envio de qualquer versão às lojas, inclusive a do iPhone que leva a correção

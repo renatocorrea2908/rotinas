@@ -20,6 +20,6 @@ Ramo `claude/byh-sincronizacao`. Sem autorização para nuvem nem para envio às
 ## 29/12/2026: ponto de parada do Herus v3
 - Serviço no ar, fechado (vaga 0), publicado pelo Jarvis e conferido de fora (lojas.yml `sync_conferir`, run 35). App não enviado às lojas.
 - T863, FEITO: `exportar()` usa a folha de compartilhar no app instalado; teste em `mobile/sync-web.test.js`. Falta conferir em aparelho de verdade (vai na próxima versão de teste).
-- T864, FEITO: `parear()` conta e reserva a vaga numa instrução (teste com banco lento: antes 8 de 8 entravam); textos e trocas de ficha em `SINCRONIZACAO-TEXTOS.md`. Falta: itens do Argus v4 (pedidos ao Jarvis), revisão e publicar de novo.
+- T864, FEITO: `parear()` conta e reserva a vaga numa instrução (teste com banco lento: antes 8 de 8 entravam); textos e trocas de ficha em `SINCRONIZACAO-TEXTOS.md`. Os 5 itens do Argus v4 para abrir a todos estão feitos (`mobile/argus.test.js`, "abrir"). Com o plano grátis e um objeto só, cabem no máximo 127 contas. Falta: revisão, publicar de novo o serviço e novo build do app (`jornada/sync.js` mudou).
 - T266, FEITO: `loja/LANCAMENTO-PENDENCIAS.md`.
 - Ramo `claude/byh-preco-legend` (card 607): pronto, sem gravação; preço espera o ok do Renato; texto troca em 03/01.

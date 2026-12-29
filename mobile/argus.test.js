@@ -109,6 +109,42 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
       const st = await Promise.all([0, 1].map(() => req(a, 'POST', '/v1/pair', e, { reader_code: l }).then(r => r.status)));
       assert(st.every(x => x === 200 || x === 201), st.join()); assert.strictEqual(await conta(a, 'conta'), 1);
     },
+    'abrir 1. teto de quantidade de eventos por conta por dia': async () => {
+      const a = ambiente(); const c = await parear(a);
+      const lote = i => ({ events: Array.from({ length: 100 }, (_, j) => ({ event_id: i + '-' + j, type: 'x' })) });
+      for (let i = 0; i < 20; i++) assert.strictEqual((await (await req(a, 'POST', '/v1/events', c.e, lote(i))).json()).stored, undefined);
+      const r = await req(a, 'POST', '/v1/events', c.e, lote(99)); assert.strictEqual(r.status, 200); assert.strictEqual((await r.json()).stored, false);
+      assert.strictEqual((await a.sql.prepare('SELECT COUNT(*) n FROM evento').get()).n, 2000);
+    },
+    'abrir 2a. um bloco IPv6 /48 tem limite somado': async () => {
+      const a = ambiente();
+      for (let i = 0; i < 30; i++) assert.strictEqual((await parear(a, `2001:db8:5:${i}::1`)).status, 201, 'n ' + i);
+      assert.strictEqual((await parear(a, '2001:db8:5:ff::1')).status, 429);
+      assert.strictEqual((await parear(a, '2001:db8:6:1::1')).status, 201);
+      for (let i = 0; i < 100; i++) assert.strictEqual((await req(a, 'GET', '/v1/snapshot', cod('byhr_'), undefined, `2001:db8:7:${i}::1`)).status, 401);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', cod('byhr_'), undefined, '2001:db8:7:ff::1')).status, 429);
+    },
+    'abrir 2b. teto de contas novas no dia, sem travar quem já tem conta': async () => {
+      const a = ambiente(); const primeiro = await parear(a, '10.4.0.1');
+      for (let i = 1; i < 100; i++) assert.strictEqual((await parear(a, `10.4.${i}.1`)).status, 201, 'n ' + i);
+      assert.strictEqual((await parear(a, '10.5.0.1')).status, 429);
+      assert.strictEqual((await req(a, 'POST', '/v1/pair', primeiro.e, { reader_code: primeiro.l }, '10.5.0.2')).status, 200);
+    },
+    'abrir 3. vagas limitadas pelo tamanho do banco': async () => {
+      const a = ambiente({ MAX_CONTAS: '100000' });
+      await a.sql.exec("WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 127) INSERT INTO conta SELECT 'c' || i, 'e' || i, 'l' || i, 0, 9999999999 FROM s");
+      assert.strictEqual((await parear(a)).status, 503);
+    },
+    'abrir 4. troca com resposta perdida é concluída antes de enviar ou parear': async () => {
+      for (const depois of ['enviar', 'desligar e ativar']) {
+        const { a, ctl, m } = app({ MAX_CONTAS: '1' }); await m.ativar();
+        ctl.perder = '/v1/rotate'; assert.strictEqual(await m.trocarCodigo(), false);
+        const leitor = m.estado().novo.reader;
+        if (depois === 'enviar') await m.enviar(true); else { m.desligar(); await m.ativar(); }
+        assert.strictEqual(m.estado().erro, null, depois); assert.strictEqual(m.estado().on, true); assert.strictEqual(m.estado().reader, leitor);
+        assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual((await req(a, 'GET', '/v1/snapshot', leitor)).status, 200);
+      }
+    },
     'vaga única: ativar, trocar código, apagar e ativar de novo': async () => {
       const { a, ctl, m } = app({ MAX_CONTAS: '1' });
       for (let i = 0; i < 2; i++) { await m.ativar(); assert.strictEqual(m.estado().erro, null); assert(await m.trocarCodigo()); assert.strictEqual(await conta(a, 'conta'), 1); assert(await m.apagarDados()); assert.strictEqual(await conta(a, 'conta'), 0); }

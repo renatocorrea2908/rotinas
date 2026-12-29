@@ -22,3 +22,5 @@ Nunca colocar o código na URL nem em repositório.
 - `habits[]`: `id` (estável), `name`, `category`, `frequency` (`daily`, ou `weekly` com `days`; 0 = domingo), `created_at`, `archived_at` (só o dia; hora 00:00).
 - `completions[]`: `id` (estável), `habit_id`, `local_date` (o dia que vale), `completed_at` (hora real; `null` em marcação antiga), `xp_earned` (0 fora da agenda).
 - Marcação desfeita some da lista. `missions` e `epics` vêm sempre vazios.
+
+O leitor usa sempre `GET /v1/snapshot`. `/v1/events` nunca sozinho: há teto por dia e os eventos antigos saem; a foto é a verdade.

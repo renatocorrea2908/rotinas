@@ -124,6 +124,14 @@ const SYNC = (() => {
 
     function agendar(ms) { if (relogio) dep.cancelar(relogio); relogio = dep.esperar(() => { relogio = null; enviar(); }, ms); }
 
+    // troca de código sem resposta: o servidor pode já estar com o novo. Repetir é seguro
+    async function concluirTroca() {
+      try {
+        if (e.pareado || e.novo.enviada) { e.novo.enviada = true; gravar(); await chamar('POST', '/v1/rotate', e.device, JSON.stringify({ device_code: e.novo.device, reader_code: e.novo.reader })); e.pareado = true; }
+      } catch (x) { if (x.status !== 401) throw x; e.pareado = false; }
+      e.device = e.novo.device; e.reader = e.novo.reader; delete e.novo; e.diaFoto = null; e.erro = null; gravar();
+    }
+
     async function passo() {
       if (e.apagar.length) {
         // um código de cada vez; só sai da lista quando o servidor confirma
@@ -133,6 +141,7 @@ const SYNC = (() => {
         gravar();
       }
       if (!e.on) return;
+      if (e.novo) await concluirTroca();
       if (!e.pareado) { await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader })); if (!e.on) return; e.pareado = true; gravar(); }
       while (e.on && e.fila.length) {
         const lote = e.fila.slice(0, LOTE);
@@ -220,10 +229,7 @@ const SYNC = (() => {
         if (!e || !e.device) return false;
         if (correndo) await correndo;
         if (!e.novo) { e.novo = { device: codigo('byhw_', dep.cripto), reader: codigo('byhr_', dep.cripto) }; gravar(); }
-        try {
-          if (e.pareado) await chamar('POST', '/v1/rotate', e.device, JSON.stringify({ device_code: e.novo.device, reader_code: e.novo.reader }));
-        } catch (x) { if (x.status !== 401) return false; e.pareado = false; }
-        e.device = e.novo.device; e.reader = e.novo.reader; delete e.novo; e.diaFoto = null; e.erro = null; gravar();
+        try { await concluirTroca(); } catch (x) { return false; }
         await enviar(true);
         return true;
       },

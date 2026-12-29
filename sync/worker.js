@@ -3,8 +3,12 @@
    Regra: nenhum conteúdo de hábito, código ou IP vai para log. Este arquivo não escreve log. */
 const CODIGO = { escrita: /^byhw_[A-Za-z0-9_-]{43}$/, leitura: /^byhr_[A-Za-z0-9_-]{43}$/ };
 const MAX_FOTO = 4 * 1024 * 1024, MAX_EVENTOS = 128 * 1024, MAX_LOTE = 100, PARTE = 400000;
-const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], leitura: [600, 3600], eventos: [2 * 1024 * 1024, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
+const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], leitura: [600, 3600], eventos: [2 * 1024 * 1024, 86400],
+  quantidade: [2000, 86400], falhas48: [100, 600], pareamento48: [30, 3600], novas: [100, 86400] }; // [quantidade, janela em segundos]; "eventos" conta caracteres
 const MAX_GUARDADO = 1024 * 1024; // eventos guardados por conta; os mais antigos saem (a foto é a verdade)
+// vagas calculadas contra o banco: um objeto no plano grátis (1 GB, o menor número da documentação), 80% de uso,
+// e o pior caso por conta (foto de 4 MB + 1 MB de eventos + folga). MAX_CONTAS nunca passa disto
+const TETO_CONTAS = Math.floor(0.8 * 1e9 / (6 * 1024 * 1024));
 const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA;
 
 class Erro extends Error { constructor(status, codigo) { super(codigo); this.status = status; this.codigo = codigo; } }
@@ -42,29 +46,34 @@ async function estourou(db, tipo, quem) {
   return !!r && r.n >= l.max;
 }
 
-// endereço usado nos limites: nunca o IP em claro. Em IPv6, o bloco /64 inteiro conta como um só
+// endereço usado nos limites: nunca o IP em claro. Em IPv6 o bloco /64 conta como um só, e o /48 tem limite somado
 async function origem(req, env) {
   if (!env.SEGREDO_IP) throw new Erro(500, 'erro_interno');
   let ip = req.headers.get('cf-connecting-ip') || 'local';
+  let rede = ip;
   if (ip.includes(':') && !ip.includes('.')) {
     const [a, b] = ip.toLowerCase().split('::'), ini = a ? a.split(':') : [], fim = b ? b.split(':') : [];
     const g = b === undefined ? ini : ini.concat(Array(Math.max(0, 8 - ini.length - fim.length)).fill('0'), fim);
-    ip = g.slice(0, 4).map(x => parseInt(x || '0', 16).toString(16)).join(':');
+    const n = g.slice(0, 4).map(x => parseInt(x || '0', 16).toString(16));
+    ip = n.join(':'); rede = n.slice(0, 3).join(':');
   }
   const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SEGREDO_IP), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const b = new Uint8Array(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(ip)));
-  return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  const marca = async t => [...new Uint8Array(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  return { um: await marca(ip), rede: await marca(rede) };
 }
 
+// erros de código contam na origem e no bloco /48
+async function barrado(db, ip) { if (await estourou(db, 'falhas', ip.um) || await estourou(db, 'falhas48', ip.rede)) throw new Erro(429, 'muitas_tentativas'); }
+async function errou(db, ip) { await somar(db, 'falhas48', ip.rede, 1); await contar(db, 'falhas', ip.um); }
 function codigoDe(req) { const m = /^Bearer (\S+)$/.exec(req.headers.get('authorization') || ''); return m ? m[1] : ''; }
 async function contaDe(db, papel, codigo) {
   if (!CODIGO[papel].test(codigo)) return null;
   return db.prepare(`SELECT id FROM conta WHERE ${papel} = ?`).bind(await resumo(codigo)).first();
 }
 async function exigir(db, req, papel, ip) {
-  if (await estourou(db, 'falhas', ip)) throw new Erro(429, 'muitas_tentativas');
+  await barrado(db, ip);
   const c = await contaDe(db, papel, codigoDe(req));
-  if (!c) { await contar(db, 'falhas', ip); throw new Erro(401, 'codigo_invalido'); }
+  if (!c) { await errou(db, ip); throw new Erro(401, 'codigo_invalido'); }
   await contar(db, papel === 'leitura' ? 'leitura' : 'conta', c.id);
   await db.prepare('UPDATE conta SET visto = ? WHERE id = ? AND visto < ?').bind(agora(), c.id, agora() - 3600).run();
   return c.id;
@@ -92,18 +101,20 @@ async function lerJSON(req, max) {
 }
 
 async function parear(db, req, env, ip) {
-  if (await estourou(db, 'falhas', ip)) throw new Erro(429, 'muitas_tentativas');
+  await barrado(db, ip);
   const escrita = codigoDe(req), { reader_code: leitura } = await lerJSON(req, 1024);
-  if (!CODIGO.escrita.test(escrita) || !CODIGO.leitura.test(leitura || '')) { await contar(db, 'falhas', ip); throw new Erro(400, 'codigo_invalido'); }
-  await contar(db, 'pareamento', ip);
+  if (!CODIGO.escrita.test(escrita) || !CODIGO.leitura.test(leitura || '')) { await errou(db, ip); throw new Erro(400, 'codigo_invalido'); }
+  await contar(db, 'pareamento', ip.um);
+  await contar(db, 'pareamento48', ip.rede);
   const he = await resumo(escrita), hl = await resumo(leitura);
   if (await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first()) {
     await db.prepare('UPDATE conta SET leitura = ?, visto = ? WHERE escrita = ?').bind(hl, agora(), he).run();
     return json(200, { ok: true });
   }
+  await contar(db, 'novas', 'todas');
   // conta e reserva a vaga numa instrução só: pedidos simultâneos não passam do limite
   const nova = await db.prepare('INSERT INTO conta (id, escrita, leitura, criado, visto) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM conta) < ? ON CONFLICT(escrita) DO UPDATE SET leitura = excluded.leitura, visto = excluded.visto RETURNING id')
-    .bind(crypto.randomUUID(), he, hl, agora(), agora(), +(env.MAX_CONTAS || 1)).first();
+    .bind(crypto.randomUUID(), he, hl, agora(), agora(), Math.min(+(env.MAX_CONTAS || 1), TETO_CONTAS)).first();
   if (!nova) {
     // o mesmo aparelho pode ter ocupado a vaga agora há pouco
     if (await db.prepare('SELECT id FROM conta WHERE escrita = ?').bind(he).first()) return json(200, { ok: true });
@@ -114,14 +125,14 @@ async function parear(db, req, env, ip) {
 
 // troca os dois códigos; os antigos deixam de valer na hora e os dados continuam
 async function trocar(db, req, ip) {
-  if (await estourou(db, 'falhas', ip)) throw new Erro(429, 'muitas_tentativas');
+  await barrado(db, ip);
   const { device_code: e, reader_code: l } = await lerJSON(req, 1024);
   if (!CODIGO.escrita.test(e || '') || !CODIGO.leitura.test(l || '')) throw new Erro(400, 'codigo_invalido');
   const atual = await contaDe(db, 'escrita', codigoDe(req));
   if (!atual) {
     // resposta perdida numa troca anterior: quem já tem o código novo recebe ok
     if (await contaDe(db, 'escrita', e)) return json(200, { ok: true });
-    await contar(db, 'falhas', ip); throw new Erro(401, 'codigo_invalido');
+    await errou(db, ip); throw new Erro(401, 'codigo_invalido');
   }
   await contar(db, 'conta', atual.id);
   await db.prepare('UPDATE conta SET escrita = ?, leitura = ?, visto = ? WHERE id = ?').bind(await resumo(e), await resumo(l), agora(), atual.id).run();
@@ -129,13 +140,13 @@ async function trocar(db, req, ip) {
 }
 
 async function apagar(db, req, ip) {
-  if (await estourou(db, 'falhas', ip)) throw new Erro(429, 'muitas_tentativas');
+  await barrado(db, ip);
   const codigo = codigoDe(req);
-  if (!CODIGO.escrita.test(codigo)) { await contar(db, 'falhas', ip); throw new Erro(401, 'codigo_invalido'); }
+  if (!CODIGO.escrita.test(codigo)) { await errou(db, ip); throw new Erro(401, 'codigo_invalido'); }
   const c = await contaDe(db, 'escrita', codigo);
   if (c) await db.batch(['evento', 'foto'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(c.id))
     .concat(db.prepare('DELETE FROM conta WHERE id = ?').bind(c.id)));
-  else await contar(db, 'falhas', ip); // nada guardado com este código
+  else await errou(db, ip); // nada guardado com este código
   return json(200, { deleted: true });
 }
 
@@ -145,10 +156,10 @@ async function receberEventos(db, req, conta) {
   if (!events.length) return json(200, { ok: true });
   const corpos = events.map(v => JSON.stringify(v));
   // passou do teto do dia: responde ok sem guardar, para não segurar a foto na fila do app
-  if (!await somar(db, 'eventos', conta, corpos.reduce((s, c) => s + c.length, 0))) return json(200, { ok: true, stored: false });
+  if (!await somar(db, 'quantidade', conta, events.length) || !await somar(db, 'eventos', conta, corpos.reduce((s, c) => s + c.length, 0))) return json(200, { ok: true, stored: false });
   // a conta é conferida dentro da gravação: um apagar no meio do envio não deixa sobra
   await db.batch(events.map((v, i) => db.prepare('INSERT OR IGNORE INTO evento (conta, event_id, corpo, recebido) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM conta WHERE id = ?)').bind(conta, v.event_id, corpos[i], agora(), conta))
-    .concat(db.prepare('DELETE FROM evento WHERE conta = ? AND seq IN (SELECT seq FROM (SELECT seq, SUM(length(corpo)) OVER (ORDER BY seq DESC) AS total FROM evento WHERE conta = ?) WHERE total > ?)').bind(conta, conta, MAX_GUARDADO)));
+    .concat(db.prepare('DELETE FROM evento WHERE conta = ? AND seq IN (SELECT seq FROM (SELECT seq, SUM(length(CAST(corpo AS BLOB))) OVER (ORDER BY seq DESC) AS total FROM evento WHERE conta = ?) WHERE total > ?)').bind(conta, conta, MAX_GUARDADO)));
   return json(200, { ok: true });
 }
 
