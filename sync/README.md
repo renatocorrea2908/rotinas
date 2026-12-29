@@ -20,7 +20,7 @@ Ver [`COMO-LER.md`](COMO-LER.md). Também há `GET /v1/events?after=N` (eventos 
 - Nenhum log: o código não escreve nada e o registro de pedidos fica desligado.
 
 ## Onde os dados ficam
-Um Durable Object com SQLite (plano grátis), um único objeto, sem endereço público. `worker.js` e `schema.sql` são os mesmos; `adaptador.js` liga os dois ao storage e `index.js` é a entrada. A Cloudflare mantém recuperação ponto no tempo de 30 dias nesse tipo de storage: tratar o apagado como recuperável por até 30 dias pela dona da conta.
+Durable Objects com SQLite (plano grátis), sem endereço público. `worker.js` e `schema.sql` são os mesmos; `adaptador.js` liga os dois ao storage e `index.js` é a entrada. A Cloudflare mantém recuperação ponto no tempo de 30 dias nesse tipo de storage: tratar o apagado como recuperável por até 30 dias pela dona da conta.
 
 ## Publicar (só com ok, e depois de o app estar instalado no celular)
     cd sync
