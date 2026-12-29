@@ -50,3 +50,11 @@ Falta: Argus v4 na diferença, Judge ler a diferença e o relatório de impacto.
 
 ## Ponto de parada (29/12, 23:52 UTC)
 No ar: versão 5c1a7887 de 28/12 (código antigo), 0 vagas, conferido de fora. A @46ba86c tem OK do Argus para o Renato e não foi publicada (comando negado nesta sessão pela trava automática). Ramo público @c5bc956 espera Argus, Judge (com relatório de impacto) e o sim do Renato. Versão de teste do app espera o card 657.
+
+## Item 2 do Argus v4: limite de pedidos por IP (só na abertura ao público; não pedir nem fazer agora)
+**O que é:** uma regra no painel da Cloudflare, no domínio fineapps.com.br, que barra um IP que pede demais antes de chegar ao serviço.
+**Custo:** está incluída no plano grátis. Limites do grátis: 1 regra no domínio inteiro; contagem de 10 s; bloqueio de 10 s; só por IP.
+**Quem é afetado:** no grátis a regra filtra só pelo caminho do endereço, não pelo nome. Uma regra em `/v1/` vale para qualquer subdomínio de fineapps.com.br que use esse caminho, e gasta a única regra disponível. Conferir antes quem mais usa `/v1/`. Para o usuário do app, só quem pedir acima do teto escolhido espera 10 s.
+**Não confirmado:** se pedido barrado conta na cota diária de 100.000. A documentação lida não diz.
+**Alcance:** 10 s é curto; segura rajada, não um abuso lento e contínuo.
+Fonte (29/12): developers.cloudflare.com/waf/rate-limiting-rules/
