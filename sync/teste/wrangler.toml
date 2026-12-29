@@ -19,3 +19,6 @@ class_name = "ContaTeste"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["ContaTeste"]
+
+[vars]
+JURISDICAO = "local"

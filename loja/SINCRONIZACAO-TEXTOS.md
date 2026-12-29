@@ -4,7 +4,8 @@ Nada daqui foi publicado.
 
 ## 1. Tela de consentimento (no app: `syncConsentir` em `jornada/app.js`)
 Texto da parte C do parecer, com três caixas que nascem desmarcadas. "Ativar sincronização" só funciona com as três.
-Versão do texto: `SYNC.CONSENTIMENTO` (2026-12-29). Mudou o texto, mude a data: o app para de enviar e pergunta de novo. O servidor guarda versão e data em cada conta; apagar a conta apaga também.
+Linha "Para desistir" e a terceira caixa ("guardados nos Estados Unidos") seguem o parecer da diferença 9abb987..c5bc956.
+Versão do texto: `SYNC.CONSENTIMENTO` (2026-12-29.2). Mudou o texto, mude a data: o app para de enviar e pergunta de novo. O servidor guarda versão e data em cada conta; apagar a conta apaga também.
 
 ## 2. Frase em Configurações → Seus dados (já no código)
 "Ficam salvos neste aparelho. Só saem se você exportar, ligar a sincronização ou usar a cópia de segurança do próprio aparelho."
@@ -23,12 +24,12 @@ Seção nova:
 **Sincronização com outro app (opcional)**
 Por padrão, o Be Your Hero não envia seus dados à FineApps. Se você ligar a sincronização, enviamos a um servidor nosso: o nome, o nível, a forma, o XP, o ouro e a sequência do herói; todos os seus hábitos (nome, área, dias e datas), inclusive os arquivados; todas as marcações, desde o início (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho. Não enviamos diário, humor, anotações, missões, épicos, prêmios, compras, e-mail, localização ou identificador de publicidade.
 Finalidade: levar seus hábitos ao app que você escolher. Base legal: seu consentimento específico, inclusive para dados sensíveis e para o armazenamento fora do Brasil. Para retirá-lo, use "Desligar e apagar do servidor".
-Operador: Cloudflare, Inc. Os dados ficam fora do Brasil.
+Operador: Cloudflare, Inc. Seus hábitos ficam nos Estados Unidos. Os códigos, em forma de resumo, e o registro do consentimento também ficam fora do Brasil.
 Acesso: quem tiver o código de pareamento consegue ler os dados. A FineApps e a Cloudflare têm acesso técnico e só o usam para manter o serviço. Guarde o código como uma senha. Gerar um novo código invalida o anterior. O outro app segue as regras dele: apagar aqui não apaga o que ele já copiou.
-Exclusão: "Desligar e apagar do servidor", "Apagar meus dados sincronizados" ou "Apagar tudo e recomeçar" removem do servidor tudo o que está ligado ao seu código. "Só desligar" para o envio, mas não apaga. Apagamos sozinhos os dados 12 meses depois do último envio do app (e, em 7 dias, a conta que nunca enviou dados). O histórico de eventos, que pode incluir hábitos já apagados ou renomeados, é eliminado em até 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 30 dias.
+Exclusão: "Desligar e apagar do servidor", "Apagar meus dados sincronizados" ou "Apagar tudo e recomeçar" removem do servidor tudo o que está ligado ao seu código. "Só desligar" para o envio, mas não apaga. Apagamos sozinhos os dados 12 meses depois do último envio do app (e, em 7 dias, a conta que nunca enviou dados). O histórico de eventos, que pode incluir hábitos já apagados ou renomeados, é eliminado em cerca de 90 dias (ou antes, se passar de 1 MB). Cópias de recuperação do provedor expiram em até 30 dias.
 Guardamos a versão e a data do seu consentimento enquanto os dados existirem.
-Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 30 dias).
-Para exercer seus direitos: privacidade@fineapps.com.br. Não envie o código de pareamento por e-mail.
+Proteção: o envio é cifrado (HTTPS) e os códigos são guardados só como resumo criptográfico. Para limitar abusos, guardamos por até 2 horas um resumo do endereço IP, feito com uma chave secreta (nas cópias de recuperação do provedor, até 30 dias). Fazemos isso com base no legítimo interesse de proteger o serviço. Como em qualquer conexão, a Cloudflare recebe o endereço IP do aparelho para entregar os dados.
+Para exercer seus direitos: privacidade@fineapps.com.br. Como não há conta, só o próprio app consegue localizar e apagar os dados do servidor. Não envie o código de pareamento por e-mail.
 
 ## 4. Google Play — Segurança dos dados (proposta; conferir as definições na tela e mandar à Judge antes de enviar)
 - Coleta: **Sim**. Compartilha com terceiros: **Não** (Cloudflare é operador).

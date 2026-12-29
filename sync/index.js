@@ -13,7 +13,11 @@ export class Banco extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.storage.sql.exec(esquema);
-    this.ambiente = { ...env, DB: adaptador(ctx.storage), DADOS: id => env.CONTA.get(env.CONTA.idFromName(id)) };
+    this.ambiente = { ...env, DB: adaptador(ctx.storage), DADOS: id => {
+      // os hábitos ficam nos Estados Unidos (é o que o consentimento diz). "local" só no wrangler dev, que não tem jurisdição
+      const c = env.JURISDICAO === 'local' ? env.CONTA : env.CONTA.jurisdiction('us');
+      return c.get(c.idFromName(id));
+    } };
   }
   fetch(req) { return servico.fetch(req, this.ambiente); }
   limpar() { return servico.scheduled(null, this.ambiente); }

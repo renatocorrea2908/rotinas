@@ -9,7 +9,7 @@ export class BancoTeste extends Banco {
     if (url.pathname === '/__linhas') {
       const { t } = await req.json();
       let n = this.ctx.storage.sql.exec(`SELECT COUNT(*) n FROM ${t}`).one().n;
-      if (t === 'foto' || t === 'evento') for (const c of this.ctx.storage.sql.exec('SELECT conta FROM movida UNION SELECT id FROM conta').toArray()) n += await this.env.CONTA.get(this.env.CONTA.idFromName(c.conta)).linhas(t);
+      if (t === 'foto' || t === 'evento') for (const c of this.ctx.storage.sql.exec('SELECT conta FROM movida UNION SELECT id FROM conta').toArray()) n += await this.ambiente.DADOS(c.conta).linhas(t);
       return Response.json({ n });
     }
     if (url.pathname === '/__limpar') { await this.limpar(); return Response.json({}); }

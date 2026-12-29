@@ -58,3 +58,8 @@ No ar: versão 5c1a7887 de 28/12 (código antigo), 0 vagas, conferido de fora. A
 **Não confirmado:** se pedido barrado conta na cota diária de 100.000. A documentação lida não diz.
 **Alcance:** 10 s é curto; segura rajada, não um abuso lento e contínuo.
 Fonte (29/12): developers.cloudflare.com/waf/rate-limiting-rules/
+
+## Parecer da Judge sobre c5bc956 (29/12)
+A1 a A6, três caixas e regra dos 7 dias aprovadas. As 5 trocas pedidas para abrir estão neste ramo (país definido: Estados Unidos, só para o objeto de cada conta).
+**Não testado:** a jurisdição dos Estados Unidos não existe no servidor local; só dá para provar depois de publicada, inclusive se o plano grátis aceita.
+O que falta para abrir está no relatório de impacto dela (repositório privado).

@@ -91,7 +91,13 @@ assert.strictEqual((await req('POST', '/v1/pair', c1, { reader_code: c1l })).sta
 let ac = await a.sql.prepare('SELECT versao, em FROM aceite').get(); assert.strictEqual(ac.versao, '2026-12-29'); assert(ac.em > 0);
 assert.strictEqual((await req('POST', '/v1/pair', c1, { reader_code: c1l, consent_version: '2027-01-15' })).status, 200);
 assert.strictEqual((await a.sql.prepare('SELECT versao FROM aceite').get()).versao, '2027-01-15');
-console.log('ok consentimento registrado com versão e data');
+const aceite = async () => a.sql.prepare('SELECT em FROM aceite').get();
+for (const [ato, muda] of [['um', true], ['um', false], ['dois', true]]) {
+  await a.sql.exec('UPDATE aceite SET em = 1');
+  await req('POST', '/v1/pair', c1, { reader_code: c1l, consent_version: '2027-01-15', consent_id: ato });
+  assert.strictEqual((await aceite()).em > 1, muda, ato);
+}
+console.log('ok consentimento registrado com versão e data; só confirmação nova muda a data');
 
 // prazo de 12 meses: só o envio do app renova
 await req('PUT', '/v1/snapshot', c1, foto({}));

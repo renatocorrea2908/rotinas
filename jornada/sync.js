@@ -5,7 +5,7 @@ const SYNC = (() => {
   const URL_PADRAO = 'https://sync.fineapps.com.br';
   const CHAVE = 'byh.sync', MAX_FILA = 2000, LOTE = 100;
   // versão do texto da tela de consentimento. Mudou o texto: troque a data, e o app volta a perguntar
-  const CONSENTIMENTO = '2026-12-29';
+  const CONSENTIMENTO = '2026-12-29.2';
 
   /* ---------- formato de exportação ---------- */
   // UUID derivado do id interno: o mesmo item gera sempre o mesmo UUID, sem migrar o que já está salvo
@@ -144,7 +144,7 @@ const SYNC = (() => {
       }
       if (!e.on) return;
       if (e.novo) await concluirTroca();
-      if (!e.pareado || e.registrar) { e.pedido = true; gravar(); await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader, consent_version: e.consent })); if (!e.on) return; e.pareado = true; delete e.registrar; gravar(); }
+      if (!e.pareado || e.registrar) { e.pedido = true; gravar(); await chamar('POST', '/v1/pair', e.device, JSON.stringify({ reader_code: e.reader, consent_version: e.consent, consent_id: e.ato })); if (!e.on) return; e.pareado = true; delete e.registrar; gravar(); }
       while (e.on && e.fila.length) {
         const lote = e.fila.slice(0, LOTE);
         await chamar('POST', '/v1/events', e.device, JSON.stringify({ events: lote }));
@@ -206,7 +206,8 @@ const SYNC = (() => {
         e = e || limpo();
         if (!e.device) { e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
         if (e.apagar.length) { delete e.novo; e.device = codigo('byhw_', dep.cripto); e.reader = codigo('byhr_', dep.cripto); e.pareado = false; }
-        if (e.consent !== CONSENTIMENTO) { e.consent = CONSENTIMENTO; e.registrar = true; }
+        // cada ativação confirmada na tela é um aceite novo, com data própria
+        e.consent = CONSENTIMENTO; e.ato = uuid(dep.cripto); e.registrar = true;
         e.on = true; e.erro = null; e.tentarEm = 0; e.falhas = 0; e.diaFoto = null; delete e.apagado;
         // ponto de partida: o histórico vai inteiro na foto, sem virar milhares de eventos
         const foto = dep.foto();

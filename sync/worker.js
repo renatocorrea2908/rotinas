@@ -105,9 +105,9 @@ async function lerJSON(req, max) {
 
 async function parear(db, req, env, ip) {
   await barrado(db, ip);
-  const escrita = codigoDe(req), { reader_code: leitura, consent_version: versao } = await lerJSON(req, 1024);
-  const aceitou = typeof versao === 'string' && /^[0-9A-Za-z.-]{1,20}$/.test(versao);
-  const aceitar = id => db.prepare('INSERT INTO aceite (conta, versao, em) VALUES (?, ?, ?) ON CONFLICT(conta) DO UPDATE SET versao = excluded.versao, em = excluded.em WHERE versao <> excluded.versao').bind(id, versao, agora()).run();
+  const escrita = codigoDe(req), { reader_code: leitura, consent_version: versao, consent_id: ato = '' } = await lerJSON(req, 1024);
+  const aceitou = typeof versao === 'string' && /^[0-9A-Za-z.-]{1,20}$/.test(versao) && typeof ato === 'string' && ato.length <= 40;
+  const aceitar = id => db.prepare('INSERT INTO aceite (conta, versao, ato, em) VALUES (?, ?, ?, ?) ON CONFLICT(conta) DO UPDATE SET versao = excluded.versao, ato = excluded.ato, em = excluded.em WHERE versao <> excluded.versao OR ato <> excluded.ato').bind(id, versao, ato, agora()).run();
   if (!CODIGO.escrita.test(escrita) || !CODIGO.leitura.test(leitura || '')) { await errou(db, ip); throw new Erro(400, 'codigo_invalido'); }
   await contar(db, 'pareamento', ip.um);
   await contar(db, 'pareamento48', ip.rede);

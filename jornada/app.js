@@ -1237,7 +1237,7 @@ window.addEventListener('online', acordarSync);
 document.addEventListener('visibilitychange', acordarSync); // ao sair e ao voltar
 function syncSecao() {
   if (!sync) return '';
-  const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.', sem_vaga: 'A sincronização está sem vagas no momento. Nada foi enviado.', consentimento: 'O texto sobre os seus dados mudou. Nada é enviado até você ler e ligar de novo.' };
+  const e = sync.estado(), erros = { sem_internet: 'Sem conexão. O envio é automático quando a internet voltar.', servidor: 'O serviço não respondeu. O app tenta de novo sozinho.', grande_demais: 'O histórico passou do limite de envio.', codigo_invalido: 'O serviço não reconheceu o código. Ative de novo.', sem_vaga: 'A sincronização está sem vagas no momento. Seus hábitos não foram enviados.', consentimento: 'O texto sobre os seus dados mudou. Nada é enviado até você ler e ligar de novo.' };
   let h = '<div id="syncSec"><label>Sincronizar com outro app</label>';
   if (e && e.apagar.length) h += '<div class="insight">Apagando do servidor. Ainda <b>não confirmado</b>: o app insiste assim que houver internet.</div>';
   else if (e && e.apagado) h += '<div class="insight">✅ Dados sincronizados apagados do servidor.</div>';
@@ -1264,11 +1264,12 @@ function syncConsentir() {
       • <b>Não sai:</b> diário, humor, anotações, missões, épicos, prêmios e compras.<br>
       • <b>Quem lê:</b> quem tiver o código de pareamento. A FineApps e a Cloudflare, que hospeda o servidor, têm acesso técnico e só o usam para manter o serviço.<br>
       • <b>Por quanto tempo:</b> até você apagar, ou 12 meses depois do último envio.<br>
+      • <b>Para desistir:</b> em Configurações, use "Desligar e apagar do servidor" quando quiser.<br>
       • O outro app segue as regras dele. Apagar aqui não apaga o que ele já copiou.<br>
       <a href="https://fineapps.com.br/privacidade-be-your-hero" target="_blank" rel="noopener" style="color:#a78bfa">Política de privacidade</a></div>
     ${caixa('Tenho 18 anos ou mais.')}
     ${caixa('Meus hábitos podem revelar dados sensíveis, como saúde ou religião. Autorizo o envio deles para sincronizar com o app que eu escolher.')}
-    ${caixa('Autorizo que esses dados sejam guardados fora do Brasil, em servidor da Cloudflare.')}
+    ${caixa('Autorizo que esses dados sejam guardados nos Estados Unidos, em servidor da Cloudflare.')}
     <button class="btn full" id="btAtivar" style="margin-top:16px" onclick="syncAtivar()" disabled>Ativar sincronização</button>
     <button class="btn ghost full" style="margin-top:8px" onclick="config()">Agora não</button>`);
 }

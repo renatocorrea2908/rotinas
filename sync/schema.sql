@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS limite (
 CREATE TABLE IF NOT EXISTS aceite (
   conta TEXT PRIMARY KEY,
   versao TEXT NOT NULL,
+  ato TEXT NOT NULL, -- identifica a confirmação na tela: repetir o envio não muda a data
   em INTEGER NOT NULL
 );
 -- contas que já mandaram alguma foto (as que nunca mandaram somem em 7 dias)

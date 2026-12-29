@@ -29,7 +29,7 @@ async function descer(p) { const fim = new Promise(r => p.on('exit', r)); proces
 const cod = p => p + randomBytes(32).toString('base64url');
 const req = (metodo, rota, codigo, corpo) => fetch(DEV + rota, { method: metodo, headers: codigo ? { authorization: 'Bearer ' + codigo } : {}, body: corpo });
 const FOTO = '{"schema":"be-your-hero/export","v":1}';
-const vars = ['--var', 'SEGREDO_IP:segredo-so-de-teste', '--test-scheduled'];
+const vars = ['--var', 'SEGREDO_IP:segredo-so-de-teste', '--var', 'JURISDICAO:local', '--test-scheduled'];
 
 let p;
 try {
