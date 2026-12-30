@@ -248,6 +248,8 @@ async function limpar(env) {
   await db.batch([
     db.prepare('DELETE FROM evento WHERE recebido < ? OR conta NOT IN (SELECT id FROM conta)').bind(t - APAGAR_EVENTOS),
     db.prepare('DELETE FROM foto WHERE conta NOT IN (SELECT id FROM conta)'),
+    // um pedido em voo durante o apagar pode deixar linha só com o id: sai aqui
+    ...['movida', 'com_foto', 'aceite'].map(x => db.prepare(`DELETE FROM ${x} WHERE conta NOT IN (SELECT id FROM conta)`)),
     db.prepare('DELETE FROM limite WHERE expira < ?').bind(t),
   ]);
 }

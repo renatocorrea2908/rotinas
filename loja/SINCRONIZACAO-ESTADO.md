@@ -65,3 +65,5 @@ A1 a A6, três caixas e regra dos 7 dias aprovadas. As 5 trocas pedidas para abr
 O que falta para abrir está no relatório de impacto dela (repositório privado).
 
 **Judge, 29/12: SIM jurídico @2896702.** Antes de abrir vaga ao público: provar, já publicado, que a conta grava e lê na jurisdição "us". Se a Cloudflare recusar, o serviço falha; não trocar para "local" nem retirar a jurisdição: voltar à Judge. Faltam também Argus v4, acordo da Cloudflare arquivado, Política e formulários das lojas (a Judge vê antes), prova em aparelho real e ok do Renato.
+
+**Argus v4, 30/12: código OK @97ed68f com MAX_CONTAS = "1"** (os dois achados menores foram corrigidos depois). Antes de subir MAX_CONTAS: limite por IP no painel da Cloudflare; gravar e ler já publicado em "us"; decisão do Renato sobre dois riscos (alguém parar o serviço do dia; um robô ocupar as 635 vagas em cerca de uma semana, e quem manda uma foto fica até 12 meses).

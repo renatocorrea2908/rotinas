@@ -62,7 +62,9 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
         assert.strictEqual((await conta(a, 'foto')) + (await conta(a, 'evento')), 0, rota);
       }
       const a = ambiente(); await a.sql.exec("INSERT INTO foto VALUES ('x',0,'{}',9999999999); INSERT INTO evento (conta,event_id,corpo,recebido) VALUES ('x','a','{}',9999999999)");
+      await a.sql.exec("INSERT INTO movida VALUES ('x'); INSERT INTO com_foto VALUES ('x')");
       await a.limpar(); assert.strictEqual((await conta(a, 'foto')) + (await conta(a, 'evento')), 0, 'órfão removido');
+      assert.strictEqual((await conta(a, 'movida')) + (await conta(a, 'com_foto')), 0, 'sobra só com o id');
     },
     '4a. uma conta não acumula eventos sem limite': async () => {
       const a = ambiente(); const c = await parear(a);
