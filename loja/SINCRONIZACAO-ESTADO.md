@@ -72,3 +72,6 @@ O que falta para abrir está no relatório de impacto dela (repositório privado
 - Conta nova que o outro app não ler em 48 h é apagada e a vaga volta. Limite de 100 contas novas por dia segue. Contas antigas (a do Renato) ficam fora do prazo. Quem perder o prazo liga de novo, com o mesmo código.
 - Falha do servidor (inclusive cota do dia): o app não trava, não perde dado e tenta de novo (testado).
 - **O que sobra (para o Renato, na abertura geral):** um robô que também leia os próprios dados ainda ocupa as 635 vagas em cerca de 6 dias. Alguém ainda pode parar a sincronização de todos até o dia virar; ninguém perde dado. O limite por IP do painel só segura rajada.
+
+## Ponto de parada (30/12, 15:30 UTC)
+Serviço publicado pelo Jarvis (card 657) da @46ba86c: versão 04576379, 0 vagas, conferido de fora (503 sem_vaga). Versão de teste 105 do app, da @46ba86c, no teste interno da Play e no TestFlight (1.1.0). Produção da Play segue na 88 e a App Store na 1.0.2. Próximo: Renato instala, Jarvis abre 1 vaga, conferir T863 no aparelho real.
