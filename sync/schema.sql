@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS aceite (
 CREATE TABLE IF NOT EXISTS com_foto (
   conta TEXT PRIMARY KEY
 );
+-- contas que o outro app já leu (as que não forem lidas em 48 h somem)
+CREATE TABLE IF NOT EXISTS lida (
+  conta TEXT PRIMARY KEY
+);
 -- contas cujos hábitos já estão no objeto próprio. As tabelas evento e foto acima só servem às que faltam
 CREATE TABLE IF NOT EXISTS movida (
   conta TEXT PRIMARY KEY

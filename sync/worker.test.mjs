@@ -107,7 +107,7 @@ assert.strictEqual((await a.sql.prepare('SELECT visto FROM conta').get()).visto,
 await req('PUT', '/v1/snapshot', c1, foto({}));
 assert((await a.sql.prepare('SELECT visto FROM conta').get()).visto > 5, 'enviar renova');
 await a.sql.exec('UPDATE conta SET visto = 0'); await a.limpar();
-for (const t of ['conta', 'foto', 'aceite', 'movida', 'com_foto']) assert.strictEqual(await a.linhas(t), 0, t);
+for (const t of ['conta', 'foto', 'aceite', 'movida', 'com_foto', 'lida']) assert.strictEqual(await a.linhas(t), 0, t);
 console.log('ok leitura não adia o apagamento; a limpeza apaga também o banco da conta');
 
 // conta criada antes do objeto próprio: hábitos passam para lá sem perder nada

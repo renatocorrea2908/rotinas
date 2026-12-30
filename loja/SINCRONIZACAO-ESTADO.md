@@ -67,3 +67,8 @@ O que falta para abrir está no relatório de impacto dela (repositório privado
 **Judge, 29/12: SIM jurídico @2896702.** Antes de abrir vaga ao público: provar, já publicado, que a conta grava e lê na jurisdição "us". Se a Cloudflare recusar, o serviço falha; não trocar para "local" nem retirar a jurisdição: voltar à Judge. Faltam também Argus v4, acordo da Cloudflare arquivado, Política e formulários das lojas (a Judge vê antes), prova em aparelho real e ok do Renato.
 
 **Argus v4, 30/12: código OK @97ed68f com MAX_CONTAS = "1"** (os dois achados menores foram corrigidos depois). Antes de subir MAX_CONTAS: limite por IP no painel da Cloudflare; gravar e ler já publicado em "us"; decisão do Renato sobre dois riscos (alguém parar o serviço do dia; um robô ocupar as 635 vagas em cerca de uma semana, e quem manda uma foto fica até 12 meses).
+
+## Redução de risco (30/12, pedido do Jarvis)
+- Conta nova que o outro app não ler em 48 h é apagada e a vaga volta. Limite de 100 contas novas por dia segue. Contas antigas (a do Renato) ficam fora do prazo. Quem perder o prazo liga de novo, com o mesmo código.
+- Falha do servidor (inclusive cota do dia): o app não trava, não perde dado e tenta de novo (testado).
+- **O que sobra (para o Renato, na abertura geral):** um robô que também leia os próprios dados ainda ocupa as 635 vagas em cerca de 6 dias. Alguém ainda pode parar a sincronização de todos até o dia virar; ninguém perde dado. O limite por IP do painel só segura rajada.

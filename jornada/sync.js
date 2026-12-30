@@ -5,7 +5,7 @@ const SYNC = (() => {
   const URL_PADRAO = 'https://sync.fineapps.com.br';
   const CHAVE = 'byh.sync', MAX_FILA = 2000, LOTE = 100;
   // versão do texto da tela de consentimento. Mudou o texto: troque a data, e o app volta a perguntar
-  const CONSENTIMENTO = '2026-12-29.2';
+  const CONSENTIMENTO = '2026-12-30';
 
   /* ---------- formato de exportação ---------- */
   // UUID derivado do id interno: o mesmo item gera sempre o mesmo UUID, sem migrar o que já está salvo

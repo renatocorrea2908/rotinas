@@ -9,7 +9,7 @@ const LIMITE = { falhas: [20, 600], pareamento: [10, 3600], conta: [600, 3600], 
 // vagas calculadas contra o total do plano grátis (5 GB somando todos os objetos), 80% de uso,
 // e o pior caso por conta (foto de 4 MB + 1 MB de eventos + folga). MAX_CONTAS nunca passa disto
 const TETO_CONTAS = Math.floor(0.8 * 5e9 / (6 * 1024 * 1024));
-const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA, APAGAR_SEM_FOTO = 7 * DIA;
+const DIA = 86400, APAGAR_SEM_USO = 365 * DIA, APAGAR_EVENTOS = 90 * DIA, APAGAR_SEM_FOTO = 7 * DIA, APAGAR_SEM_LEITOR = 2 * DIA;
 // o banco central é um só e tem 128 MB: poucas fotos de até 4 MB chegando ao mesmo tempo
 const FOTOS_JUNTAS = 4;
 
@@ -79,6 +79,7 @@ async function exigir(db, req, papel, ip) {
   await contar(db, papel === 'leitura' ? 'leitura' : 'conta', c.id);
   // o prazo de 12 meses conta só pelos envios do app: ler não renova
   if (papel === 'escrita') await db.prepare('UPDATE conta SET visto = ? WHERE id = ? AND visto < ?').bind(agora(), c.id, agora() - 3600).run();
+  else await db.prepare('INSERT OR IGNORE INTO lida (conta) VALUES (?)').bind(c.id).run(); // o outro app chegou: a conta segura a vaga
   return c.id;
 }
 
@@ -162,7 +163,7 @@ async function apagar(db, req, env, ip) {
 // apaga os hábitos primeiro: se falhar no meio, a conta continua e o app pede de novo
 async function esquecer(db, env, conta) {
   await env.DADOS(conta).apagar();
-  await db.batch(['evento', 'foto', 'aceite', 'movida', 'com_foto'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(conta))
+  await db.batch(['evento', 'foto', 'aceite', 'movida', 'com_foto', 'lida'].map(t => db.prepare(`DELETE FROM ${t} WHERE conta = ?`).bind(conta))
     .concat(db.prepare('DELETE FROM conta WHERE id = ?').bind(conta)));
 }
 
@@ -174,7 +175,7 @@ async function daConta(db, env, conta) {
   const eventos = (await db.prepare('SELECT seq, event_id, corpo, recebido FROM evento WHERE conta = ? ORDER BY seq').bind(conta).all()).results;
   await d.importar(foto, eventos); // se falhar, nada muda aqui e o próximo pedido tenta de novo
   await db.batch(['DELETE FROM evento WHERE conta = ?', 'DELETE FROM foto WHERE conta = ?', 'INSERT OR IGNORE INTO movida (conta) VALUES (?)',
-    'INSERT OR IGNORE INTO com_foto (conta) VALUES (?)'].map(q => db.prepare(q).bind(conta))); // conta antiga não expira em 7 dias
+    'INSERT OR IGNORE INTO com_foto (conta) VALUES (?)', 'INSERT OR IGNORE INTO lida (conta) VALUES (?)'].map(q => db.prepare(q).bind(conta))); // conta antiga não cai nos prazos de conta nova
   return d;
 }
 
@@ -242,14 +243,16 @@ async function rotear(req, env) {
 async function limpar(env) {
   const db = env.DB, t = agora();
   // poucas por vez (há um teto de chamadas entre objetos por execução); roda de hora em hora
-  // sem envio há 1 ano, ou nunca mandou foto em 7 dias (vaga presa à toa). Conta ainda não copiada não entra no segundo caso
-  const { results } = await db.prepare('SELECT id FROM conta WHERE visto < ? OR (criado < ? AND id IN (SELECT conta FROM movida) AND id NOT IN (SELECT conta FROM com_foto)) LIMIT 40').bind(t - APAGAR_SEM_USO, t - APAGAR_SEM_FOTO).all();
+  // sem envio há 1 ano; ou conta nova que o outro app não leu em 48 h, ou que não mandou foto em 7 dias (vaga presa à toa).
+  // Conta ainda não copiada do banco central não entra nos prazos de conta nova
+  const { results } = await db.prepare('SELECT id FROM conta WHERE visto < ? OR (id IN (SELECT conta FROM movida) AND ((criado < ? AND id NOT IN (SELECT conta FROM lida)) OR (criado < ? AND id NOT IN (SELECT conta FROM com_foto)))) LIMIT 40')
+    .bind(t - APAGAR_SEM_USO, t - APAGAR_SEM_LEITOR, t - APAGAR_SEM_FOTO).all();
   for (const c of results) await esquecer(db, env, c.id);
   await db.batch([
     db.prepare('DELETE FROM evento WHERE recebido < ? OR conta NOT IN (SELECT id FROM conta)').bind(t - APAGAR_EVENTOS),
     db.prepare('DELETE FROM foto WHERE conta NOT IN (SELECT id FROM conta)'),
     // um pedido em voo durante o apagar pode deixar linha só com o id: sai aqui
-    ...['movida', 'com_foto', 'aceite'].map(x => db.prepare(`DELETE FROM ${x} WHERE conta NOT IN (SELECT id FROM conta)`)),
+    ...['movida', 'com_foto', 'lida', 'aceite'].map(x => db.prepare(`DELETE FROM ${x} WHERE conta NOT IN (SELECT id FROM conta)`)),
     db.prepare('DELETE FROM limite WHERE expira < ?').bind(t),
   ]);
 }

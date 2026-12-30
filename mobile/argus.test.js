@@ -175,10 +175,32 @@ const cod = p => p + crypto.randomBytes(32).toString('base64url');
     },
     'v4-4. conta que nunca mandou foto some em 7 dias': async () => {
       const a = ambiente(); const vazia = await parear(a, '10.7.0.1'), usada = await parear(a, '10.7.0.2');
-      await req(a, 'PUT', '/v1/snapshot', usada.e, FOTO);
+      await req(a, 'PUT', '/v1/snapshot', usada.e, FOTO); await req(a, 'GET', '/v1/snapshot', usada.l);
       await a.sql.exec('UPDATE conta SET criado = criado - 8 * 86400'); await a.limpar();
       assert.strictEqual(await conta(a, 'conta'), 1); assert.strictEqual((await req(a, 'GET', '/v1/snapshot', usada.l)).status, 200);
       assert.strictEqual((await req(a, 'GET', '/v1/snapshot', vazia.l)).status, 401);
+    },
+    'vaga: conta que o outro app não leu em 48 h devolve a vaga; lida fica': async () => {
+      const a = ambiente({ MAX_CONTAS: '2' }); const lida = await parear(a, '10.8.0.1'), naoLida = await parear(a, '10.8.0.2');
+      for (const c of [lida, naoLida]) await req(a, 'PUT', '/v1/snapshot', c.e, FOTO);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', lida.l)).status, 200);
+      await a.sql.exec('UPDATE conta SET criado = criado - 47 * 3600'); await a.limpar(); assert.strictEqual(await conta(a, 'conta'), 2, 'antes do prazo');
+      await a.sql.exec('UPDATE conta SET criado = criado - 2 * 3600'); await a.limpar(); assert.strictEqual(await conta(a, 'conta'), 1);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', lida.l)).status, 200); assert.strictEqual((await parear(a, '10.8.0.3')).status, 201, 'vaga de volta');
+    },
+    'vaga: quem perdeu o prazo liga de novo com o mesmo código': async () => {
+      const { a, m } = app({ MAX_CONTAS: '1' }); await m.ativar(); const leitor = m.estado().reader;
+      await a.sql.exec('UPDATE conta SET criado = 0'); await a.limpar();
+      await m.enviar(true); m.estado().sujo = true; await m.enviar(true); assert.strictEqual(m.estado().on, false);
+      await m.ativar(); assert.strictEqual(m.estado().erro, null); assert.strictEqual(m.estado().reader, leitor);
+      assert.strictEqual((await req(a, 'GET', '/v1/snapshot', leitor)).status, 200);
+    },
+    'cota do dia estourada: nada trava, nada se perde e chega depois': async () => {
+      const { a, m } = app(); await m.ativar(); const bom = a.env.DB.prepare; a.env.DB.prepare = () => { throw new Error('cota'); };
+      if (process.env.SYNC_DEV) return;
+      m.estado().sujo = true; await m.enviar(true);
+      assert.strictEqual(m.estado().erro, 'servidor'); assert.strictEqual(m.estado().on, true); assert(m.estado().sujo, 'continua na fila');
+      a.env.DB.prepare = bom; await m.enviar(true); assert.strictEqual(m.estado().erro, null); assert.strictEqual(m.estado().sujo, false);
     },
     'sem vaga: avisa, nada é enviado e o app não insiste': async () => {
       const { a, m } = app({ MAX_CONTAS: '1' }); await parear(a); await m.ativar();
