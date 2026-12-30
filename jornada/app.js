@@ -1248,7 +1248,7 @@ function syncSecao() {
     h += `<div class="mut small" style="margin-bottom:8px">Ligada. ${e.ultimo ? 'Último envio: ' + new Date(e.ultimo).toLocaleString('pt-BR') : 'Ainda não enviado.'}</div>
       <button class="btn full" style="margin-bottom:8px" onclick="syncCopiar('reader')">📋 Copiar código de pareamento</button>
       <div class="mut small" style="word-break:break-all;margin-bottom:8px">${esc(e.reader)}</div>
-      <div class="mut small" style="margin-bottom:8px">Cole o código no outro app em até 48 horas. Sem isso, o servidor apaga o envio; aqui no aparelho nada se perde, e é só ligar de novo.</div>
+      <div class="mut small" style="margin-bottom:8px">No primeiro uso, cole o código no outro app em até 48 horas. Se ele não ler nesse prazo, o servidor apaga o envio; no aparelho nada se perde, e é só ligar de novo. Depois da primeira leitura, esse prazo não vale mais: para apagar, use "Apagar meus dados sincronizados".</div>
       <button class="btn ghost full" style="margin-bottom:8px" onclick="syncNovoCodigo()">↻ Gerar novo código (o antigo para de valer)</button>
       <button class="btn ghost full" style="margin-bottom:8px" onclick="syncDesligar()">Desligar sincronização</button>`;
   }
@@ -1264,7 +1264,7 @@ function syncConsentir() {
       • <b>Sai do aparelho:</b> o nome, o nível, a forma, o XP, o ouro e a sequência do herói; todos os seus hábitos (nome, área, dias e datas), inclusive os arquivados; todas as marcações, desde o início (dia, hora e XP); o fuso horário, a versão do app e o sistema do aparelho.<br>
       • <b>Não sai:</b> diário, humor, anotações, missões, épicos, prêmios e compras.<br>
       • <b>Quem lê:</b> quem tiver o código de pareamento. A FineApps e a Cloudflare, que hospeda o servidor, têm acesso técnico e só o usam para manter o serviço.<br>
-      • <b>Por quanto tempo:</b> até você apagar, ou 12 meses depois do último envio. Se o outro app não ler em 48 horas, apagamos o envio do servidor.<br>
+      • <b>Por quanto tempo:</b> até você apagar, ou 12 meses depois do último envio. Se o outro app não ler nenhuma vez nas primeiras 48 horas, apagamos tudo do servidor.<br>
       • <b>Para desistir:</b> em Configurações, use "Desligar e apagar do servidor" quando quiser.<br>
       • O outro app segue as regras dele. Apagar aqui não apaga o que ele já copiou.<br>
       <a href="https://fineapps.com.br/privacidade-be-your-hero" target="_blank" rel="noopener" style="color:#a78bfa">Política de privacidade</a></div>
